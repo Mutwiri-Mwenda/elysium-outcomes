@@ -1,0 +1,1 @@
+{"spec":{"outcome":29900,"name":"template:binaryPrice","description":"perp:HYPE|priceDescription:HYPE-USDC perp mark|seconds:60|threshold:74.693|time:20261109-0345","sideSpecs":[{"name":"template:Yes"},{"name":"template:No"}],"quoteToken":"USDC","venue":"out","deployerFeeScale":"1.0"},"settleFraction":"1.0","details":"template"}
