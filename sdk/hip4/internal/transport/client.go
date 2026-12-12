@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"strings"
@@ -15,6 +16,16 @@ import (
 const (
 	DefaultTimeout         = 10 * time.Second
 	DefaultMaxResponseSize = int64(8 * 1024 * 1024)
+
+	DefaultMaxIdleConns        = 100
+	DefaultMaxIdleConnsPerHost = 100
+	DefaultMaxConnsPerHost     = 100
+
+	DefaultIdleConnTimeout       = 90 * time.Second
+	DefaultDialTimeout           = 30 * time.Second
+	DefaultTCPKeepAlive          = 30 * time.Second
+	DefaultTLSHandshakeTimeout   = 10 * time.Second
+	DefaultExpectContinueTimeout = time.Second
 )
 
 type Config struct {
@@ -33,6 +44,33 @@ type Response struct {
 	StatusCode int
 	Header     http.Header
 	Body       []byte
+}
+
+// newHTTPTransport creates a dedicated connection pool
+// for each SDK transport client.
+func newHTTPTransport() *http.Transport {
+	dialer := &net.Dialer{
+		Timeout:   DefaultDialTimeout,
+		KeepAlive: DefaultTCPKeepAlive,
+	}
+
+	return &http.Transport{
+		Proxy: http.ProxyFromEnvironment,
+
+		DialContext: dialer.DialContext,
+
+		ForceAttemptHTTP2: true,
+
+		MaxIdleConns:        DefaultMaxIdleConns,
+		MaxIdleConnsPerHost: DefaultMaxIdleConnsPerHost,
+		MaxConnsPerHost:     DefaultMaxConnsPerHost,
+
+		IdleConnTimeout:       DefaultIdleConnTimeout,
+		TLSHandshakeTimeout:   DefaultTLSHandshakeTimeout,
+		ExpectContinueTimeout: DefaultExpectContinueTimeout,
+
+		DisableKeepAlives: false,
+	}
 }
 
 func NewClient(cfg Config) (*Client, error) {
@@ -85,8 +123,11 @@ func NewClient(cfg Config) (*Client, error) {
 
 	return &Client{
 		baseURL: strings.TrimRight(baseURL, "/"),
+
 		httpClient: &http.Client{
-			Timeout: cfg.Timeout,
+			Timeout:   cfg.Timeout,
+			Transport: newHTTPTransport(),
+
 			CheckRedirect: func(
 				req *http.Request,
 				via []*http.Request,
@@ -94,8 +135,21 @@ func NewClient(cfg Config) (*Client, error) {
 				return http.ErrUseLastResponse
 			},
 		},
+
 		maxResponseSize: cfg.MaxResponseSize,
 	}, nil
+}
+
+// CloseIdleConnections closes connections that are
+// currently idle without interrupting active requests.
+//
+// The client remains usable after this method returns.
+func (c *Client) CloseIdleConnections() {
+	if c == nil || c.httpClient == nil {
+		return
+	}
+
+	c.httpClient.CloseIdleConnections()
 }
 
 func (c *Client) PostInfo(

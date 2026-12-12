@@ -16,7 +16,6 @@ const (
 	DefaultMaxResponseSize = transport.DefaultMaxResponseSize
 )
 
-// Network identifies the configured Hyperliquid network.
 type Network string
 
 const (
@@ -24,10 +23,6 @@ const (
 	Testnet Network = "testnet"
 )
 
-// Config defines the configuration of a HIP-4 client.
-//
-// Nil retry configuration pointers select SDK defaults.
-// Explicitly supplied configurations must be valid.
 type Config struct {
 	Network         Network
 	BaseURL         string
@@ -38,10 +33,6 @@ type Config struct {
 	RetryBudget *RetryBudget
 }
 
-// Client provides access to HIP-4 read operations.
-//
-// A successfully initialized Client may be shared
-// across concurrent goroutines.
 type Client struct {
 	network   Network
 	baseURL   string
@@ -51,10 +42,6 @@ type Client struct {
 	retryBudget RetryBudget
 }
 
-// NewClient constructs a configured HIP-4 client.
-//
-// Network selection is explicit. Custom endpoints
-// are supported but are not independently verified.
 func NewClient(cfg Config) (*Client, error) {
 	var defaultURL string
 
@@ -128,22 +115,33 @@ func NewClient(cfg Config) (*Client, error) {
 	}, nil
 }
 
-// Network returns the configured network.
 func (c *Client) Network() Network {
 	return c.network
 }
 
-// BaseURL returns the configured API endpoint.
 func (c *Client) BaseURL() string {
 	return c.baseURL
 }
 
-// RetryPolicy returns a copy of the client's retry policy.
 func (c *Client) RetryPolicy() RetryPolicy {
 	return c.retryPolicy
 }
 
-// RetryBudget returns a copy of the client's retry budget.
 func (c *Client) RetryBudget() RetryBudget {
 	return c.retryBudget
+}
+
+// CloseIdleConnections releases idle HTTP connections.
+//
+// Active requests are not interrupted. The client
+// remains usable for subsequent operations.
+//
+// Applications should normally reuse a long-lived
+// client instead of creating one for every request.
+func (c *Client) CloseIdleConnections() {
+	if c == nil || c.transport == nil {
+		return
+	}
+
+	c.transport.CloseIdleConnections()
 }
