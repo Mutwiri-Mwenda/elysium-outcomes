@@ -29,7 +29,7 @@ func TestConcurrencyLimiterConcurrentImmediateAdmission(
 
 	var wg sync.WaitGroup
 
-	for i := 0; i < workers; i++ {
+	for range workers {
 		wg.Add(1)
 
 		go func() {
@@ -110,7 +110,7 @@ func TestConcurrencyLimiterConcurrentCapacityInvariant(
 
 		var wg sync.WaitGroup
 
-		for i := 0; i < workers; i++ {
+		for range workers {
 			wg.Add(1)
 
 			go func() {
@@ -118,7 +118,7 @@ func TestConcurrencyLimiterConcurrentCapacityInvariant(
 
 				<-start
 
-				for j := 0; j < iterations; j++ {
+				for range iterations {
 					release, err := limiter.Acquire(
 						context.Background(),
 					)
@@ -224,7 +224,7 @@ func TestConcurrencyLimiterConcurrentCancellation(
 
 		var wg sync.WaitGroup
 
-		for i := 0; i < workers; i++ {
+		for range workers {
 			wg.Add(1)
 
 			go func() {
@@ -282,7 +282,7 @@ func TestConcurrencyLimiterCancellationReleaseRace(
 ) {
 	const iterations = 100
 
-	for i := 0; i < iterations; i++ {
+	for i := range iterations {
 		limiter := newTestConcurrencyLimiter(t, 1)
 
 		first, err := limiter.Acquire(

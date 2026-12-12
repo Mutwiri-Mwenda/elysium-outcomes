@@ -27,7 +27,7 @@ func TestAdmissionQueueConcurrentCapacity(t *testing.T) {
 
 	var wg sync.WaitGroup
 
-	for i := 0; i < workers; i++ {
+	for range workers {
 		wg.Add(1)
 
 		go func() {
@@ -189,7 +189,7 @@ func TestAdmissionQueueConcurrentRemoval(t *testing.T) {
 
 	var wg sync.WaitGroup
 
-	for i := 0; i < workers; i++ {
+	for range workers {
 		wg.Add(1)
 
 		go func() {
@@ -240,7 +240,7 @@ func TestAdmissionQueueConcurrentCancellation(
 
 		var wg sync.WaitGroup
 
-		for i := 0; i < workers; i++ {
+		for range workers {
 			waiter := enqueueTestWaiter(
 				t,
 				queue,
@@ -294,7 +294,7 @@ func TestAdmissionQueueCancellationPromotionRace(
 ) {
 	const iterations = 100
 
-	for i := 0; i < iterations; i++ {
+	for i := range iterations {
 		queue := newTestAdmissionQueue(t, 2)
 
 		first := enqueueTestWaiter(t, queue)
@@ -371,7 +371,7 @@ func TestAdmissionQueueConcurrentRemovalPromotionRace(
 ) {
 	const iterations = 100
 
-	for i := 0; i < iterations; i++ {
+	for range iterations {
 		queue := newTestAdmissionQueue(t, 3)
 
 		first := enqueueTestWaiter(t, queue)

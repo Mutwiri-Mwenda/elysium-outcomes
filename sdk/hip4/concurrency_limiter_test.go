@@ -155,7 +155,7 @@ func TestConcurrencyLimiterIdempotentRelease(t *testing.T) {
 	}
 	defer second()
 
-	for i := 0; i < 100; i++ {
+	for range 100 {
 		first()
 	}
 
@@ -192,7 +192,7 @@ func TestConcurrencyLimiterConcurrentRelease(t *testing.T) {
 
 	var wg sync.WaitGroup
 
-	for i := 0; i < workers; i++ {
+	for range workers {
 		wg.Add(1)
 
 		go func() {
@@ -218,7 +218,8 @@ func TestConcurrencyLimiterConcurrentRelease(t *testing.T) {
 func TestConcurrencyLimiterNilContext(t *testing.T) {
 	limiter := newTestConcurrencyLimiter(t, 1)
 
-	release, err := limiter.Acquire(nil)
+	var nilContext context.Context
+	release, err := limiter.Acquire(nilContext)
 
 	if err == nil || release != nil {
 		t.Fatal("nil context accepted")

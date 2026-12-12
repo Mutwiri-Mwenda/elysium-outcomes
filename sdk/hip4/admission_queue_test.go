@@ -265,7 +265,7 @@ func TestAdmissionQueueIdempotentRemoval(t *testing.T) {
 		t.Fatal("initial removal failed")
 	}
 
-	for i := 0; i < 100; i++ {
+	for range 100 {
 		if queue.Remove(first) {
 			t.Fatal("duplicate removal succeeded")
 		}
@@ -354,7 +354,8 @@ func TestAdmissionQueueUninitialized(t *testing.T) {
 func TestAdmissionQueueNilContext(t *testing.T) {
 	queue := newTestAdmissionQueue(t, 1)
 
-	waiter, err := queue.Enqueue(nil)
+	var nilContext context.Context
+	waiter, err := queue.Enqueue(nilContext)
 
 	if waiter != nil || err == nil {
 		t.Fatal("nil context accepted")
@@ -367,7 +368,7 @@ func TestAdmissionQueueNilContext(t *testing.T) {
 	waiter = enqueueTestWaiter(t, queue)
 	defer queue.Remove(waiter)
 
-	if err := waiter.WaitForHead(nil); err == nil {
+	if err := waiter.WaitForHead(nilContext); err == nil {
 		t.Fatal("nil waiter context accepted")
 	}
 }
