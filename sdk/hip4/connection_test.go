@@ -36,14 +36,15 @@ func TestClientCloseIdleConnections(t *testing.T) {
 	defer client.CloseIdleConnections()
 
 	payload := map[string]string{
-		"type": "outcomeMeta",
+		"type": OperationL2Book,
+		"coin": "#14911",
 	}
 
 	for i := 0; i < 10; i++ {
 		result, err := executeReadInfo[readTestResponse](
 			context.Background(),
 			client,
-			"outcomeMeta",
+			OperationL2Book,
 			payload,
 			false,
 		)
@@ -66,7 +67,7 @@ func TestClientCloseIdleConnections(t *testing.T) {
 	result, err := executeReadInfo[readTestResponse](
 		context.Background(),
 		client,
-		"outcomeMeta",
+		OperationL2Book,
 		payload,
 		false,
 	)
@@ -115,9 +116,10 @@ func TestClientConcurrentConnectionCleanup(t *testing.T) {
 			result, err := executeReadInfo[readTestResponse](
 				context.Background(),
 				client,
-				"outcomeMeta",
+				OperationL2Book,
 				map[string]string{
-					"type": "outcomeMeta",
+					"type": OperationL2Book,
+					"coin": "#14911",
 				},
 				false,
 			)

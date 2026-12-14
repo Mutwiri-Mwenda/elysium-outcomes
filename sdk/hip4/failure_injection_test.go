@@ -32,7 +32,7 @@ func TestFailureInjectionConnectionRefused(t *testing.T) {
 	policy.MaxBackoff = 10 * time.Millisecond
 	policy.JitterFraction = 0
 
-	client, err := NewClient(Config{
+	client, err := newIsolatedFixtureClient(t, Config{
 		Network:     Mainnet,
 		BaseURL:     "http://" + address,
 		Timeout:     time.Second,
@@ -372,7 +372,7 @@ func TestFailureInjectionPositiveRetryAfter(t *testing.T) {
 		MinAttemptBudget: 100 * time.Millisecond,
 	}
 
-	client, err := NewClient(Config{
+	client, err := newIsolatedFixtureClient(t, Config{
 		Network:     Mainnet,
 		BaseURL:     server.URL,
 		RetryPolicy: &policy,

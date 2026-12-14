@@ -43,7 +43,7 @@ func TestOutageNetworkDiagnostics(t *testing.T) {
 
 			started := time.Now()
 
-			result, err := executeReadInfo[readTestResponse](
+			result, err := executeRetryFixture[readTestResponse](
 				context.Background(),
 				client,
 				"outcomeMeta",

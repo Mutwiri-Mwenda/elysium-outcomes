@@ -37,7 +37,7 @@ func newReadTestClient(
 		MinAttemptBudget: 10 * time.Millisecond,
 	}
 
-	client, err := NewClient(Config{
+	client, err := newIsolatedFixtureClient(t, Config{
 		Network:     Mainnet,
 		BaseURL:     server.URL,
 		Timeout:     2 * time.Second,
@@ -379,7 +379,7 @@ func TestExecuteReadInfoExcessiveRetryAfter(t *testing.T) {
 	}
 }
 
-func TestExecuteReadInfoMalformedRetryAfter(t *testing.T) {
+func TestRetryFixtureMalformedRetryAfter(t *testing.T) {
 	var calls atomic.Int32
 
 	server := httptest.NewServer(
@@ -397,7 +397,7 @@ func TestExecuteReadInfoMalformedRetryAfter(t *testing.T) {
 
 	client := newReadTestClient(t, server, 3)
 
-	result, err := executeReadInfo[readTestResponse](
+	result, err := executeRetryFixture[readTestResponse](
 		context.Background(),
 		client,
 		"outcomeMeta",
@@ -570,7 +570,7 @@ func TestExecuteReadInfoResponseTooLarge(t *testing.T) {
 	)
 	defer server.Close()
 
-	client, err := NewClient(Config{
+	client, err := newIsolatedFixtureClient(t, Config{
 		Network:         Mainnet,
 		BaseURL:         server.URL,
 		MaxResponseSize: 8,
@@ -692,7 +692,7 @@ func TestExecuteReadInfoOperationTimeout(t *testing.T) {
 		MinAttemptBudget: 10 * time.Millisecond,
 	}
 
-	client, err := NewClient(Config{
+	client, err := newIsolatedFixtureClient(t, Config{
 		Network:     Mainnet,
 		BaseURL:     server.URL,
 		Timeout:     3 * time.Second,
@@ -907,8 +907,122 @@ func TestExecuteReadInfoSingleAttemptIsolation(t *testing.T) {
 	}
 }
 
-func TestExecuteReadInfoConcurrentIsolation(t *testing.T) {
+func TestRetryFixtureConcurrentIsolation(t *testing.T) {
 	const workers = 50
+
+	var calls atomic.Int32
+	var mu sync.Mutex
+
+	attempts := make(map[int]int)
+
+	server := httptest.NewServer(
+		http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			calls.Add(1)
+
+			var payload struct {
+				ID int `json:"id"`
+			}
+
+			if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+				t.Error(err)
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
+
+			mu.Lock()
+			attempts[payload.ID]++
+			attempt := attempts[payload.ID]
+			mu.Unlock()
+
+			if attempt < 3 {
+				w.WriteHeader(http.StatusServiceUnavailable)
+				return
+			}
+
+			_ = json.NewEncoder(w).Encode(readTestResponse{
+				Value: payload.ID,
+			})
+		}),
+	)
+	defer server.Close()
+
+	client := newReadTestClient(t, server, 3)
+
+	results := make(chan error, workers)
+
+	var wg sync.WaitGroup
+
+	for i := 0; i < workers; i++ {
+		wg.Add(1)
+
+		go func(id int) {
+			defer wg.Done()
+
+			result, err := executeRetryFixture[readTestResponse](
+				context.Background(),
+				client,
+				"outcomeMeta",
+				map[string]any{
+					"type": "outcomeMeta",
+					"id":   id,
+				},
+				false,
+			)
+
+			if err != nil {
+				results <- err
+				return
+			}
+
+			if result == nil || result.Value != id {
+				results <- fmt.Errorf(
+					"worker %d received incorrect response",
+					id,
+				)
+				return
+			}
+
+			results <- nil
+		}(i)
+	}
+
+	wg.Wait()
+	close(results)
+
+	for err := range results {
+		if err != nil {
+			t.Error(err)
+		}
+	}
+
+	if calls.Load() != workers*3 {
+		t.Fatalf(
+			"requests=%d, want %d",
+			calls.Load(),
+			workers*3,
+		)
+	}
+
+	mu.Lock()
+	defer mu.Unlock()
+
+	if len(attempts) != workers {
+		t.Fatal("logical operation count mismatch")
+	}
+
+	for id, count := range attempts {
+		if count != 3 {
+			t.Errorf(
+				"worker %d attempts=%d, want 3",
+				id,
+				count,
+			)
+		}
+	}
+}
+
+func TestAdmittedAttemptConcurrentIsolation(t *testing.T) {
+	const workers = 6
 
 	var calls atomic.Int32
 	var mu sync.Mutex
@@ -961,10 +1075,11 @@ func TestExecuteReadInfoConcurrentIsolation(t *testing.T) {
 			result, err := executeReadInfo[readTestResponse](
 				context.Background(),
 				client,
-				"outcomeMeta",
+				OperationL2Book,
 				map[string]any{
-					"type": "outcomeMeta",
+					"type": OperationL2Book,
 					"id":   id,
+					"coin": "#14911",
 				},
 				false,
 			)
@@ -1002,6 +1117,8 @@ func TestExecuteReadInfoConcurrentIsolation(t *testing.T) {
 			workers*3,
 		)
 	}
+
+	requireAdmittedClientClean(t, client)
 
 	mu.Lock()
 	defer mu.Unlock()

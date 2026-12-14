@@ -118,7 +118,7 @@ func TestResilienceCancellationDuringHTTPBackoff(t *testing.T) {
 		MinAttemptBudget: 100 * time.Millisecond,
 	}
 
-	client, err := NewClient(Config{
+	client, err := newIsolatedFixtureClient(t, Config{
 		Network:     Mainnet,
 		BaseURL:     server.URL,
 		RetryPolicy: &policy,
@@ -190,7 +190,7 @@ func TestResilienceInsufficientHTTPRetryBudget(t *testing.T) {
 		MinAttemptBudget: 100 * time.Millisecond,
 	}
 
-	client, err := NewClient(Config{
+	client, err := newIsolatedFixtureClient(t, Config{
 		Network:     Mainnet,
 		BaseURL:     server.URL,
 		RetryPolicy: &policy,
@@ -237,7 +237,7 @@ func TestResilienceParentDeadline(t *testing.T) {
 	policy.MaxBackoff = 2 * time.Second
 	policy.JitterFraction = 0
 
-	client, err := NewClient(Config{
+	client, err := newIsolatedFixtureClient(t, Config{
 		Network:     Mainnet,
 		BaseURL:     server.URL,
 		RetryPolicy: &policy,

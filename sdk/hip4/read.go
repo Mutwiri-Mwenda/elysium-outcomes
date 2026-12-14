@@ -6,11 +6,14 @@ import (
 	"fmt"
 )
 
-// executeReadInfo executes a read-only HIP-4 information
-// request using the client's configured retry policy.
+// executeReadInfo executes a validated logical read
+// operation using the client's retry policy, operation
+// budget, and shared admission controller.
 //
-// It must only be used for operations whose repeated
-// execution does not create externally visible state changes.
+// The original payload is serialized once.
+//
+// Every physical HTTP attempt independently acquires
+// admission using the prepared request's weight.
 func executeReadInfo[T any](
 	ctx context.Context,
 	client *Client,
@@ -34,13 +37,19 @@ func executeReadInfo[T any](
 		return nil, err
 	}
 
+	// Preserve the existing invalid-operation
+	// error contract.
 	if operation == "" {
 		return nil, fmt.Errorf(
 			"read operation name must not be empty",
 		)
 	}
 
-	var prepared json.RawMessage
+	if err := client.rateLimiter.validate(); err != nil {
+		return nil, err
+	}
+
+	var prepared *preparedReadRequest
 
 	return executeWithRetry(
 		ctx,
@@ -48,19 +57,22 @@ func executeReadInfo[T any](
 		client.retryBudget,
 		func(operationContext context.Context) (*T, error) {
 			if prepared == nil {
-				body, err := prepareReadPayload(payload)
+				request, err := prepareWeightedReadRequest(
+					operation,
+					payload,
+					client.rateLimiter.Config(),
+				)
 
 				if err != nil {
 					return nil, err
 				}
 
-				prepared = body
+				prepared = request
 			}
 
-			return executeInfo[T](
+			return executeAdmittedAttempt[T](
 				operationContext,
 				client,
-				operation,
 				prepared,
 				allowNull,
 			)
@@ -68,9 +80,11 @@ func executeReadInfo[T any](
 	)
 }
 
-// prepareReadPayload creates a serialized snapshot of
-// the request payload before its first HTTP dispatch.
-func prepareReadPayload(payload any) (json.RawMessage, error) {
+// prepareReadPayload serializes the original request
+// into a privately owned JSON snapshot.
+func prepareReadPayload(
+	payload any,
+) (json.RawMessage, error) {
 	body, err := json.Marshal(payload)
 
 	if err != nil {

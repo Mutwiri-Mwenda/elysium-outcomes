@@ -65,7 +65,7 @@ func TestOutageConcurrentAttemptLimits(t *testing.T) {
 
 			<-start
 
-			result, err := executeReadInfo[readTestResponse](
+			result, err := executeRetryFixture[readTestResponse](
 				context.Background(),
 				client,
 				"outcomeMeta",
