@@ -31,6 +31,15 @@ type Config struct {
 
 	RetryPolicy *RetryPolicy
 	RetryBudget *RetryBudget
+
+	// RateLimiter optionally supplies an explicitly
+	// shared rate-limit scope.
+	//
+	// A nil value selects the process-wide default.
+	//
+	// Clients sharing an upstream rate-limit domain
+	// should reuse the same limiter.
+	RateLimiter *RateLimiter
 }
 
 type Client struct {
@@ -40,6 +49,8 @@ type Client struct {
 
 	retryPolicy RetryPolicy
 	retryBudget RetryBudget
+
+	rateLimiter *RateLimiter
 }
 
 func NewClient(cfg Config) (*Client, error) {
@@ -106,12 +117,37 @@ func NewClient(cfg Config) (*Client, error) {
 		)
 	}
 
+	rateLimiter := cfg.RateLimiter
+
+	if rateLimiter == nil {
+		rateLimiter, err = getDefaultRateLimiter()
+
+		if err != nil {
+			httpTransport.CloseIdleConnections()
+
+			return nil, fmt.Errorf(
+				"initialize default rate limiter: %w",
+				err,
+			)
+		}
+	}
+
+	if err := rateLimiter.validate(); err != nil {
+		httpTransport.CloseIdleConnections()
+
+		return nil, fmt.Errorf(
+			"invalid rate limiter: %w",
+			err,
+		)
+	}
+
 	return &Client{
 		network:     cfg.Network,
 		baseURL:     strings.TrimRight(baseURL, "/"),
 		transport:   httpTransport,
 		retryPolicy: policy,
 		retryBudget: budget,
+		rateLimiter: rateLimiter,
 	}, nil
 }
 
@@ -131,6 +167,19 @@ func (c *Client) RetryBudget() RetryBudget {
 	return c.retryBudget
 }
 
+// RateLimiter returns the client's shared rate-limit
+// scope.
+//
+// The returned limiter can be supplied to another
+// client's configuration to share admission state.
+func (c *Client) RateLimiter() *RateLimiter {
+	if c == nil {
+		return nil
+	}
+
+	return c.rateLimiter
+}
+
 // CloseIdleConnections releases idle HTTP connections.
 //
 // Active requests are not interrupted. The client
@@ -138,6 +187,9 @@ func (c *Client) RetryBudget() RetryBudget {
 //
 // Applications should normally reuse a long-lived
 // client instead of creating one for every request.
+//
+// Closing idle connections does not reset or modify
+// the shared rate limiter.
 func (c *Client) CloseIdleConnections() {
 	if c == nil || c.transport == nil {
 		return
