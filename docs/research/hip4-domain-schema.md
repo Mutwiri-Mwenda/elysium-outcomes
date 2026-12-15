@@ -62,3 +62,30 @@ The SDK accepts canonical ASCII digits, with a single zero allowed and no paddin
 An `OutcomeSnapshot` carries the configured source network, the configured base URL, a local retrieval timestamp, and the decoded metadata. `OutcomeKey` combines a network and outcome index. A custom base URL is labeled with the network selected by the caller. `RawJSON()` gives callers an owned copy of the received JSON value for archiving, including additive unknown fields. It excludes HTTP framing and whitespace outside the JSON value. Snapshot metadata is caller-owned and mutable. The lookup methods scan the snapshot without building an index, and returned model values share the snapshot's slice storage. `QuestionLinks` reports the observed reference roles, including missing historical definitions. A missing lookup supplies no lifecycle classification.
 
 The retrieval timestamp supplies local provenance. Completeness, atomicity, finality, and authentication of the response remain unverified. A consumer needing historical reproducibility can retain network, retrieval time, and raw JSON together.
+
+## Outcome and question descriptions
+
+`ParseDescription(name, description)` works on either an outcome or a question after retrieval. The documented template form puts the identifier in `name` as `template:<id>`. The description uses pipe-delimited fields with the first colon separating a key from its value. The deployer grammar disallows pipes in values and permits colons. The parser preserves the input string, the order and spelling of extracted fields, duplicate occurrences, empty values, and the original segments referenced by diagnostics. Unstructured or malformed descriptions keep their raw text. Unknown templates remain available through generic extraction. [HIP-4 deployer actions](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/hip-4-deployer-actions)
+
+`OutcomeDescription.BinaryPrice()` interprets a verified `binaryPrice` template. It requires `perp`, the exact nonnegative decimal `threshold`, and a valid UTC `time` in `YYYYMMDD-HHMM` form. Where present, `seconds` is a uint64 averaging window in seconds ending at `time`, and `priceDescription` is retained as text. The historical testnet descriptions with three fields leave the two optional fields absent. Missing or invalid required fields, invalid typed values, duplicate known keys, and malformed structures prevent typed interpretation. Unique additive fields and unknown duplicate keys remain available through the generic representation. The parser assigns no payout or lifecycle meaning to sports, draw, fallback, price-touch, scalar, or tournament descriptions. [Outcome template schema](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint/spot#retrieve-outcome-templates) · [HIP-4 deployer field types](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/hip-4-deployer-actions)
+
+The typed reader retains exact decimal spelling and accepts digit padding where it can recover the same value. It uses the documented wire timestamp format without applying the deploy-time future-date window to historical records. Valid market existence and deploy-time template constraints belong to the upstream source.
+
+| Historical description families | Observed fields and variants retained as text |
+|---|---|
+| `priceTouch`, `priceTouch2` | `perp`, `priceDescription`, `seconds`, `target`, `time` |
+| `scalarPrice`, `scalarPrice3` | `high`, `low`, `perp`, `priceDescription`, `seconds`, `time` |
+| Sports contest questions | `competition`, `contestType`, `officialSource`, `participantA`, `participantB`, `resolutionDeadline`, `scheduledStart`, `season`, `sport`, `stage`. Some variants add `countedPlay` or `shortNameA` and `shortNameB`. |
+| Sports tournament questions and participant outcomes | `competition`, `officialSource`, `resolutionDeadline`, `season`, `sport` on the observed questions. Participant outcomes carry `participant`. |
+| Draws and fallbacks | Template-tagged sports draws can have empty descriptions. Untagged draws can use prose. The name `template fallback` has no template ID and the observed description `other` remains plain text. |
+| Untagged `Recurring` | Fields such as `class`, `underlying`, `expiry`, `targetPrice`, and `period` remain generic. The official response example also shows this format. |
+
+## Run fixture discovery
+
+From the repository root, run the example against two local servers replaying the historical captures.
+
+```sh
+go run ./examples/hip4-discovery
+```
+
+The [example](../../examples/hip4-discovery/main.go) uses the public client API to read both networks, select a market, round-trip identifiers for each labeled side, interpret a binary-price definition, and resolve a grouped question with two missing historical definitions. It checks that each network needs only one metadata request. Indexers can retain source network, local retrieval time, and raw JSON. Application backends and frontends can use verified fields and display the actual side labels. Elysium interoperability, smart contracts, and settlement verification still need an authenticated source of market and settlement information.
