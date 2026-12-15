@@ -54,6 +54,10 @@ Each logical read uses the earlier of the caller deadline and the configured ope
 
 The controller debits weight under its mutex after reserving a concurrency permit and rechecking admission eligibility. The SDK checks the operation deadline and retry reserve again before dispatch. Cancellation or a missed cutoff in that interval releases the permit, and the successful admission's token debit remains. Each HTTP attempt uses the operation context, subject to the transport's own timeout. Permits are released before retry backoff.
 
+The package-internal read path validates and serializes a request once, resolves its fixed endpoint weight, and acquires admission for each HTTP attempt. Complete responses are decoded under the permit. If body processing fails, the SDK preserves eligible HTTP metadata alongside the transport cause. The SDK observes 429 feedback before releasing the permit, including on the final attempt. Retry eligibility checks terminal cancellation, size, validation, and observation errors first, then the transport cause, then the HTTP status table. Retry scheduling and shared cooldown consume the same normalized duplicate `Retry-After` target.
+
+Default clients share one process-local limiter. Clients given the same explicit limiter share its tokens, queue, concurrency, and cooldown, including across distinct HTTP connection pools. This scope provides no coordination across processes or hosts. Cooldown affects admissions after observation at attempt completion. Attempts already admitted can still complete. The read pipeline is currently package-internal ahead of endpoint domain models.
+
 ## Security
 
 Do not use real funds during development.
