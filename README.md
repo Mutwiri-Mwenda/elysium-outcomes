@@ -58,6 +58,8 @@ The package-internal read path validates and serializes a request once, resolves
 
 Default clients share one process-local limiter. Clients given the same explicit limiter share its tokens, queue, concurrency, and cooldown, including across distinct HTTP connection pools. This scope provides no coordination across processes or hosts. Cooldown affects admissions after observation at attempt completion. Attempts already admitted can still complete. The read pipeline is currently package-internal ahead of endpoint domain models.
 
+Resilience verification uses deterministic virtual-time admission tests from 10 to 500 workers, including a 500-caller overload against a full 16-position queue. The weighted tests inspect recorded post-acquisition timestamps against the token-bucket envelope. Local HTTP workloads use two clients and a shared eight-permit limiter, with reproducible fault schedules that cover transient failures, permanent failures, and complete or interrupted congestion responses. The loopback benchmark includes client and server setup, and its latency and throughput describe that fixture. On an Apple M1 Pro with Go 1.24.4, the 50-read mixed benchmark at `GOMAXPROCS=4` had a median of 704 reads/s and 1,183 HTTP attempts/s across three runs. It used about 1.26 MB and 14.3 thousand allocations per 50-read workload at the median.
+
 ## Security
 
 Do not use real funds during development.
