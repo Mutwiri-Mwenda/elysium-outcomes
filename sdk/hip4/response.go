@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"time"
 
 	"github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4/internal/transport"
 )
@@ -15,13 +16,18 @@ func isSuccessStatus(status int) bool {
 	return status >= http.StatusOK && status < http.StatusMultipleChoices
 }
 
-func newHTTPError(operation string, resp *transport.Response) *HTTPError {
-	return &HTTPError{
+func newHTTPError(operation string, resp *transport.Response, complete bool) error {
+	failure := &HTTPError{
 		StatusCode: resp.StatusCode,
 		Operation:  operation,
 		RequestID:  resp.Header.Get("X-Request-ID"),
 		RetryAfter: resp.Header.Get("Retry-After"),
 	}
+	if complete {
+		failure.Body = bytes.Clone(resp.Body)
+	}
+
+	return withRetryAfterMetadata(failure, resp.Header.Values("Retry-After"), time.Now())
 }
 
 func decodeResponse[T any](
@@ -37,9 +43,7 @@ func decodeResponse[T any](
 	}
 
 	if !isSuccessStatus(resp.StatusCode) {
-		failure := newHTTPError(operation, resp)
-		failure.Body = bytes.Clone(resp.Body)
-		return nil, failure
+		return nil, newHTTPError(operation, resp, true)
 	}
 
 	body := bytes.TrimSpace(resp.Body)
@@ -93,7 +97,7 @@ func executeInfo[T any](
 			err,
 		)
 		if resp != nil && !isSuccessStatus(resp.StatusCode) {
-			return nil, errors.Join(newHTTPError(operation, resp), failure)
+			return nil, errors.Join(newHTTPError(operation, resp, false), failure)
 		}
 		return nil, failure
 	}

@@ -90,23 +90,9 @@ func calculateRetrySchedule(
 		return localDelay, nil
 	}
 
-	serverDelay, present, err := parseRetryAfter(
-		httpErr.RetryAfter,
-		now,
-	)
-
-	if errors.Is(err, ErrInvalidRetryAfter) {
-		// Malformed server hints do not override
-		// the validated local retry policy.
-		return localDelay, nil
-	}
-
+	serverDelay, _, err := retryAfterDelay(failure, httpErr, now)
 	if err != nil {
 		return 0, err
-	}
-
-	if !present {
-		return localDelay, nil
 	}
 
 	if serverDelay > policy.MaxBackoff {

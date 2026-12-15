@@ -479,3 +479,23 @@ func TestSharedCooldownConcurrentObservationAndSnapshot(
 
 	wg.Wait()
 }
+
+func TestSharedCooldownNormalizedFallback(t *testing.T) {
+	synctest.Run(func() {
+		cooldown := newTestSharedCooldown(t)
+		now := time.Now()
+		fallback := DefaultRateLimitConfig().MaxSharedCooldown
+		if err := cooldown.Observe(duplicateCooldown429(now, "invalid", "1")); err != nil {
+			t.Fatal(err)
+		}
+		if got := requireCooldownSnapshot(t, cooldown).Until; !got.Equal(now.Add(fallback)) {
+			t.Fatalf("malformed fallback deadline = %v, want %v", got, now.Add(fallback))
+		}
+		if err := cooldown.Observe(duplicateCooldown429(now, "120", "invalid")); err != nil {
+			t.Fatal(err)
+		}
+		if got := requireCooldownSnapshot(t, cooldown).Until; !got.Equal(now.Add(120 * time.Second)) {
+			t.Fatalf("valid delay shortened by fallback: %v", got)
+		}
+	})
+}

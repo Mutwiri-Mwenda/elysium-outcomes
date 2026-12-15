@@ -6,7 +6,10 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"slices"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4/internal/transport"
 )
@@ -498,6 +501,38 @@ func TestExecuteInfoUninitializedClient(t *testing.T) {
 
 		if result != nil {
 			t.Fatal("expected nil result")
+		}
+	}
+}
+
+func TestRetryAfterResponseMetadataOwnership(t *testing.T) {
+	resp := &transport.Response{
+		StatusCode: http.StatusTooManyRequests,
+		Header:     http.Header{"Retry-After": {"1", "672"}},
+		Body:       []byte("private fixture body"),
+	}
+	_, err := decodeResponse[testResponse](OperationL2Book, resp, false)
+	resp.Header["Retry-After"][1] = "0"
+	resp.Body[0] = '?'
+
+	var httpErr *HTTPError
+	var metadata *retryAfterMetadata
+	if !errors.As(err, &httpErr) || !errors.As(err, &metadata) || !errors.Is(err, ErrRateLimited) {
+		t.Fatalf("HTTP or normalization metadata missing: %v", err)
+	}
+	if httpErr.RetryAfter != "1" || string(httpErr.Body) != "private fixture body" ||
+		!slices.Equal(metadata.values, []string{"1", "672"}) {
+		t.Fatalf("underlying response changed the snapshot: HTTP=%+v values=%q", httpErr, metadata.values)
+	}
+	if err.Error() != httpErr.Error() || strings.Contains(err.Error(), "672") ||
+		strings.Contains(err.Error(), "private fixture body") {
+		t.Fatalf("unexpected rendered error: %v", err)
+	}
+
+	for _, raw := range []string{"", "5", time.Date(2026, 12, 15, 12, 0, 0, 0, time.UTC).Format(http.TimeFormat), "invalid"} {
+		resp.Header.Set("Retry-After", raw)
+		if single, ok := newHTTPError(OperationL2Book, resp, true).(*HTTPError); !ok || single.RetryAfter != raw {
+			t.Fatalf("single field changed concrete type or raw value for %q", raw)
 		}
 	}
 }

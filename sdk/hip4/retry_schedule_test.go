@@ -640,3 +640,43 @@ func TestRetryScheduleInvariants(t *testing.T) {
 		}
 	}
 }
+
+func TestRetryScheduleNormalizedDeadline(t *testing.T) {
+	now := time.Date(2026, 12, 15, 12, 0, 0, 0, time.UTC)
+	policy := DefaultRetryPolicy()
+	policy.MaxBackoff = 10 * time.Second
+	for _, tt := range []struct {
+		name   string
+		values []string
+		want   time.Duration
+		cause  error
+	}{
+		{"remaining", []string{"1", "8"}, 5 * time.Second, nil},
+		{"valid despite malformed", []string{"invalid", "8"}, 5 * time.Second, nil},
+		{"combined numeric", []string{"1, 8"}, 5 * time.Second, nil},
+		{"combined malformed", []string{"1, invalid"}, 0, nil},
+		{"all malformed", []string{"invalid", ""}, 0, nil},
+		{"too late", []string{"1", "20"}, 0, ErrRetryAfterTooLong},
+		{"overflow", []string{"1", "999999999999999999999"}, 0, ErrRetryAfterTooLong},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			httpErr := &HTTPError{StatusCode: http.StatusTooManyRequests, RetryAfter: tt.values[0]}
+			failure := withRetryAfterMetadata(httpErr, tt.values, now)
+			later := now.Add(3 * time.Second)
+			delay, err := calculateRetrySchedule(policy, 1, failure, later, deterministicBackoff)
+			if tt.cause != nil {
+				if !errors.Is(err, tt.cause) {
+					t.Fatalf("error=%v, want %v", err, tt.cause)
+				}
+				return
+			}
+			want := tt.want
+			if want == 0 {
+				want, _ = deterministicBackoff(policy, 1)
+			}
+			if err != nil || delay != want {
+				t.Fatalf("delay=%v error=%v, want %v", delay, err, want)
+			}
+		})
+	}
+}

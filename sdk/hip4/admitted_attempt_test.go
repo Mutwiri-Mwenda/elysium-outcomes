@@ -553,7 +553,8 @@ func TestAdmittedAttemptFinal429Observed(
 			func(w http.ResponseWriter, r *http.Request) {
 				calls.Add(1)
 
-				w.Header().Set("Retry-After", "5")
+				w.Header().Add("Retry-After", "1")
+				w.Header().Add("Retry-After", "5")
 
 				w.WriteHeader(
 					http.StatusTooManyRequests,
@@ -591,6 +592,7 @@ func TestAdmittedAttemptFinal429Observed(
 		t.Fatalf("unexpected error: %v", err)
 	}
 
+	requireDuplicateRetryAfter(t, err, "5")
 	if calls.Load() != 1 {
 		t.Fatal("unexpected HTTP attempt count")
 	}
@@ -881,6 +883,7 @@ func TestAdmittedAttemptMixedResponse(t *testing.T) {
 	}{
 		{"final 429", 429, "5", true, 2, ErrRetryAttemptsExhausted, false},
 		{"429 server hint exceeds backoff", 429, "5", false, 1, ErrRetryAfterTooLong, false},
+		{"429 exceeds operation budget", 429, "8", false, 1, ErrRetryBudgetExhausted, false},
 		{"429 observation fails", 429, "999999999999999999999", false, 1, ErrCooldownBlocked, true},
 		{"404 EOF recovers", 404, "", false, 2, nil, false},
 	} {
@@ -897,12 +900,18 @@ func TestAdmittedAttemptMixedResponse(t *testing.T) {
 					return
 				}
 				w.Header().Set("Content-Length", "100")
-				w.Header().Set("Retry-After", tt.retryAfter)
+				if tt.status == http.StatusTooManyRequests {
+					w.Header().Add("Retry-After", "1")
+					w.Header().Add("Retry-After", tt.retryAfter)
+				}
 				w.WriteHeader(tt.status)
 				io.WriteString(w, "partial")
 			}))
 			defer server.Close()
 			client := newAdmittedTestClient(t, server, DefaultRateLimitConfig(), 2)
+			if tt.wantReason == ErrRetryBudgetExhausted {
+				client.retryPolicy.MaxBackoff = 10 * time.Second
+			}
 
 			start := time.Now()
 			result, err := executeReadInfo[admittedTestResponse](context.Background(),
@@ -920,6 +929,7 @@ func TestAdmittedAttemptMixedResponse(t *testing.T) {
 			}
 
 			requireMixed429(t, err, io.ErrUnexpectedEOF)
+			requireDuplicateRetryAfter(t, err, tt.retryAfter)
 			if result != nil || !errors.Is(err, tt.wantReason) {
 				t.Fatalf("result = %v, error = %v, want reason %v", result, err, tt.wantReason)
 			}
@@ -933,6 +943,9 @@ func TestAdmittedAttemptMixedResponse(t *testing.T) {
 				!errors.Is(retryErr.Reason, tt.wantReason) ||
 				snapshot.CooldownUntil.Before(start.Add(5*time.Second)) {
 				t.Fatalf("unexpected retry result or cooldown: error=%v snapshot=%+v", err, snapshot)
+			}
+			if tt.wantReason == ErrRetryBudgetExhausted && snapshot.CooldownUntil.Before(start.Add(8*time.Second)) {
+				t.Fatalf("operation budget shortened shared cooldown: %+v", snapshot)
 			}
 		})
 	}
@@ -966,7 +979,8 @@ func TestAdmittedAttemptMixed429Cancellation(t *testing.T) {
 			bodyWritten <- err
 			return
 		}
-		w.Header().Set("Retry-After", "5")
+		w.Header().Add("Retry-After", "1")
+		w.Header().Add("Retry-After", "5")
 		w.WriteHeader(http.StatusTooManyRequests)
 		for range 64 {
 			if _, err := io.WriteString(w, chunk); err != nil {
@@ -1011,6 +1025,7 @@ func TestAdmittedAttemptMixed429Cancellation(t *testing.T) {
 	select {
 	case err := <-runDone:
 		requireMixed429(t, err, context.Canceled)
+		requireDuplicateRetryAfter(t, err, "5")
 		var retryErr *RetryError
 		if !errors.As(err, &retryErr) || retryErr.Attempts != 1 ||
 			!errors.Is(retryErr.Reason, context.Canceled) {
@@ -1035,7 +1050,8 @@ func TestAdmittedAttemptMixedOversizedResponse(t *testing.T) {
 			var calls atomic.Int64
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				calls.Add(1)
-				w.Header().Set("Retry-After", "5")
+				w.Header().Add("Retry-After", "1")
+				w.Header().Add("Retry-After", "5")
 				w.WriteHeader(status)
 				io.WriteString(w, "oversized")
 			}))
@@ -1062,6 +1078,7 @@ func TestAdmittedAttemptMixedOversizedResponse(t *testing.T) {
 				t.Fatalf("expected oversized failure after one HTTP call: result=%v calls=%d error=%v",
 					result, calls.Load(), err)
 			}
+			requireDuplicateRetryAfter(t, err, "5")
 			var httpErr *HTTPError
 			var sizeErr *ResponseTooLargeError
 			var retryErr *RetryError
@@ -1079,5 +1096,14 @@ func TestAdmittedAttemptMixedOversizedResponse(t *testing.T) {
 			}
 			requireAdmittedClientClean(t, client)
 		})
+	}
+}
+
+func requireDuplicateRetryAfter(t *testing.T, err error, second string) {
+	t.Helper()
+	var metadata *retryAfterMetadata
+	if !errors.As(err, &metadata) || metadata.httpErr.RetryAfter != "1" ||
+		len(metadata.values) != 2 || metadata.values[0] != "1" || metadata.values[1] != second {
+		t.Fatalf("duplicate Retry-After metadata missing: %v", err)
 	}
 }

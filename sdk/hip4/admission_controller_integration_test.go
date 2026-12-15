@@ -3,6 +3,7 @@ package hip4
 import (
 	"context"
 	"errors"
+	"net/http"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -486,9 +487,7 @@ func TestAdmissionControllerBlockedWakesAllWaiters(
 			t.Fatal("incorrect initial queue length")
 		}
 
-		err := controller.Observe(
-			cooldown429("999999999999999999999999999"),
-		)
+		err := controller.Observe(duplicateCooldown429(time.Now(), "1", "999999999999999999999999999"))
 
 		if !errors.Is(err, ErrCooldownBlocked) {
 			t.Fatal(err)
@@ -509,6 +508,9 @@ func TestAdmissionControllerBlockedWakesAllWaiters(
 			t.Fatal("blocked waiters were not promptly notified")
 		}
 
+		if err := controller.Observe(duplicateCooldown429(time.Now(), "1", "2")); !errors.Is(err, ErrCooldownBlocked) {
+			t.Fatalf("finite observation reopened admission: %v", err)
+		}
 		snapshot = requireAdmissionSnapshot(
 			t,
 			controller,
@@ -667,5 +669,80 @@ func TestAdmissionControllerWeightedEnvelope(
 			snapshot.Queued != 0 {
 			t.Fatal("deadline leaked resources")
 		}
+	})
+}
+
+func duplicateCooldown429(completed time.Time, first string, rest ...string) error {
+	httpErr := &HTTPError{StatusCode: http.StatusTooManyRequests, RetryAfter: first}
+	return withRetryAfterMetadata(httpErr, append([]string{first}, rest...), completed)
+}
+
+func TestAdmissionControllerNormalizedCooldownDeadline(t *testing.T) {
+	synctest.Run(func() {
+		config := DefaultRateLimitConfig()
+		controller := newTestAdmissionController(t, config)
+		completed := time.Now()
+		failure := duplicateCooldown429(completed, "1", "8")
+		time.Sleep(2 * time.Second)
+
+		start := make(chan struct{})
+		var wg sync.WaitGroup
+		for _, value := range []string{"2", "4", "6"} {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				<-start
+				if err := controller.Observe(duplicateCooldown429(completed, "1", value)); err != nil {
+					t.Error(err)
+				}
+			}()
+		}
+		close(start)
+		if err := controller.Observe(failure); err != nil {
+			t.Fatal(err)
+		}
+		wg.Wait()
+		if err := controller.Observe(duplicateCooldown429(completed, "1", "3")); err != nil {
+			t.Fatal(err)
+		}
+		until := requireAdmissionSnapshot(t, controller).CooldownUntil
+		if want := completed.Add(8 * time.Second); !until.Equal(want) {
+			t.Fatalf("cooldown=%v, want %v", until, want)
+		}
+
+		policy := DefaultRetryPolicy()
+		policy.MaxBackoff = 10 * time.Second
+		delay, err := calculateRetrySchedule(policy, 1, failure, time.Now(), deterministicBackoff)
+		if err != nil || !time.Now().Add(delay).Equal(until) {
+			t.Fatalf("scheduler delay=%v error=%v, cooldown=%v", delay, err, until)
+		}
+
+		type outcome struct {
+			at  time.Time
+			err error
+		}
+		result := make(chan outcome, 1)
+		go func() {
+			release, err := controller.Acquire(context.Background(), 2)
+			if release != nil {
+				release()
+			}
+			result <- outcome{time.Now(), err}
+		}()
+		synctest.Wait()
+		if snapshot := requireAdmissionSnapshot(t, controller); snapshot.Queued != 1 || snapshot.InFlight != 0 {
+			t.Fatalf("caller was not waiting for cooldown: %+v", snapshot)
+		}
+		time.Sleep(5 * time.Second)
+		select {
+		case early := <-result:
+			t.Fatalf("caller completed before cooldown expiration: %+v", early)
+		default:
+		}
+		got := <-result
+		if got.err != nil || !got.at.Equal(until) {
+			t.Fatalf("admission at %v, want %v, error %v", got.at, until, got.err)
+		}
+		requireLifecycleClean(t, controller)
 	})
 }

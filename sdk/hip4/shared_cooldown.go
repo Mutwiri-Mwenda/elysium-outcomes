@@ -142,29 +142,19 @@ func (c *sharedCooldown) Observe(
 
 	now := time.Now()
 
-	delay, present, err := parseRetryAfter(
-		httpErr.RetryAfter,
-		now,
-	)
-
-	switch {
-	case errors.Is(err, ErrRetryAfterTooLong):
+	delay, malformed, err := retryAfterDelay(failure, httpErr, now)
+	if errors.Is(err, ErrRetryAfterTooLong) {
 		c.blocked = true
-
 		c.notifyLocked()
 
 		return ErrCooldownBlocked
-
-	case err != nil:
-		delay = c.config.MaxSharedCooldown
-
-	case !present:
-		delay = c.config.MinSharedCooldown
 	}
 
-	if delay < c.config.MinSharedCooldown {
-		delay = c.config.MinSharedCooldown
+	floor := c.config.MinSharedCooldown
+	if malformed {
+		floor = c.config.MaxSharedCooldown
 	}
+	delay = max(delay, floor)
 
 	// Do not cap a valid server-provided duration
 	// using the local fallback maximum.

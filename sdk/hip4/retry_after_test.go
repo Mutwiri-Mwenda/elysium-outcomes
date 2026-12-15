@@ -445,3 +445,68 @@ func FuzzParseRetryAfter(f *testing.F) {
 		}
 	})
 }
+
+func TestRetryAfterNormalizationPermutations(t *testing.T) {
+	now := time.Date(2026, 12, 15, 12, 0, 0, 0, time.UTC)
+	date := now.Add(20 * time.Second)
+	past := now.Add(-time.Minute).Format(http.TimeFormat)
+	maxSeconds := int64(maxRetryAfterDuration / time.Second)
+	maxDelay := time.Duration(maxSeconds) * time.Second
+	for _, tt := range []struct {
+		name      string
+		values    []string
+		delay     time.Duration
+		malformed bool
+		overflow  bool
+	}{
+		{"identical", []string{"9", "9"}, 9 * time.Second, false, false},
+		{"numeric", []string{"1", "9", "5"}, 9 * time.Second, false, false},
+		{"dates", []string{past, date.Format(http.TimeFormat)}, 20 * time.Second, false, false},
+		{"three date formats", []string{date.Format(http.TimeFormat), date.Format(time.RFC850), date.Format(time.ANSIC)}, 20 * time.Second, false, false},
+		{"mixed dates and numbers", []string{"21", date.Format(http.TimeFormat), "5"}, 21 * time.Second, false, false},
+		{"numeric list", []string{"1, 22 ,\t3", "9"}, 22 * time.Second, false, false},
+		{"combined dates", []string{date.Format(http.TimeFormat) + ", " + past, "9"}, 9 * time.Second, true, false},
+		{"mixed combined field", []string{date.Format(http.TimeFormat) + ", 300", "9"}, 9 * time.Second, true, false},
+		{"partially malformed list", []string{"300, invalid", "9"}, 9 * time.Second, true, false},
+		{"invalid duplicates", []string{"invalid", "300"}, 300 * time.Second, true, false},
+		{"empty and valid", []string{"\t", "9"}, 9 * time.Second, true, false},
+		{"all empty", []string{"", " \t"}, 0, false, false},
+		{"all malformed", []string{"invalid", "1, "}, 0, true, false},
+		{"past date", []string{past, past}, 0, false, false},
+		{"maximum numeric", []string{strconv.FormatInt(maxSeconds, 10), "9"}, maxDelay, false, false},
+		{"numeric boundary overflow", []string{strconv.FormatInt(maxSeconds+1, 10), "9"}, 0, false, true},
+		{"maximum whole-second date", []string{now.Add(maxDelay).Format(http.TimeFormat), "9"}, maxDelay, false, false},
+		{"date boundary overflow", []string{now.Add(maxDelay + maxRetryAfterDuration%time.Second).Add(time.Second).Format(http.TimeFormat), "9"}, 0, false, true},
+		{"overflow", []string{"99999999999999999999999", "9", "invalid"}, 0, true, true},
+		{"combined overflow", []string{"9, 99999999999999999999999", "3"}, 0, false, true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var permute func(int)
+			permute = func(i int) {
+				if i < len(tt.values) {
+					for j := i; j < len(tt.values); j++ {
+						tt.values[i], tt.values[j] = tt.values[j], tt.values[i]
+						permute(i + 1)
+						tt.values[i], tt.values[j] = tt.values[j], tt.values[i]
+					}
+					return
+				}
+				httpErr := &HTTPError{StatusCode: http.StatusTooManyRequests, RetryAfter: tt.values[0]}
+				failure := withRetryAfterMetadata(httpErr, tt.values, now)
+				delay, malformed, err := retryAfterDelay(failure, httpErr, now)
+				if delay != tt.delay || malformed != tt.malformed ||
+					(tt.overflow && !errors.Is(err, ErrRetryAfterTooLong)) ||
+					(!tt.overflow && err != nil) {
+					t.Fatalf("%q: delay=%v malformed=%v error=%v", tt.values, delay, malformed, err)
+				}
+				if !tt.overflow && tt.delay > time.Second {
+					later, _, err := retryAfterDelay(failure, httpErr, now.Add(time.Second))
+					if later != tt.delay-time.Second || err != nil {
+						t.Fatalf("%q: later delay=%v, error=%v", tt.values, later, err)
+					}
+				}
+			}
+			permute(0)
+		})
+	}
+}
