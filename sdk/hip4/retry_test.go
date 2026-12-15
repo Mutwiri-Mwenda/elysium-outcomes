@@ -10,6 +10,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"strings"
 	"syscall"
 	"testing"
 )
@@ -387,5 +388,52 @@ func TestRetryClassificationResponseCancellation(t *testing.T) {
 
 	if isRetryable(err) {
 		t.Fatal("cancelled response must not be retried")
+	}
+}
+
+func TestRetryClassificationMixedErrors(t *testing.T) {
+	for _, tt := range []struct {
+		name   string
+		status int
+		cause  error
+		want   bool
+	}{
+		{"429 permanent read failure", 429, &TransportError{Kind: TransportErrorResponse, Cause: errors.New("permanent")}, false},
+		{"404 unexpected EOF", 404, &TransportError{Kind: TransportErrorResponse, Cause: io.ErrUnexpectedEOF}, true},
+		{"429 reset", 429, &TransportError{Kind: TransportErrorResponse, Cause: syscall.ECONNRESET}, true},
+		{"429 transport timeout", 429, &TransportError{Kind: TransportErrorResponse, Cause: syscall.ETIMEDOUT}, true},
+		{"429 deadline", 429, &TransportError{Kind: TransportErrorResponse, Cause: context.DeadlineExceeded}, false},
+		{"429 cancelled", 429, context.Canceled, false},
+		{"503 oversized", 503, &ResponseTooLargeError{Limit: 8}, false},
+		{"429 invalid response", 429, ErrInvalidResponse, false},
+		{"429 unexpected null", 429, ErrUnexpectedNull, false},
+		{"429 request error", 429, &TransportError{Kind: TransportErrorRequest, Cause: io.EOF}, false},
+		{"429 unknown kind", 429, &TransportError{Cause: io.EOF}, false},
+		{"429 DNS not found", 429, &TransportError{Kind: TransportErrorNetwork, Cause: &net.DNSError{IsNotFound: true, IsTimeout: true}}, false},
+		{"429 observation blocked", 429, &cooldownObservationError{cause: ErrCooldownBlocked}, false},
+		{"429 observation unavailable", 429, &cooldownObservationError{cause: ErrAdmissionUnavailable}, false},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			httpErr := &HTTPError{StatusCode: tt.status}
+			for _, joined := range []error{errors.Join(httpErr, tt.cause), errors.Join(tt.cause, httpErr)} {
+				for _, failure := range []error{joined, fmt.Errorf("outer: %w", joined)} {
+					if got := isRetryable(failure); got != tt.want {
+						t.Errorf("isRetryable(%v) = %t, want %t", failure, got, tt.want)
+					}
+				}
+			}
+		})
+	}
+
+	cause := errors.New("private observation details")
+	observation := &cooldownObservationError{cause: cause}
+	attempt := errors.Join(&HTTPError{StatusCode: 429},
+		&TransportError{Kind: TransportErrorResponse, Cause: io.ErrUnexpectedEOF})
+	joined := errors.Join(attempt, observation)
+	var marker *cooldownObservationError
+	if isRetryable(joined) || !errors.As(joined, &marker) || !errors.Is(joined, cause) ||
+		!errors.Is(joined, ErrRateLimited) || !errors.Is(joined, io.ErrUnexpectedEOF) ||
+		strings.Contains(joined.Error(), cause.Error()) {
+		t.Fatalf("observation marker lost terminal classification, identities, or sanitization: %v", joined)
 	}
 }

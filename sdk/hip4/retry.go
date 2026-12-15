@@ -25,39 +25,34 @@ func isRetryable(err error) bool {
 		return false
 	}
 
-	var httpErr *HTTPError
+	var observationErr *cooldownObservationError
+	if errors.As(err, &observationErr) {
+		return false
+	}
 
-	if errors.As(err, &httpErr) {
-		switch httpErr.StatusCode {
-		case http.StatusRequestTimeout,
-			http.StatusTooManyRequests,
-			http.StatusInternalServerError,
-			http.StatusBadGateway,
-			http.StatusServiceUnavailable,
-			http.StatusGatewayTimeout:
-			return true
-
+	var transportErr *TransportError
+	if errors.As(err, &transportErr) {
+		switch transportErr.Kind {
+		case TransportErrorNetwork, TransportErrorResponse:
+			return isRetryableNetworkError(transportErr.Cause)
 		default:
 			return false
 		}
 	}
 
-	var transportErr *TransportError
-
-	if !errors.As(err, &transportErr) {
+	var httpErr *HTTPError
+	if !errors.As(err, &httpErr) {
 		return false
 	}
 
-	switch transportErr.Kind {
-	case TransportErrorRequest:
-		return false
-
-	case TransportErrorNetwork,
-		TransportErrorResponse:
-		return isRetryableNetworkError(
-			transportErr.Cause,
-		)
-
+	switch httpErr.StatusCode {
+	case http.StatusRequestTimeout,
+		http.StatusTooManyRequests,
+		http.StatusInternalServerError,
+		http.StatusBadGateway,
+		http.StatusServiceUnavailable,
+		http.StatusGatewayTimeout:
+		return true
 	default:
 		return false
 	}

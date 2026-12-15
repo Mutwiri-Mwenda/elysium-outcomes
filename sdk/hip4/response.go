@@ -4,11 +4,25 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 
 	"github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4/internal/transport"
 )
+
+func isSuccessStatus(status int) bool {
+	return status >= http.StatusOK && status < http.StatusMultipleChoices
+}
+
+func newHTTPError(operation string, resp *transport.Response) *HTTPError {
+	return &HTTPError{
+		StatusCode: resp.StatusCode,
+		Operation:  operation,
+		RequestID:  resp.Header.Get("X-Request-ID"),
+		RetryAfter: resp.Header.Get("Retry-After"),
+	}
+}
 
 func decodeResponse[T any](
 	operation string,
@@ -22,15 +36,10 @@ func decodeResponse[T any](
 		}
 	}
 
-	if resp.StatusCode < http.StatusOK ||
-		resp.StatusCode >= http.StatusMultipleChoices {
-		return nil, &HTTPError{
-			StatusCode: resp.StatusCode,
-			Operation:  operation,
-			RequestID:  resp.Header.Get("X-Request-ID"),
-			RetryAfter: resp.Header.Get("Retry-After"),
-			Body:       bytes.Clone(resp.Body),
-		}
+	if !isSuccessStatus(resp.StatusCode) {
+		failure := newHTTPError(operation, resp)
+		failure.Body = bytes.Clone(resp.Body)
+		return nil, failure
 	}
 
 	body := bytes.TrimSpace(resp.Body)
@@ -78,11 +87,15 @@ func executeInfo[T any](
 
 	resp, err := client.transport.PostInfo(ctx, payload)
 	if err != nil {
-		return nil, fmt.Errorf(
+		failure := fmt.Errorf(
 			"HIP-4 API operation %q: %w",
 			operation,
 			err,
 		)
+		if resp != nil && !isSuccessStatus(resp.StatusCode) {
+			return nil, errors.Join(newHTTPError(operation, resp), failure)
+		}
+		return nil, failure
 	}
 
 	return decodeResponse[T](

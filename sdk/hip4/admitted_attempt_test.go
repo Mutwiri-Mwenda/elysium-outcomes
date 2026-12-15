@@ -5,8 +5,10 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -865,4 +867,217 @@ func TestAdmittedAttemptMalformedRetryAfterCooldown(t *testing.T) {
 		t.Fatal("unexpected HTTP request count")
 	}
 	requireAdmittedClientClean(t, client)
+}
+
+func TestAdmittedAttemptMixedResponse(t *testing.T) {
+	for _, tt := range []struct {
+		name       string
+		status     int
+		retryAfter string
+		prior503   bool
+		wantCalls  int64
+		wantReason error
+		blocked    bool
+	}{
+		{"final 429", 429, "5", true, 2, ErrRetryAttemptsExhausted, false},
+		{"429 server hint exceeds backoff", 429, "5", false, 1, ErrRetryAfterTooLong, false},
+		{"429 observation fails", 429, "999999999999999999999", false, 1, ErrCooldownBlocked, true},
+		{"404 EOF recovers", 404, "", false, 2, nil, false},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var calls atomic.Int64
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				call := calls.Add(1)
+				if tt.prior503 && call == 1 {
+					w.WriteHeader(http.StatusServiceUnavailable)
+					return
+				}
+				if tt.wantReason == nil && call == 2 {
+					io.WriteString(w, `{"value":7}`)
+					return
+				}
+				w.Header().Set("Content-Length", "100")
+				w.Header().Set("Retry-After", tt.retryAfter)
+				w.WriteHeader(tt.status)
+				io.WriteString(w, "partial")
+			}))
+			defer server.Close()
+			client := newAdmittedTestClient(t, server, DefaultRateLimitConfig(), 2)
+
+			start := time.Now()
+			result, err := executeReadInfo[admittedTestResponse](context.Background(),
+				client, OperationL2Book, admittedTestPayload(), false)
+			if calls.Load() != tt.wantCalls {
+				t.Fatalf("HTTP calls = %d, want %d, error = %v", calls.Load(), tt.wantCalls, err)
+			}
+			requireAdmittedClientClean(t, client)
+			snapshot := requireAdmissionSnapshot(t, client.rateLimiter.controller)
+			if tt.wantReason == nil {
+				if err != nil || result == nil || result.Value != 7 || !snapshot.CooldownUntil.IsZero() {
+					t.Fatalf("unexpected recovery: result=%+v error=%v cooldown=%v", result, err, snapshot.CooldownUntil)
+				}
+				return
+			}
+
+			requireMixed429(t, err, io.ErrUnexpectedEOF)
+			if result != nil || !errors.Is(err, tt.wantReason) {
+				t.Fatalf("result = %v, error = %v, want reason %v", result, err, tt.wantReason)
+			}
+			var retryErr *RetryError
+			if tt.blocked {
+				var observationErr *cooldownObservationError
+				if errors.As(err, &retryErr) || !errors.As(err, &observationErr) || !snapshot.Blocked {
+					t.Fatalf("expected terminal observation failure and blocked cooldown: %v", err)
+				}
+			} else if !errors.As(err, &retryErr) || retryErr.Attempts != int(tt.wantCalls) ||
+				!errors.Is(retryErr.Reason, tt.wantReason) ||
+				snapshot.CooldownUntil.Before(start.Add(5*time.Second)) {
+				t.Fatalf("unexpected retry result or cooldown: error=%v snapshot=%+v", err, snapshot)
+			}
+		})
+	}
+}
+
+func requireMixed429(t *testing.T, err, cause error) {
+	t.Helper()
+	var httpErr *HTTPError
+	var transportErr *TransportError
+	if !errors.Is(err, ErrRateLimited) || !errors.Is(err, cause) ||
+		!errors.As(err, &httpErr) || httpErr.StatusCode != http.StatusTooManyRequests ||
+		httpErr.Body != nil || !errors.As(err, &transportErr) ||
+		transportErr.Kind != TransportErrorResponse || !errors.Is(transportErr, cause) {
+		t.Fatalf("mixed 429 error does not preserve HTTP and body failure: %v", err)
+	}
+}
+
+func TestAdmittedAttemptMixed429Cancellation(t *testing.T) {
+	bodyWritten := make(chan error, 1)
+	stopHandler := make(chan struct{})
+	var calls atomic.Int64
+	// Bound the server send buffer and write beyond it before cancelling.
+	// This gives the client time to enter body processing without a timer race.
+	chunk := strings.Repeat("a", 64*1024)
+	server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if calls.Add(1) != 1 {
+			t.Error("unexpected HTTP retry")
+			return
+		}
+		if _, err := io.Copy(io.Discard, r.Body); err != nil {
+			bodyWritten <- err
+			return
+		}
+		w.Header().Set("Retry-After", "5")
+		w.WriteHeader(http.StatusTooManyRequests)
+		for range 64 {
+			if _, err := io.WriteString(w, chunk); err != nil {
+				bodyWritten <- err
+				return
+			}
+		}
+		w.(http.Flusher).Flush()
+		bodyWritten <- nil
+		select {
+		case <-r.Context().Done():
+		case <-stopHandler:
+		}
+	}))
+	server.Config.ConnContext = func(ctx context.Context, conn net.Conn) context.Context {
+		if err := conn.(*net.TCPConn).SetWriteBuffer(4096); err != nil {
+			t.Errorf("set server write buffer: %v", err)
+		}
+		return ctx
+	}
+	server.Start()
+	defer server.Close()
+	defer close(stopHandler)
+	client := newAdmittedTestClient(t, server, DefaultRateLimitConfig(), 2)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	runDone := make(chan error, 1)
+	start := time.Now()
+	go func() {
+		_, err := executeReadInfo[admittedTestResponse](ctx, client, OperationL2Book, admittedTestPayload(), false)
+		runDone <- err
+	}()
+	select {
+	case err := <-bodyWritten:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("response body did not reach the client")
+	}
+	cancel()
+	select {
+	case err := <-runDone:
+		requireMixed429(t, err, context.Canceled)
+		var retryErr *RetryError
+		if !errors.As(err, &retryErr) || retryErr.Attempts != 1 ||
+			!errors.Is(retryErr.Reason, context.Canceled) {
+			t.Fatalf("unexpected cancellation result: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("cancelled operation did not return")
+	}
+	if calls.Load() != 1 {
+		t.Fatalf("HTTP attempts = %d, want 1", calls.Load())
+	}
+	if snapshot := requireAdmissionSnapshot(t, client.rateLimiter.controller); snapshot.CooldownUntil.Before(start.Add(5 * time.Second)) {
+		t.Fatalf("cancelled 429 did not activate cooldown: %+v", snapshot)
+	}
+	requireAdmittedClientClean(t, client)
+}
+
+func TestAdmittedAttemptMixedOversizedResponse(t *testing.T) {
+	const limit = 8
+	for _, status := range []int{http.StatusTooManyRequests, http.StatusServiceUnavailable} {
+		t.Run(http.StatusText(status), func(t *testing.T) {
+			var calls atomic.Int64
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				calls.Add(1)
+				w.Header().Set("Retry-After", "5")
+				w.WriteHeader(status)
+				io.WriteString(w, "oversized")
+			}))
+			defer server.Close()
+			limiter, err := NewRateLimiter(DefaultRateLimitConfig())
+			if err != nil {
+				t.Fatal(err)
+			}
+			policy := DefaultRetryPolicy()
+			policy.MaxAttempts = 2
+			client, err := NewClient(Config{
+				Network: Mainnet, BaseURL: server.URL, MaxResponseSize: limit,
+				RateLimiter: limiter, RetryPolicy: &policy,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer client.CloseIdleConnections()
+
+			start := time.Now()
+			result, err := executeReadInfo[admittedTestResponse](context.Background(),
+				client, OperationL2Book, admittedTestPayload(), false)
+			if result != nil || calls.Load() != 1 || !errors.Is(err, ErrResponseTooLarge) {
+				t.Fatalf("expected oversized failure after one HTTP call: result=%v calls=%d error=%v",
+					result, calls.Load(), err)
+			}
+			var httpErr *HTTPError
+			var sizeErr *ResponseTooLargeError
+			var retryErr *RetryError
+			if !errors.As(err, &httpErr) || httpErr.StatusCode != status || httpErr.Body != nil ||
+				!errors.As(err, &sizeErr) || sizeErr.Limit != limit || errors.As(err, &retryErr) {
+				t.Fatalf("unexpected terminal error identities: %v", err)
+			}
+			snapshot := requireAdmissionSnapshot(t, limiter.controller)
+			if status == http.StatusTooManyRequests {
+				if !errors.Is(err, ErrRateLimited) || snapshot.CooldownUntil.Before(start.Add(5*time.Second)) {
+					t.Fatalf("oversized 429 did not preserve congestion feedback: %v, %+v", err, snapshot)
+				}
+			} else if !snapshot.CooldownUntil.IsZero() {
+				t.Fatalf("503 unexpectedly activated cooldown: %+v", snapshot)
+			}
+			requireAdmittedClientClean(t, client)
+		})
+	}
 }

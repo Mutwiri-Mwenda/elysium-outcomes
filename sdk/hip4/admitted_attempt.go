@@ -6,6 +6,18 @@ import (
 	"fmt"
 )
 
+type cooldownObservationError struct {
+	cause error
+}
+
+func (e *cooldownObservationError) Error() string {
+	return "observe HTTP attempt failure"
+}
+
+func (e *cooldownObservationError) Unwrap() error {
+	return e.cause
+}
+
 // executeAdmittedAttempt executes one prepared HTTP
 // attempt under the client's shared admission scope.
 //
@@ -90,10 +102,7 @@ func executeAdmittedAttempt[T any](
 		); observationErr != nil {
 			return nil, errors.Join(
 				err,
-				fmt.Errorf(
-					"observe HTTP attempt failure: %w",
-					observationErr,
-				),
+				&cooldownObservationError{cause: observationErr},
 			)
 		}
 
