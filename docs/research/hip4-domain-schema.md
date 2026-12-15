@@ -1,0 +1,46 @@
+# HIP-4 read-domain schema
+
+## Evidence and scope
+
+This audit uses the repository's historical `experiments/hip4` captures added in `00ebf77`. Counts describe those files. **D** marks official documentation, **O** a directly observed fixture, **R** a report, and **U** an unresolved protocol property.
+
+- [HIP-4 mechanics](https://hyperliquid.gitbook.io/hyperliquid-docs/hyperliquid-improvement-proposals-hips/hip-4-outcome-markets) and [Asset IDs](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/asset-ids) document two sides and the difference between outcome, asset, and token representations.
+- [Spot information API](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint/spot) gives examples for outcome metadata, templates, settlements, spot balances and asset contexts. Its minimal outcome example omits `quoteToken`, even though every captured outcome includes it.
+- [Deployer actions](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/hip-4-deployer-actions) describes template roles, numeric references, and settlement fraction bounds. Its testnet scope describes actions. The mainnet read fixture includes deployer metadata. These sources describe different surfaces. Action requirements such as venue syntax, permitted variants, and empty settlement details are outside the read-model contract.
+- [General information API](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint) and the [official Python SDK](https://github.com/hyperliquid-dex/hyperliquid-python-sdk/blob/master/hyperliquid/info.py) corroborate spot-balance and L2 request/response shapes. The inspected Python information client provides no typed outcome schema. The [official HIP-4 testnet announcement](https://t.me/s/hyperliquid_announcements/527) reports the staged rollout (R).
+- [Architecture ADR](../adr/0001-protocol-architecture.md) and [feasibility audit](feasibility-summary.md) leave authenticated settlement for Elysium unresolved (U).
+
+## Field matrix
+
+| Surface and fields | Evidence and observed shape | Model treatment |
+|---|---|---|
+| `outcomeMeta.outcomes` | D example and O arrays in both metadata captures | Require array for a snapshot. Preserve an empty array. |
+| `outcome`, `name`, `description` | D numeric index and text. O unsigned integers and strings, including empty descriptions | Exact unsigned storage. Require these fields for a supported definition. Keep text verbatim. |
+| `sideSpecs[].name` | D exactly two indexed sides and metadata labels. O two objects per outcome, including Long/Short, team labels and template placeholders | Preserve array order and raw labels. Enforce length two. No fixed Yes/No mapping or template expansion. |
+| `quoteToken`, `venue`, `deployerFeeScale` | O strings. All captured quote tokens are USDC. Venue and scale are sometimes omitted. D minimal example omits quote token. Per-outcome fee scale is documented for template deployments | Optional nullable fields. Preserve fee spelling as exact decimal. No quote default or fee calculation. |
+| `questions[].question`, `name`, `description` | D numeric index and text. O integers and strings | Require ID and text fields for recognized question objects. |
+| `fallbackOutcome`, `namedOutcomes`, `settledNamedOutcomes` | O integer, array of integers, array of integers. D documents the fallback relationship | Optional references and lists. Preserve empty/null/absent states. Detect duplicates within each named list. Snapshot membership and payout checks are outside structural validation. |
+| `deployers[].deployer`, `venue` | O 20-byte hex address text and venue string | Check address representation. Preserve case and venue spelling. |
+| `deployers[].subDeployers` | O array of two-element tuples `[action, addresses]`, including empty lists. Action names are strings | Enforce tuple shape and address syntax. Accept future action names. Metadata conveys a reported registration. |
+| Root `questions`, `deployers`, `feeScale` | O arrays and decimal string. D minimal response omits all three | Optional nullable values. Root fee scale remains uninterpreted. |
+| `outcomeTemplates[]` | D `id`, `name`, `description`, string/object `role`, and `keywords` as string pairs. No capture in the repository (U for live variants) | Validate text and pair shape. Preserve role JSON, including future string/object variants. |
+| `settledOutcome` | O three objects and one literal null. D reports a settlement object | A nil pointer represents an absent report. Active, expired, and resolved lifecycle states remain outside this model. |
+| Settlement `spec`, `settleFraction`, `details` | D example and O nested outcome, quoted decimal, and text. D documents closed interval [0,1] and scalar settlement support | Require the observed core fields. Check [0,1] exactly. Preserve details without template interpretation. |
+| Settlement `question` | O omitted for the standalone sample, present in both grouped samples | Optional nullable text-bearing question report. |
+| Settlement `question.question` | O tagged object `{"active":1283}`. Alternative lifecycle tags are U | Expose the active ID where present. Preserve future reference fields without interpreting their states. |
+| `l2Book` | D/O object, `coin` string, integer `time`, two arrays of levels with quoted `px`/`sz` and integer `n`. O null invalid-side capture | Exercise exact price/quantity representation with captures. Book model and null endpoint policy belong to 1.8. |
+| `recentTrades` | O empty arrays and trades with string `coin/side/px/sz/hash`, integer `time/tid`, address array `users` | Verify value representation and integer form. Trade model belongs to 1.9. |
+| `spotClearinghouseState.balances[]` | D/O `coin` string, numeric `token` on spot entries, omitted on outcome entries, quoted `total/hold/entryNtl` | Model one balance entry and preserve token omission, explicit null, and token zero separately. Balance endpoint belongs to 1.10. |
+| `spotMetaAndAssetCtxs` | D/O metadata-object/context-array pair. O token metadata has both integer `index` and hexadecimal string `tokenId`. Context decimal values are quoted | Keep token index and opaque token ID distinct. Exercise exact values with the captured pair. Full contexts model is deferred. |
+
+### Network observations and unresolved questions
+
+The mainnet metadata fixture contains 322 definitions, 27 questions and four deployers. The testnet fixture contains 723 definitions, 131 questions and 105 deployers. Observed outcome ID ranges are 1472–66463 and 10217–28683 respectively. The fixtures have 8 and 112 outcomes without a venue, and 21 and 531 without a per-outcome fee scale. No literal null appears in those outcome, question or deployer objects. Testnet has 91 settled named references absent from its outcome array. The three populated settlements and the separate testnet null capture are historical observations. The captures include unresolved label placeholders, which remain text.
+
+Protocol-wide ID upper bounds and universal field presence remain U. `uint64` is an SDK storage bound for nonnegative wire integers. The encoding arithmetic and its tighter admissible bounds belong to Process 1.5. The absence of a reference or settlement report authorizes no lifecycle inference. No API response is treated as an authenticated proof.
+
+## Modeling decision
+
+Use one JSON-facing Go model per supported domain shape, with temporary decode targets where structural checks matter. Public values use distinct identifier types, exact fixed-point decimal text, and an optional value type for absent/null/value. An empty decimal string is invalid. Accept a signed decimal syntax in the shared representation and apply a bounded interval only to settlement fractions. There is no universal scale, rounding, exponent interpretation, address case normalization, or payout computation.
+
+Reject missing/null core fields, wrong JSON types, duplicate recognized fields, out-of-range storage integers, malformed tuples, and duplicate IDs in the relevant arrays as defensive SDK policy. Unknown ordinary object keys are ignored. Retain opaque JSON for template roles and extensible settlement reference fields, where removing unknown variants would discard semantic data. Discard failed decode results and replace reused destinations only on success. JSON output preserves recognized semantic values, presence, and tuple shapes. It may omit unknown ordinary properties and does not promise byte identity.
