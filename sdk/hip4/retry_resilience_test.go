@@ -118,15 +118,24 @@ func TestResilienceCancellationDuringHTTPBackoff(t *testing.T) {
 		MinAttemptBudget: 100 * time.Millisecond,
 	}
 
-	client, err := newIsolatedFixtureClient(t, Config{
+	limiterConfig := DefaultRateLimitConfig()
+	limiterConfig.MaxConcurrentAttempts = 1
+	limiter, err := NewRateLimiter(limiterConfig)
+	if err != nil {
+		t.Fatal(err)
+	}
+	client, err := NewClient(Config{
 		Network:     Mainnet,
 		BaseURL:     server.URL,
 		RetryPolicy: &policy,
 		RetryBudget: &budget,
+		RateLimiter: limiter,
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
+
+	defer client.CloseIdleConnections()
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -151,7 +160,20 @@ func TestResilienceCancellationDuringHTTPBackoff(t *testing.T) {
 		t.Fatal("initial response was not sent")
 	}
 
-	time.Sleep(50 * time.Millisecond)
+	// An independent caller must be able to take the only permit while
+	// the first operation is still pending its retry.
+	probe, cancelProbe := context.WithTimeout(context.Background(), time.Second)
+	defer cancelProbe()
+	release, err := limiter.controller.Acquire(probe, 2)
+	if err != nil {
+		t.Fatalf("permit unavailable during retry backoff: %v", err)
+	}
+	defer release()
+	select {
+	case err := <-resultCh:
+		t.Fatalf("operation finished before cancellation: %v", err)
+	default:
+	}
 
 	cancel()
 
@@ -164,6 +186,9 @@ func TestResilienceCancellationDuringHTTPBackoff(t *testing.T) {
 	case <-time.After(3 * time.Second):
 		t.Fatal("cancelled operation did not terminate")
 	}
+
+	release()
+	requireAdmittedClientClean(t, client)
 
 	if calls.Load() != 1 {
 		t.Fatal("cancellation permitted another HTTP request")
