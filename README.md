@@ -48,6 +48,12 @@ The project is experimental and is not intended for real-money trading.
 - [ ] Milestone 7: End-to-end testnet
 - [ ] Milestone 8: Production readiness
 
+## HIP-4 SDK resilience
+
+Each logical read uses the earlier of the caller deadline and the configured operation timeout. Request preparation, retry delays, admission, and HTTP all share that interval. The initial attempt can use any remaining operation time. A retry must preserve `MinAttemptBudget` at both admission and dispatch. While waiting for a retry, the controller rejects when the later of cooldown expiry and the request's own token availability falls beyond the admission cutoff. Queue position and permit release are variable, so neither is used to predict a deadline miss.
+
+The controller debits weight under its mutex after reserving a concurrency permit and rechecking admission eligibility. The SDK checks the operation deadline and retry reserve again before dispatch. Cancellation or a missed cutoff in that interval releases the permit, and the successful admission's token debit remains. Each HTTP attempt uses the operation context, subject to the transport's own timeout. Permits are released before retry backoff.
+
 ## Security
 
 Do not use real funds during development.

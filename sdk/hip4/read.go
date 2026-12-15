@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"time"
 )
 
 // executeReadInfo executes a validated logical read
@@ -56,6 +57,7 @@ func executeReadInfo[T any](
 		client.retryPolicy,
 		client.retryBudget,
 		func(operationContext context.Context) (*T, error) {
+			var reserve time.Duration
 			if prepared == nil {
 				request, err := prepareWeightedReadRequest(
 					operation,
@@ -68,6 +70,9 @@ func executeReadInfo[T any](
 				}
 
 				prepared = request
+			} else {
+				// Preparation already succeeded on the first attempt.
+				reserve = client.retryBudget.MinAttemptBudget
 			}
 
 			return executeAdmittedAttempt[T](
@@ -75,6 +80,7 @@ func executeReadInfo[T any](
 				client,
 				prepared,
 				allowNull,
+				reserve,
 			)
 		},
 	)

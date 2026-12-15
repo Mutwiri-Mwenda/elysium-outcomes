@@ -24,8 +24,9 @@ var ErrRetryBudgetExhausted = errors.New(
 // OperationTimeout includes request execution,
 // waiting periods and subsequent attempts.
 //
-// MinAttemptBudget reserves a minimum amount of
-// execution time before admitting another retry.
+// MinAttemptBudget is the time a retry must have left in its operation
+// context at admission and HTTP dispatch. The initial attempt uses the
+// operation deadline without this reserve.
 type RetryBudget struct {
 	OperationTimeout time.Duration
 	MinAttemptBudget time.Duration

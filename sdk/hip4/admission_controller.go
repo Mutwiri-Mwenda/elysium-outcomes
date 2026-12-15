@@ -232,6 +232,12 @@ func (c *admissionController) Acquire(
 	ctx context.Context,
 	weight int,
 ) (func(), error) {
+	return c.acquire(ctx, weight, time.Time{})
+}
+
+// cutoff is the latest inclusive time at which a retry can consume tokens.
+// The caller bounds waiting with a context ending immediately after cutoff.
+func (c *admissionController) acquire(ctx context.Context, weight int, cutoff time.Time) (func(), error) {
 	if ctx == nil {
 		return nil, fmt.Errorf(
 			"admission context must not be nil",
@@ -275,6 +281,16 @@ func (c *admissionController) Acquire(
 			return nil, ErrCooldownBlocked
 		}
 
+		if !cutoff.IsZero() {
+			// Refill and cooldown elapse together. Ignore queue position and
+			// permit release timing because neither gives a safe lower bound.
+			if time.Now().After(cutoff) || cooldown.Until.After(cutoff) ||
+				c.bucket.limiter.TokensAt(cutoff) < float64(weight) {
+				c.mu.Unlock()
+				return nil, ErrRetryBudgetExhausted
+			}
+		}
+
 		eligible := false
 
 		if waiter == nil {
@@ -315,6 +331,12 @@ func (c *admissionController) Acquire(
 						// Use a fresh timestamp while
 						// holding the controller mutex.
 						now = time.Now()
+
+						if !cutoff.IsZero() && now.After(cutoff) {
+							release()
+							c.mu.Unlock()
+							return nil, ErrRetryBudgetExhausted
+						}
 
 						if c.bucket.limiter.AllowN(
 							now,

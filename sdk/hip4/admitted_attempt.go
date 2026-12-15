@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 )
 
 type cooldownObservationError struct {
@@ -31,6 +32,7 @@ func executeAdmittedAttempt[T any](
 	client *Client,
 	request *preparedReadRequest,
 	allowNull bool,
+	reserve time.Duration,
 ) (*T, error) {
 	if ctx == nil {
 		return nil, fmt.Errorf(
@@ -60,19 +62,33 @@ func executeAdmittedAttempt[T any](
 
 	controller := client.rateLimiter.controller
 
-	release, err := controller.Acquire(
-		ctx,
-		request.weight,
-	)
+	admissionCtx := ctx
+	var cutoff time.Time
+	var cancelAdmission context.CancelFunc
+	deadline, hasDeadline := ctx.Deadline()
+	if reserve > 0 && hasDeadline {
+		cutoff = deadline.Add(-reserve)
+		// The exact boundary is eligible. The derived context only bounds
+		// admission waiting. HTTP still receives the operation context.
+		admissionCtx, cancelAdmission = context.WithDeadlineCause(ctx, cutoff.Add(time.Nanosecond), ErrRetryBudgetExhausted)
+		defer cancelAdmission()
+	}
 
+	release, err := controller.acquire(admissionCtx, request.weight, cutoff)
 	if err != nil {
-		return nil, fmt.Errorf(
-			"acquire HTTP attempt admission: %w",
-			err,
-		)
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			err = ctxErr
+		} else if admissionCtx.Err() == context.DeadlineExceeded &&
+			context.Cause(admissionCtx) == ErrRetryBudgetExhausted {
+			err = ErrRetryBudgetExhausted
+		}
+		return nil, fmt.Errorf("acquire HTTP attempt admission: %w", err)
 	}
 
 	defer release()
+	if cancelAdmission != nil {
+		cancelAdmission()
+	}
 
 	// Cancellation may occur immediately after
 	// successful admission.
@@ -81,6 +97,14 @@ func executeAdmittedAttempt[T any](
 	// refund the consumed request weight.
 	if err := ctx.Err(); err != nil {
 		return nil, err
+	}
+
+	now := time.Now()
+	if hasDeadline && !now.Before(deadline) {
+		return nil, context.DeadlineExceeded
+	}
+	if !cutoff.IsZero() && now.After(cutoff) {
+		return nil, ErrRetryBudgetExhausted
 	}
 
 	result, err := executeInfo[T](

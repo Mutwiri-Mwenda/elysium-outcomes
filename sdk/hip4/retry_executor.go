@@ -2,6 +2,7 @@ package hip4
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 )
@@ -99,6 +100,16 @@ func executeWithRetry[T any](
 
 		if operationErr == nil {
 			return result, nil
+		}
+
+		if attempt > 1 && errors.Is(operationErr, ErrRetryBudgetExhausted) {
+			// Admission stopped this retry before HTTP dispatch. Preserve the
+			// preceding attempt failure and the actual number of attempts.
+			return zero, &RetryError{
+				Attempts:  attempt - 1,
+				LastError: lastError,
+				Reason:    operationErr,
+			}
 		}
 
 		lastError = operationErr
