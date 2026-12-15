@@ -158,7 +158,14 @@ func (o Optional[T]) Get() (T, bool) { return o.value, o.state == optionalValue 
 
 func (o Optional[T]) MarshalJSON() ([]byte, error) {
 	if value, ok := o.Get(); ok {
-		return json.Marshal(value)
+		data, err := json.Marshal(value)
+		if err != nil {
+			return nil, modelAt("", err)
+		}
+		if isJSONNull(data) {
+			return nil, modelError("", "present value encodes as null")
+		}
+		return data, nil
 	}
 	return []byte("null"), nil
 }

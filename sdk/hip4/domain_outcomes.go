@@ -143,6 +143,15 @@ func (m *OutcomeMetadata) UnmarshalJSON(data []byte) error {
 			seenQuestions[question.ID] = struct{}{}
 		}
 	}
+	if deployers, ok := next.Deployers.Get(); ok {
+		seenVenues := make(map[Venue]struct{}, len(deployers))
+		for _, deployer := range deployers {
+			if _, exists := seenVenues[deployer.Venue]; exists {
+				return modelError("deployers", "duplicate deployer venue")
+			}
+			seenVenues[deployer.Venue] = struct{}{}
+		}
+	}
 	*m = next
 	return nil
 }

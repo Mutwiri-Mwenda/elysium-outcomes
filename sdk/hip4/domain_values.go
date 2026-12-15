@@ -30,6 +30,33 @@ const (
 	Side1 SideIndex = 1
 )
 
+func (s SideIndex) Validate() error {
+	if s > Side1 {
+		return modelError("", "expected side index zero or one")
+	}
+	return nil
+}
+
+func (s *SideIndex) UnmarshalJSON(data []byte) error {
+	var index uint8
+	if isJSONNull(data) || json.Unmarshal(data, &index) != nil {
+		return modelError("", "expected side index zero or one")
+	}
+	next := SideIndex(index)
+	if err := next.Validate(); err != nil {
+		return err
+	}
+	*s = next
+	return nil
+}
+
+func (s SideIndex) MarshalJSON() ([]byte, error) {
+	if err := s.Validate(); err != nil {
+		return nil, err
+	}
+	return json.Marshal(uint8(s))
+}
+
 func (id *OutcomeID) UnmarshalJSON(data []byte) error  { return decodeDomainIndex(data, id) }
 func (id *QuestionID) UnmarshalJSON(data []byte) error { return decodeDomainIndex(data, id) }
 func (id *AssetID) UnmarshalJSON(data []byte) error    { return decodeDomainIndex(data, id) }
