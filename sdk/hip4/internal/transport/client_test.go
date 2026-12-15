@@ -318,6 +318,7 @@ func TestPostInfoResponseSize(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			server := httptest.NewServer(
 				http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					w.Header().Set("X-Request-ID", "size-test")
 					_, _ = w.Write([]byte(
 						strings.Repeat("a", tt.size),
 					))
@@ -347,8 +348,12 @@ func TestPostInfoResponseSize(t *testing.T) {
 					t.Fatalf("unexpected error: %v", err)
 				}
 
-				if resp != nil {
-					t.Fatal("expected nil response")
+				requireBodyFailureMetadata(t, resp, http.StatusOK, "size-test")
+
+				var oversized *ResponseTooLargeError
+				if !errors.Is(err, ErrResponseTooLarge) ||
+					!errors.As(err, &oversized) || oversized.Limit != 64 {
+					t.Fatalf("unexpected size error: %v", err)
 				}
 
 				return
@@ -356,6 +361,11 @@ func TestPostInfoResponseSize(t *testing.T) {
 
 			if err != nil {
 				t.Fatal(err)
+			}
+
+			if resp == nil || resp.StatusCode != http.StatusOK ||
+				resp.Header.Get("X-Request-ID") != "size-test" {
+				t.Fatalf("unexpected response metadata: %+v", resp)
 			}
 
 			if len(resp.Body) != tt.size {

@@ -152,6 +152,9 @@ func (c *Client) CloseIdleConnections() {
 	c.httpClient.CloseIdleConnections()
 }
 
+// PostInfo returns a complete response on success. If reading or validating
+// the body fails after receiving headers, it returns status and headers with
+// a nil body alongside the error. Earlier failures return a nil response.
 func (c *Client) PostInfo(
 	ctx context.Context,
 	payload any,
@@ -204,6 +207,11 @@ func (c *Client) PostInfo(
 	}
 	defer resp.Body.Close()
 
+	response := &Response{
+		StatusCode: resp.StatusCode,
+		Header:     resp.Header.Clone(),
+	}
+
 	limited := &io.LimitedReader{
 		R: resp.Body,
 		N: c.maxResponseSize,
@@ -211,7 +219,7 @@ func (c *Client) PostInfo(
 
 	responseBody, err := io.ReadAll(limited)
 	if err != nil {
-		return nil, &TransportError{
+		return response, &TransportError{
 			Kind:  ErrorKindResponse,
 			Stage: "read response",
 			Cause: err,
@@ -224,13 +232,13 @@ func (c *Client) PostInfo(
 		n, err := io.ReadFull(resp.Body, extra[:])
 
 		if n > 0 {
-			return nil, &ResponseTooLargeError{
+			return response, &ResponseTooLargeError{
 				Limit: c.maxResponseSize,
 			}
 		}
 
 		if err != io.EOF {
-			return nil, &TransportError{
+			return response, &TransportError{
 				Kind:  ErrorKindResponse,
 				Stage: "read response boundary",
 				Cause: err,
@@ -238,9 +246,7 @@ func (c *Client) PostInfo(
 		}
 	}
 
-	return &Response{
-		StatusCode: resp.StatusCode,
-		Header:     resp.Header.Clone(),
-		Body:       responseBody,
-	}, nil
+	response.Body = responseBody
+
+	return response, nil
 }

@@ -219,6 +219,8 @@ func TestClientTransportIntegration(t *testing.T) {
 }
 
 func TestClientResponseSizeConfiguration(t *testing.T) {
+	const maxResponseSize = 8
+
 	server := httptest.NewServer(
 		http.HandlerFunc(func(
 			w http.ResponseWriter,
@@ -232,7 +234,7 @@ func TestClientResponseSizeConfiguration(t *testing.T) {
 	client, err := NewClient(Config{
 		Network:         Testnet,
 		BaseURL:         server.URL,
-		MaxResponseSize: 8,
+		MaxResponseSize: maxResponseSize,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -249,8 +251,29 @@ func TestClientResponseSizeConfiguration(t *testing.T) {
 		t.Fatal("expected response size error")
 	}
 
-	if resp != nil {
-		t.Fatal("expected nil response")
+	if !errors.Is(err, ErrResponseTooLarge) {
+		t.Fatalf("expected ErrResponseTooLarge, got %v", err)
+	}
+
+	var sizeErr *ResponseTooLargeError
+	if !errors.As(err, &sizeErr) {
+		t.Fatalf("expected *ResponseTooLargeError, got %T", err)
+	}
+	if sizeErr.Limit != maxResponseSize {
+		t.Fatalf("response size limit = %d, want %d", sizeErr.Limit, maxResponseSize)
+	}
+
+	if resp == nil {
+		t.Fatal("expected response metadata")
+	}
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("response status = %d, want %d", resp.StatusCode, http.StatusOK)
+	}
+	if length := resp.Header.Get("Content-Length"); length != "15" {
+		t.Fatalf("Content-Length = %q, want 15", length)
+	}
+	if resp.Body != nil {
+		t.Fatal("oversized response retained a body")
 	}
 }
 
