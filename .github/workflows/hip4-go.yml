@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   signing-vectors:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -21,7 +21,7 @@ jobs:
           python tools/track-c/generate_native_vectors.py --reference /tmp/reference-signing.py --output /tmp/native-vectors.json
           cmp internal/hyperliquid/testdata/official-vectors.json /tmp/native-vectors.json
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       GOEXPERIMENT: ''
@@ -42,7 +42,7 @@ jobs:
       - run: python3 tools/track-c/validate_registry.py
       - run: python3 -m unittest discover -s tools/track-c -p 'test_*.py'
   frontend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4

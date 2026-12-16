@@ -3,7 +3,7 @@ package capabilities
 
 import "github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4"
 
-const Version = "2026-12-16.phase3.1"
+const Version = "2026-12-16.native-offline.1"
 
 type Capability struct {
 	Operation   string  `json:"operation"`
@@ -26,7 +26,7 @@ type Registry struct {
 // ForNetwork cannot enable writes through configuration or research data.
 // An invalid network returns no capabilities.
 func ForNetwork(network hip4.Network) Registry {
-	r := Registry{Version: Version, Network: network, EvidenceDate: "2026-12-16", Evidence: "docs/research/track-c/reverification-2026-12-16.md", Execution: "disabled", Operations: []Capability{}}
+	r := Registry{Version: Version, Network: network, EvidenceDate: "2026-12-16", Evidence: "docs/research/track-c/native-execution-spec.md", Execution: "disabled", Operations: []Capability{}}
 	if network != hip4.Mainnet && network != hip4.Testnet {
 		return r
 	}
@@ -38,8 +38,14 @@ func ForNetwork(network hip4.Network) Registry {
 		blocker := "Not enabled: protocol, authorization and execution verification gates remain open."
 		status := "Officially documented but untested"
 		switch op {
-		case "orderStatus", "executionReconciliation":
-			blocker = "No admitted native order-status or fill reader is implemented."
+		case "orderSubmission":
+			blocker = "Offline native payload and signature validation is implemented; HIP-4 tick, lot, minimum and live wallet/transport gates remain open."
+		case "orderCancellation":
+			blocker = "Offline native cancellation is implemented; native lifecycle and live wallet/transport verification remain open."
+		case "orderStatus":
+			blocker = "Native status readers are implemented; public application status integration remains disabled pending native testnet verification."
+		case "executionReconciliation":
+			blocker = "Offline reconciliation is implemented; native lifecycle and deployment admission verification remain open."
 		case "settlementExecution":
 			blocker = "Native HyperCore settlement is documented; this application only observes reports."
 		case "assetBridging":
