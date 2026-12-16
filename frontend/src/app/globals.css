@@ -2280,3 +2280,37 @@ footer,
     font-size: 13px;
   }
 }
+.order-draft {
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+.order-draft label {
+  display: block;
+  font-size: 12px;
+  margin: 14px 0 6px;
+}
+.order-draft input,
+.order-draft select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line, #444);
+  border-radius: 6px;
+  background: #171c19;
+  color: #f1f5ef;
+}
+.order-draft input:focus-visible,
+.order-draft select:focus-visible {
+  outline: 2px solid #c8e6c9;
+  outline-offset: 2px;
+}
+.order-draft dl div {
+  margin: 10px 0;
+}
+.order-draft dd {
+  margin: 4px 0;
+}
+.order-draft summary {
+  cursor: pointer;
+  margin-top: 16px;
+}

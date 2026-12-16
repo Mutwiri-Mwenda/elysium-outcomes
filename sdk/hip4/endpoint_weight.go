@@ -26,6 +26,10 @@ const (
 	OperationOutcomeTemplates = "outcomeTemplates"
 
 	OperationOutcomeDeployerLimits = "outcomeDeployerLimits"
+
+	OperationOrderStatus = "orderStatus"
+	OperationOpenOrders  = "openOrders"
+	OperationUserFills   = "userFills"
 )
 
 // EndpointWeight describes the known cost model
@@ -45,7 +49,7 @@ func LookupEndpointWeight(
 	operation string,
 ) (EndpointWeight, error) {
 	switch operation {
-	case OperationL2Book,
+	case OperationOrderStatus, OperationL2Book,
 		OperationSpotClearinghouseState:
 
 		return EndpointWeight{
@@ -53,7 +57,7 @@ func LookupEndpointWeight(
 			Source:     WeightSourceDocumented,
 		}, nil
 
-	case OperationOutcomeMeta,
+	case OperationOpenOrders, OperationOutcomeMeta,
 		OperationSettledOutcome,
 		OperationSpotMetaAndAssetCtxs,
 		OperationOutcomeTemplates,
@@ -64,7 +68,7 @@ func LookupEndpointWeight(
 			Source:     WeightSourceGeneralRule,
 		}, nil
 
-	case OperationRecentTrades:
+	case OperationUserFills, OperationRecentTrades:
 
 		return EndpointWeight{
 			BaseWeight:        20,

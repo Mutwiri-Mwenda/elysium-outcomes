@@ -10,7 +10,8 @@
     "verify:browser": "node verify.mjs",
     "verify:accessibility": "node accessibility.mjs",
     "verify:interactions": "node interactions.mjs",
-    "verify:capabilities": "node capabilities.mjs"
+    "verify:capabilities": "node capabilities.mjs",
+    "verify:native": "node native-preparation.mjs"
   },
   "dependencies": {
     "@fontsource/instrument-sans": "^5.3.1",

@@ -1,5 +1,5 @@
-// Package execution contains an isolated deterministic simulation and recovery
-// foundation. It has no signer, network transport, or financial submission API.
+// Package execution contains isolated simulation and offline native-wire
+// lifecycle/recovery models. It has no public financial submission API.
 package execution
 
 import (
@@ -36,12 +36,39 @@ type Binding struct {
 }
 
 type Intent struct {
-	Binding     Binding      `json:"binding"`
-	Direction   string       `json:"direction"`
-	TimeInForce string       `json:"timeInForce"`
-	Price       hip4.Decimal `json:"price"`
-	Quantity    hip4.Decimal `json:"quantity"`
-	ExpiresAt   time.Time    `json:"expiresAt"`
+	Binding     Binding             `json:"binding"`
+	Direction   string              `json:"direction"`
+	TimeInForce string              `json:"timeInForce"`
+	Price       hip4.Decimal        `json:"price"`
+	Quantity    hip4.Decimal        `json:"quantity"`
+	ExpiresAt   time.Time           `json:"expiresAt"`
+	Native      NativeAuthorization `json:"nativeAuthorization,omitzero"`
+}
+
+// NativeAuthorization is an offline verified action commitment, not a stored
+// signature. A public execution route must not use this model as authentication.
+type NativeAuthorization struct {
+	Nonce        uint64 `json:"nonce,string"`
+	ExpiresAfter uint64 `json:"expiresAfter,string"`
+	ActionHash   string `json:"actionHash"`
+	Digest       string `json:"digest"`
+}
+
+func (a NativeAuthorization) Valid() bool {
+	if a.Nonce == 0 || a.ExpiresAfter == 0 {
+		return false
+	}
+	for _, s := range []string{a.ActionHash, a.Digest} {
+		if len(s) != 66 || !strings.HasPrefix(s, "0x") {
+			return false
+		}
+		for _, r := range s[2:] {
+			if !(r >= '0' && r <= '9' || r >= 'a' && r <= 'f') {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // Validate checks structural and exact-value constraints only. It does NOT
@@ -69,6 +96,9 @@ func (i Intent) Validate() error {
 		return ErrInvalid
 	}
 	if (i.Direction != "buy" && i.Direction != "sell") || (i.TimeInForce != "Alo" && i.TimeInForce != "Ioc" && i.TimeInForce != "Gtc") || i.ExpiresAt.IsZero() {
+		return ErrInvalid
+	}
+	if i.Native != (NativeAuthorization{}) && (!i.Native.Valid() || i.Native.ExpiresAfter != uint64(i.ExpiresAt.UnixMilli()) || b.Provider != "hyperliquid" || b.Owner != b.Signer) {
 		return ErrInvalid
 	}
 	for _, amount := range []hip4.Decimal{i.Price, i.Quantity} {
@@ -113,28 +143,34 @@ const (
 )
 
 type Record struct {
-	Mode                 string       `json:"mode"`
-	Intent               Intent       `json:"intent"`
-	State                State        `json:"state"`
-	Filled               hip4.Decimal `json:"filled"`
-	OrderID              string       `json:"orderId,omitempty"`
-	AuthorizationContext string       `json:"authorizationContext,omitempty"`
+	Mode                      string              `json:"mode"`
+	Intent                    Intent              `json:"intent"`
+	State                     State               `json:"state"`
+	Filled                    hip4.Decimal        `json:"filled"`
+	OrderID                   string              `json:"orderId,omitempty"`
+	AuthorizationContext      string              `json:"authorizationContext,omitempty"`
+	CancellationAuthorization NativeAuthorization `json:"cancellationAuthorization,omitzero"`
 }
 
-// Event evidence is SIMULATED. Native status ingestion requires a separate
-// reviewed adapter; this module must not be used to attest real execution.
+// Events are simulation or offline native-wire fixture evidence. Signature
+// verification belongs to the dedicated adapter, not this reducer. This module
+// and its offline modes must not be used to attest actual native execution.
 type Event struct {
-	Kind                 string       `json:"kind"`
-	At                   time.Time    `json:"at"`
-	Intent               *Intent      `json:"intent,omitempty"`
-	Binding              Binding      `json:"binding"`
-	State                State        `json:"state,omitempty"`
-	Filled               hip4.Decimal `json:"filled,omitempty"`
-	OrderID              string       `json:"orderId,omitempty"`
-	AuthorizationContext string       `json:"authorizationContext,omitempty"`
+	Kind                 string              `json:"kind"`
+	At                   time.Time           `json:"at"`
+	Intent               *Intent             `json:"intent,omitempty"`
+	Binding              Binding             `json:"binding"`
+	State                State               `json:"state,omitempty"`
+	Filled               hip4.Decimal        `json:"filled,omitempty"`
+	OrderID              string              `json:"orderId,omitempty"`
+	AuthorizationContext string              `json:"authorizationContext,omitempty"`
+	Native               NativeAuthorization `json:"nativeAuthorization,omitzero"`
 }
 
 func reduce(previous *Record, e Event) (Record, error) {
+	if e.Native != (NativeAuthorization{}) && e.Kind != "cancel" {
+		return Record{}, ErrInvalid
+	}
 	// Reject irrelevant payload fields so events cannot smuggle signatures or
 	// mutate a frozen intent through an unrelated transition.
 	if (e.Kind != "observe" && (e.State != "" || e.Filled != "" || e.OrderID != "")) || ((e.Kind != "authorize" && e.Kind != "cancel") && e.AuthorizationContext != "") {
@@ -144,10 +180,19 @@ func reduce(previous *Record, e Event) (Record, error) {
 		return Record{}, ErrInvalid
 	}
 	if previous == nil {
-		if e.Kind != "create" || e.Intent == nil || e.Intent.Validate() != nil || e.Binding != e.Intent.Binding || !e.At.Before(e.Intent.ExpiresAt) {
+		if (e.Kind != "create" && e.Kind != "create_native") || e.Intent == nil || e.Intent.Validate() != nil || e.Binding != e.Intent.Binding || !e.At.Before(e.Intent.ExpiresAt) {
 			return Record{}, ErrInvalid
 		}
-		return Record{Mode: "simulation", Intent: *e.Intent, State: Draft, Filled: "0"}, nil
+		mode := "simulation"
+		if e.Kind == "create_native" {
+			if !e.Intent.Native.Valid() {
+				return Record{}, ErrInvalid
+			}
+			mode = "offline_native"
+		} else if e.Intent.Native != (NativeAuthorization{}) {
+			return Record{}, ErrInvalid
+		}
+		return Record{Mode: mode, Intent: *e.Intent, State: Draft, Filled: "0"}, nil
 	}
 	r := *previous
 	if e.Binding != r.Intent.Binding {
@@ -167,7 +212,11 @@ func reduce(previous *Record, e Event) (Record, error) {
 		}
 		r.State = AwaitingAuthorization
 	case "authorize":
-		if r.State != AwaitingAuthorization || e.AuthorizationContext != "simulation:user-confirmed" || !e.At.Before(r.Intent.ExpiresAt) {
+		expected := "simulation:user-confirmed"
+		if r.Mode == "offline_native" {
+			expected = "offline:verified:" + r.Intent.Native.Digest
+		}
+		if r.State != AwaitingAuthorization || e.AuthorizationContext != expected || !e.At.Before(r.Intent.ExpiresAt) {
 			return Record{}, ErrInvalid
 		}
 		r.State, r.AuthorizationContext = Authorized, e.AuthorizationContext
@@ -177,12 +226,22 @@ func reduce(previous *Record, e Event) (Record, error) {
 		}
 		r.State = Submitting
 	case "unknown":
-		if r.State != Submitting && r.State != CancellationPending && r.State != Unknown {
+		if r.State != Submitting && r.State != CancellationPending && r.State != Unknown && !(r.Mode == "offline_native" && (r.State == Open || r.State == PartiallyFilled)) {
 			return Record{}, ErrInvalid
 		}
 		r.State = Unknown
 	case "cancel":
-		if (r.State != Open && r.State != PartiallyFilled) || e.AuthorizationContext != "simulation:user-confirmed" {
+		expected := "simulation:user-confirmed"
+		if r.Mode == "offline_native" {
+			if !e.Native.Valid() || e.Native.ExpiresAfter <= uint64(e.At.UnixMilli()) {
+				return Record{}, ErrInvalid
+			}
+			expected = "offline:verified:" + e.Native.Digest
+			r.CancellationAuthorization = e.Native
+		} else if e.Native != (NativeAuthorization{}) {
+			return Record{}, ErrInvalid
+		}
+		if (r.State != Open && r.State != PartiallyFilled) || e.AuthorizationContext != expected {
 			return Record{}, ErrInvalid
 		}
 		r.State = CancellationPending
@@ -222,6 +281,10 @@ func reduce(previous *Record, e Event) (Record, error) {
 			}
 		case Cancelled:
 			if total == 0 {
+				return Record{}, ErrInvalid
+			}
+		case Expired:
+			if r.Mode != "offline_native" || total == 0 {
 				return Record{}, ErrInvalid
 			}
 		case Rejected:

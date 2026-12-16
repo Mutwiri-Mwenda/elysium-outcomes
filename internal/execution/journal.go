@@ -28,6 +28,7 @@ type Journal struct {
 	bytes      int64
 	poisoned   bool
 	appendSync func([]byte) error
+	nonces     map[string]uint64
 }
 
 type journalEntry struct {
@@ -66,7 +67,7 @@ func OpenSimulationJournal(dir string) (*Journal, error) {
 	if err != nil {
 		return fail()
 	}
-	j := &Journal{file: f, records: map[string]Record{}, bytes: info.Size()}
+	j := &Journal{file: f, records: map[string]Record{}, bytes: info.Size(), nonces: map[string]uint64{}}
 	j.appendSync = func(data []byte) error {
 		n, err := f.Write(data)
 		if err != nil {
@@ -115,16 +116,28 @@ func (j *Journal) apply(e Event, persist bool) (Record, error) {
 	var ptr *Record
 	if exists {
 		ptr = &previous
-		if e.Kind == "create" {
+		if e.Kind == "create" || e.Kind == "create_native" {
 			return Record{}, ErrDuplicate
 		}
 	}
-	if !exists && (e.Kind != "create" || len(j.records) >= maxIntents) {
+	if !exists && ((e.Kind != "create" && e.Kind != "create_native") || len(j.records) >= maxIntents) {
 		return Record{}, ErrInvalid
 	}
 	next, err := reduce(ptr, e)
 	if err != nil {
 		return Record{}, err
+	}
+	// Strictly increasing per native signer/network within this exclusively
+	// owned journal. This does not coordinate another browser/native application.
+	auth := NativeAuthorization{}
+	if e.Kind == "create_native" {
+		auth = next.Intent.Native
+	} else if e.Kind == "cancel" && next.Mode == "offline_native" {
+		auth = e.Native
+	}
+	nonceKey := string(next.Intent.Binding.Network) + ":" + next.Intent.Binding.Signer
+	if auth.Valid() && auth.Nonce <= j.nonces[nonceKey] {
+		return Record{}, ErrDuplicate
 	}
 	if persist {
 		body, err := json.Marshal(journalEntry{j.seq + 1, e})
@@ -143,6 +156,9 @@ func (j *Journal) apply(e Event, persist bool) (Record, error) {
 		j.bytes += int64(len(body))
 	}
 	j.records[id] = next
+	if auth.Valid() {
+		j.nonces[nonceKey] = auth.Nonce
+	}
 	return next, nil
 }
 

@@ -13,6 +13,7 @@ import {
   ExecutionAvailability,
 } from "@/components/shell";
 import { Help } from "@/components/ui";
+import { OrderDraft } from "@/components/order-draft";
 import {
   read,
   marketSchema,
@@ -262,6 +263,7 @@ export default function Detail() {
                 <div className="small-note">Read-only experience</div>
                 <ExecutionAvailability />
               </div>
+              <OrderDraft key={`${network}:${id}:${side}`} network={network} outcome={id} side={side} label={market.sides[side]} />
               <div className="panel settlement">
                 <div className="panel-heading">
                   <h2>Settlement report</h2>

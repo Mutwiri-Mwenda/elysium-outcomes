@@ -1,0 +1,247 @@
+{
+  "referenceCommit": "8d8e554faf30b53be91deb69679aba4ee8cdf626",
+  "referenceSHA256": "938ec0a1f9611874b423ca946696e19a71d32d14709f521ea5d526f4398c0b85",
+  "note": "OFFLINE compatibility only. Public deterministic test key; never fund. Order constraints are not protocol execution proof.",
+  "vectors": [
+    {
+      "network": "testnet",
+      "purpose": "buy",
+      "owner": "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+      "now": "2026-12-16T15:00:00+00:00",
+      "nonce": "1797433200000",
+      "expiresAfter": "1797433320000",
+      "action": {
+        "type": "order",
+        "orders": [
+          {
+            "a": 100629580,
+            "b": true,
+            "p": "0.1",
+            "s": "20",
+            "r": false,
+            "t": {
+              "limit": {
+                "tif": "Gtc"
+              }
+            },
+            "c": "0x1234567890abcdef1234567890abcdef"
+          }
+        ],
+        "grouping": "na"
+      },
+      "messagePack": "83a474797065a56f72646572a66f72646572739187a161ce05ff7c4ca162c3a170a3302e31a173a23230a172c2a17481a56c696d697481a3746966a3477463a163d92230783132333435363738393061626364656631323334353637383930616263646566a867726f7570696e67a26e61",
+      "actionHash": "0x8ed46ff8756080829dbbcb3d1d0b914186b01d606cc0ec2c62c10feb51558f71",
+      "digest": "0x1f3b2f1707b580f5059c9f526891873489ddfceab9dbd8e69aa0ed5b4d518b80",
+      "signature": {
+        "r": "0x82a257cc72e67df35b390ff5a7cb9085147d9d69e48083cd13777c66c54725d6",
+        "s": "0xf90c087fff5a1c04b8524a0e62abcd98deb44f529e07d66c645b37798ae6c9d",
+        "v": 28
+      }
+    },
+    {
+      "network": "testnet",
+      "purpose": "sell",
+      "owner": "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+      "now": "2026-12-16T15:00:00+00:00",
+      "nonce": "1797433200000",
+      "expiresAfter": "1797433320000",
+      "action": {
+        "type": "order",
+        "orders": [
+          {
+            "a": 100629580,
+            "b": false,
+            "p": "0.1",
+            "s": "20",
+            "r": false,
+            "t": {
+              "limit": {
+                "tif": "Alo"
+              }
+            },
+            "c": "0x1234567890abcdef1234567890abcdef"
+          }
+        ],
+        "grouping": "na"
+      },
+      "messagePack": "83a474797065a56f72646572a66f72646572739187a161ce05ff7c4ca162c2a170a3302e31a173a23230a172c2a17481a56c696d697481a3746966a3416c6fa163d92230783132333435363738393061626364656631323334353637383930616263646566a867726f7570696e67a26e61",
+      "actionHash": "0x3805264c06917119205c6f73b5be0d3b85b5f2f3d98b00a10f29635df3a9cb01",
+      "digest": "0x74731ab8d4652bb99466a9bc63ab4f754df1e42ba2ef563ae287863817227ac4",
+      "signature": {
+        "r": "0xf83cb1859925508ad3c2966e991f80fd63b0e7e432d369ca0eb7d45a79d24e1d",
+        "s": "0x71d4cc9bb76d3bf1b97cfbee3dc56134c759d0ab20e610071700eb1b96f2fa0c",
+        "v": 27
+      }
+    },
+    {
+      "network": "testnet",
+      "purpose": "cancel",
+      "owner": "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+      "now": "2026-12-16T15:00:00+00:00",
+      "nonce": "1797433200000",
+      "expiresAfter": "1797433320000",
+      "action": {
+        "type": "cancel",
+        "cancels": [
+          {
+            "a": 100629580,
+            "o": 9007199254740993
+          }
+        ]
+      },
+      "messagePack": "82a474797065a663616e63656ca763616e63656c739182a161ce05ff7c4ca16fcf0020000000000001",
+      "actionHash": "0xa73d9b208cd5fbee28a9b407352c4e169088951fbbafbbee8ad61cbc10f3e68d",
+      "digest": "0x8016d2b100bdda4ad96d1f6b9b2b07d7cdb66f896d6a835d7730158115200b27",
+      "signature": {
+        "r": "0x38967e2b15d137c032b26f836eccda8255fcb674dd984c75bffc6be3ce700b1e",
+        "s": "0x1b4cf4366e7e8e786c1b47fdbee0a47fd182f6c74ef397d6627296f99d858ae3",
+        "v": 27
+      }
+    },
+    {
+      "network": "testnet",
+      "purpose": "cancelByCloid",
+      "owner": "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+      "now": "2026-12-16T15:00:00+00:00",
+      "nonce": "1797433200000",
+      "expiresAfter": "1797433320000",
+      "action": {
+        "type": "cancelByCloid",
+        "cancels": [
+          {
+            "asset": 100629580,
+            "cloid": "0x1234567890abcdef1234567890abcdef"
+          }
+        ]
+      },
+      "messagePack": "82a474797065ad63616e63656c4279436c6f6964a763616e63656c739182a56173736574ce05ff7c4ca5636c6f6964d92230783132333435363738393061626364656631323334353637383930616263646566",
+      "actionHash": "0x932f3127700ac6352eb9dc1eccb3ee2064419d1e23f97faaadb3a74f936d0797",
+      "digest": "0xe8a15e2a8c967a5c35ac61af314c23eea24738787870f49dd6a4edd4da5230c9",
+      "signature": {
+        "r": "0xdf7069a2632ec652900ae92c3817be2e9dd0a965987583ed214b006d2cd70a08",
+        "s": "0x2cf66a00a1d722a7036160da41cceb350669ef61d2c68b0096119cb715c9b35c",
+        "v": 28
+      }
+    },
+    {
+      "network": "mainnet",
+      "purpose": "buy",
+      "owner": "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+      "now": "2026-12-16T15:00:00+00:00",
+      "nonce": "1797433200000",
+      "expiresAfter": "1797433320000",
+      "action": {
+        "type": "order",
+        "orders": [
+          {
+            "a": 100629580,
+            "b": true,
+            "p": "0.1",
+            "s": "20",
+            "r": false,
+            "t": {
+              "limit": {
+                "tif": "Gtc"
+              }
+            },
+            "c": "0x1234567890abcdef1234567890abcdef"
+          }
+        ],
+        "grouping": "na"
+      },
+      "messagePack": "83a474797065a56f72646572a66f72646572739187a161ce05ff7c4ca162c3a170a3302e31a173a23230a172c2a17481a56c696d697481a3746966a3477463a163d92230783132333435363738393061626364656631323334353637383930616263646566a867726f7570696e67a26e61",
+      "actionHash": "0x8ed46ff8756080829dbbcb3d1d0b914186b01d606cc0ec2c62c10feb51558f71",
+      "digest": "0x57533828297c46cb64f4e54e3ad009e7d9c80ba68d873f9fafcb31d3439a3d98",
+      "signature": {
+        "r": "0x30f724033f90d5ff3d42277af282ce9bfafffd148524ad8be98a34f568c57663",
+        "s": "0x3446d6eca909e64471518c41678c655c781788358e2d2dd9d01b75fc4575ce99",
+        "v": 27
+      }
+    },
+    {
+      "network": "mainnet",
+      "purpose": "sell",
+      "owner": "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+      "now": "2026-12-16T15:00:00+00:00",
+      "nonce": "1797433200000",
+      "expiresAfter": "1797433320000",
+      "action": {
+        "type": "order",
+        "orders": [
+          {
+            "a": 100629580,
+            "b": false,
+            "p": "0.1",
+            "s": "20",
+            "r": false,
+            "t": {
+              "limit": {
+                "tif": "Alo"
+              }
+            },
+            "c": "0x1234567890abcdef1234567890abcdef"
+          }
+        ],
+        "grouping": "na"
+      },
+      "messagePack": "83a474797065a56f72646572a66f72646572739187a161ce05ff7c4ca162c2a170a3302e31a173a23230a172c2a17481a56c696d697481a3746966a3416c6fa163d92230783132333435363738393061626364656631323334353637383930616263646566a867726f7570696e67a26e61",
+      "actionHash": "0x3805264c06917119205c6f73b5be0d3b85b5f2f3d98b00a10f29635df3a9cb01",
+      "digest": "0xd39314dbe0b006ece642d496cade8c9b1e67031f8d088e4cd5607812126c0e76",
+      "signature": {
+        "r": "0x6d0e7d70a73916ec5d332a9d6438842d4adbc8681d9641bf7ee4ddf840309201",
+        "s": "0x3cf268264bed767aa724fa19546a8db0f0f82c734d14f8cb60ec7abd6bdb4147",
+        "v": 27
+      }
+    },
+    {
+      "network": "mainnet",
+      "purpose": "cancel",
+      "owner": "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+      "now": "2026-12-16T15:00:00+00:00",
+      "nonce": "1797433200000",
+      "expiresAfter": "1797433320000",
+      "action": {
+        "type": "cancel",
+        "cancels": [
+          {
+            "a": 100629580,
+            "o": 9007199254740993
+          }
+        ]
+      },
+      "messagePack": "82a474797065a663616e63656ca763616e63656c739182a161ce05ff7c4ca16fcf0020000000000001",
+      "actionHash": "0xa73d9b208cd5fbee28a9b407352c4e169088951fbbafbbee8ad61cbc10f3e68d",
+      "digest": "0xff8392ce786bed49d60299c23ff8f5b4ab55f5318da11614edec7682d39897f9",
+      "signature": {
+        "r": "0xcc3485ec0f87479d3a95f298e3c5ca8b0ae8e52fdcfe91b9ea7d61492c12498b",
+        "s": "0x52841cfd39c351d729d6b31a080fa4dac0bf5eea160fc136b667d5e0bc1296fc",
+        "v": 27
+      }
+    },
+    {
+      "network": "mainnet",
+      "purpose": "cancelByCloid",
+      "owner": "0x1a642f0e3c3af545e7acbd38b07251b3990914f1",
+      "now": "2026-12-16T15:00:00+00:00",
+      "nonce": "1797433200000",
+      "expiresAfter": "1797433320000",
+      "action": {
+        "type": "cancelByCloid",
+        "cancels": [
+          {
+            "asset": 100629580,
+            "cloid": "0x1234567890abcdef1234567890abcdef"
+          }
+        ]
+      },
+      "messagePack": "82a474797065ad63616e63656c4279436c6f6964a763616e63656c739182a56173736574ce05ff7c4ca5636c6f6964d92230783132333435363738393061626364656631323334353637383930616263646566",
+      "actionHash": "0x932f3127700ac6352eb9dc1eccb3ee2064419d1e23f97faaadb3a74f936d0797",
+      "digest": "0x67491f11ac3c8290fb1c67680b1fa0a149e629703347ce3847610406e714fa38",
+      "signature": {
+        "r": "0x383fd34dcc02515643b7cb77beabd703807f939bfbc970e91b96be29a6f26781",
+        "s": "0x38912911ac5022f3e55ca06c6193b913d00f1bd3575600a31ab80491872365bc",
+        "v": 28
+      }
+    }
+  ]
+}
