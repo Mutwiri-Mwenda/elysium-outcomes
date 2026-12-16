@@ -1,0 +1,42 @@
+import fsArtifacts from "node:fs/promises";
+const artifactDir = process.env.ARTIFACT_DIR || ".playwright-artifacts";
+await fsArtifacts.mkdir(artifactDir + "/references", { recursive: true });
+import { chromium } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import fs from "node:fs/promises";
+const browser = await chromium.launch({ channel: "chrome" });
+const context = await browser.newContext({
+  viewport: { width: 1440, height: 1000 },
+});
+const page = await context.newPage();
+const results = [];
+for (const path of ["/", "/markets", "/markets/62958", "/portfolio"]) {
+  await page.goto("http://127.0.0.1:3000" + path);
+  await page.waitForTimeout(2000);
+  if (path === "/portfolio") {
+    await page.getByText("Explore captured account").click();
+    await page.locator("td").filter({ hasText: "+14750" }).first().waitFor();
+  }
+  const audit = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  results.push({ path, violations: audit.violations });
+}
+await page.goto("http://127.0.0.1:3000/");
+await page.getByRole("button", { name: "Development status" }).click();
+await page.getByRole("dialog").waitFor();
+await page.keyboard.press("Escape");
+await page.getByRole("dialog").waitFor({ state: "hidden" });
+await page.setViewportSize({ width: 390, height: 844 });
+await page.getByRole("button", { name: "Open navigation" }).click();
+await page
+  .getByRole("navigation")
+  .getByRole("link", { name: "Portfolio" })
+  .click();
+await page.getByRole("heading", { name: "Portfolio." }).waitFor();
+await fs.writeFile(
+  artifactDir + "/accessibility.json",
+  JSON.stringify(results, null, 2),
+);
+console.log(results.map((r) => [r.path, r.violations.map((v) => v.id)]));
+await browser.close();
