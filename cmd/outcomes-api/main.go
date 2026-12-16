@@ -4,17 +4,22 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"log"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
+	"github.com/Mutwiri-Mwenda/elysium-outcomes/internal/capabilities"
 	"github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4"
 )
 
@@ -33,12 +38,18 @@ type api struct {
 }
 
 func main() {
+	if err := run(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func run() error {
 	addr := flag.String("addr", "127.0.0.1:8080", "listen address")
 	mode := flag.String("mode", "fixture", "fixture or upstream")
 	root := flag.String("fixtures", "experiments/hip4", "capture directory")
 	flag.Parse()
 	if *mode != "fixture" && *mode != "upstream" {
-		log.Fatal("invalid mode")
+		return fmt.Errorf("invalid mode")
 	}
 	a := api{clients: map[hip4.Network]*hip4.Client{}, fixture: *mode == "fixture"}
 	for _, network := range []hip4.Network{hip4.Mainnet, hip4.Testnet} {
@@ -88,21 +99,47 @@ func main() {
 		}
 		client, err := hip4.NewClient(cfg)
 		if err != nil {
-			log.Fatal(err)
+			return err
 		}
 		defer client.CloseIdleConnections()
 		a.clients[network] = client
 	}
-	mux := http.NewServeMux()
-	mux.HandleFunc("/api/", a.serve)
-	log.Printf("outcomes API %s mode on %s", *mode, *addr)
-	log.Fatal((&http.Server{Addr: *addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}).ListenAndServe())
+	logger := slog.New(slog.NewJSONHandler(os.Stderr, nil))
+	slog.SetDefault(logger)
+	ops := newOperations(logger)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	server := &http.Server{Addr: *addr, Handler: ops.handler(ctx, a), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
+	stopped := make(chan error, 1)
+	go func() { stopped <- server.ListenAndServe() }()
+	logger.Info("application_started", "mode", *mode, "address", *addr, "capability_version", capabilities.Version)
+	select {
+	case err := <-stopped:
+		if !errors.Is(err, http.ErrServerClosed) {
+			logger.Error("server_failed")
+			return err
+		}
+	case <-ctx.Done():
+		ops.ready.Store(false)
+		drain, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		defer cancel()
+		if err := server.Shutdown(drain); err != nil {
+			logger.Error("shutdown_timeout")
+			server.Close()
+			return err
+		}
+	}
+	return nil
 }
 func (a api) serve(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
 	if r.Method != "GET" {
 		http.Error(w, `{"error":"GET required"}`, 405)
+		return
+	}
+	if !strings.HasPrefix(r.URL.Path, "/api/") {
+		http.NotFound(w, r)
 		return
 	}
 	network := hip4.Network(r.URL.Query().Get("network"))
@@ -124,11 +161,13 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 	fail := func(err error) {
 		w.WriteHeader(502)
 		json.NewEncoder(w).Encode(map[string]any{"error": "Source data unavailable", "network": network, "mode": envelope["mode"]})
-		log.Printf("read failed: %T", err)
+		slog.Error("source_read_failed", "error_type", fmt.Sprintf("%T", err), "provider", "hyperliquid", "network", network, "request_id", r.Context().Value(requestIDKey{}))
 	}
 	parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
 	if len(parts) == 2 && parts[1] == "status" {
-		envelope["data"] = map[string]string{"execution": "development"}
+		envelope["data"] = map[string]string{"execution": "disabled"}
+	} else if len(parts) == 2 && parts[1] == "capabilities" {
+		envelope["data"] = capabilities.ForNetwork(network)
 	} else if len(parts) == 2 && parts[1] == "markets" {
 		snapshot, err := client.OutcomeMeta(ctx)
 		if err != nil {
@@ -181,13 +220,13 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 			rows = append(rows, row)
 		}
 		envelope["data"] = rows
-	} else if len(parts) >= 4 && parts[1] == "markets" {
+	} else if (len(parts) == 4 || len(parts) == 5) && parts[1] == "markets" {
 		id, err := strconv.ParseUint(parts[2], 10, 64)
-		if err != nil {
+		if err != nil || strconv.FormatUint(id, 10) != parts[2] {
 			http.Error(w, `{"error":"invalid identifier"}`, 400)
 			return
 		}
-		if parts[3] == "settlement" {
+		if parts[3] == "settlement" && len(parts) == 4 {
 			report, err := client.OutcomeSettlement(ctx, hip4.OutcomeID(id))
 			if err != nil {
 				fail(err)
@@ -203,7 +242,7 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 			}
 		} else if parts[3] == "book" && len(parts) == 5 {
 			side, err := strconv.ParseUint(parts[4], 10, 8)
-			if err != nil || side > 1 {
+			if err != nil || side > 1 || strconv.FormatUint(side, 10) != parts[4] {
 				http.Error(w, `{"error":"invalid side"}`, 400)
 				return
 			}
@@ -255,5 +294,23 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
+	// Retrieval time stays with the observation when the response is cached.
+	if !a.fixture {
+		envelope["observedAt"] = time.Now().UTC().Format(time.RFC3339Nano)
+	}
+	provenance := map[string]any{"provider": "hyperliquid", "kind": "http_observation", "sourceTimestamp": nil}
+	if a.fixture {
+		provenance["kind"] = "historical_fixture"
+	}
+	if len(parts) == 2 && (parts[1] == "status" || parts[1] == "capabilities") {
+		provenance["provider"] = "application"
+		provenance["kind"] = "application_policy"
+	}
+	if data, ok := envelope["data"].(map[string]any); ok {
+		if stamp, ok := data["time"]; ok {
+			provenance["sourceTimestamp"] = stamp
+		}
+	}
+	envelope["provenance"] = provenance
 	json.NewEncoder(w).Encode(envelope)
 }

@@ -1146,6 +1146,16 @@ dd {
   border: 1px solid #465a32;
   margin-bottom: 24px;
 }
+.execution-availability {
+  border-top: 1px solid currentColor;
+  margin-top: 24px;
+  padding-top: 12px;
+  overflow-wrap: anywhere;
+}
+.execution-panel .execution-availability p {
+  font-size: 13px;
+  line-height: 1.6;
+}
 .execution-panel h2 {
   font-family: Georgia, serif;
   font-size: 30px;

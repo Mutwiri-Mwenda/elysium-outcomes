@@ -10,6 +10,7 @@ import {
   Loading,
   ErrorState,
   Provenance,
+  ExecutionAvailability,
 } from "@/components/shell";
 import { Help } from "@/components/ui";
 import {
@@ -79,7 +80,11 @@ export default function Detail() {
               <h1>{title(market)}</h1>
               <p>{market.name}</p>
             </div>
-            <span className="outline-tag">Historical definition</span>
+            <span className="outline-tag">
+              {markets.data?.mode === "fixture"
+                ? "Historical definition"
+                : "Observed definition"}
+            </span>
           </div>
           <div className="detail-layout">
             <section>
@@ -241,7 +246,7 @@ export default function Detail() {
             </section>
             <aside>
               <div className="execution-panel">
-                <span className="eyebrow">ELYSIUM EXECUTION</span>
+                <span className="eyebrow">NATIVE EXECUTION</span>
                 <h2>
                   A new home
                   <br />
@@ -255,6 +260,7 @@ export default function Detail() {
                   Trading in development <ArrowUpRight size={17} />
                 </button>
                 <div className="small-note">Read-only experience</div>
+                <ExecutionAvailability />
               </div>
               <div className="panel settlement">
                 <div className="panel-heading">

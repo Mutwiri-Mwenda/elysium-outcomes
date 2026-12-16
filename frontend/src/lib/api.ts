@@ -49,6 +49,32 @@ export const settlementSchema = z
     authentication: z.string(),
   })
   .nullable();
+export const capabilitySchema = z.object({
+  version: z.string(),
+  network: z.enum(["mainnet", "testnet"]),
+  evidenceDate: z.string(),
+  evidence: z.string(),
+  execution: z.literal("disabled"),
+  operations: z.array(
+    z.object({
+      operation: z.string(),
+      enabled: z.boolean(),
+      provider: z.enum(["hyperliquid", "elysium"]).nullable(),
+      elysiumStatus: z.string(),
+      hyperliquidStatus: z.string(),
+      blocker: z.string().optional(),
+    }),
+  ),
+});
+export const provenanceSchema = z.object({
+  provider: z.enum(["hyperliquid", "application"]),
+  kind: z.enum([
+    "http_observation",
+    "historical_fixture",
+    "application_policy",
+  ]),
+  sourceTimestamp: z.string().nullable(),
+});
 export async function read<T>(
   path: string,
   schema: z.ZodType<T>,
@@ -61,14 +87,21 @@ export async function read<T>(
         ? "This observation is unavailable in the selected source."
         : "The request could not be completed.",
     );
-  return z
+  const result = z
     .object({
       network: z.enum(["mainnet", "testnet"]),
       mode: z.enum(["fixture", "upstream"]),
       observedAt: z.string().nullable(),
+      provenance: provenanceSchema.optional(),
       data: schema,
     })
     .parse(await response.json());
+  const selectedNetwork =
+    new URL(path, "http://application.local").searchParams.get("network") ||
+    "mainnet";
+  if (result.network !== selectedNetwork)
+    throw new Error("Observation network mismatch");
+  return result;
 }
 export function title(m: Market) {
   const fields = Object.fromEntries(

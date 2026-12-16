@@ -1,5 +1,7 @@
 # Track C protocol integration checkpoint
 
+Approved implementation checkpoint: [Phase 3 capabilities, read safeguards and simulated execution recovery](phase3-implementation.md). This supersedes earlier statements that runtime capability disclosure and recovery tests are only planned. Financial execution, signing and fee collection remain disabled.
+
 Continuation: [16 December re-verification and concrete Phase 3 approval scope](reverification-2026-12-16.md). The current review branch is `track-c/protocol-verification`, based on remote Track C `15a6d72`; the paragraph below records the original checkpoint provenance. See [checkpoint validation](checkpoint-verification.md) for new evidence, commands and limitations.
 
 Track C starts from Track B b08aa08, which includes Track A 4a75a85. The working tree was clean before this branch. Shared main contains independent uncommitted source copies and remains untouched by integration. The dedicated branch is track-c/protocol-integration.

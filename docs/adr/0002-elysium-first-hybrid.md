@@ -1,6 +1,6 @@
 # ADR 0002 — Elysium-first hybrid native outcome integration
 
-Status proposed for maintainer approval. Date 16 December 2026.
+Status accepted for the bounded Phase 3 implementation on 16 December 2026, following maintainer approval of the concrete scope in the continuation report. Financial transactions, signing activation, deployments, bridging and main integration remain outside this approval. The original proposal is retained below; [Phase 3 implementation status](../research/track-c/phase3-implementation.md) distinguishes implemented safeguards from pending protocol verification.
 
 ## Context
 

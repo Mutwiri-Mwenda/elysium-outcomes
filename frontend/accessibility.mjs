@@ -1,3 +1,4 @@
+const baseURL = process.env.BASE_URL || "http://127.0.0.1:3000";
 import fsArtifacts from "node:fs/promises";
 const artifactDir = process.env.ARTIFACT_DIR || ".playwright-artifacts";
 await fsArtifacts.mkdir(artifactDir + "/references", { recursive: true });
@@ -11,7 +12,7 @@ const context = await browser.newContext({
 const page = await context.newPage();
 const results = [];
 for (const path of ["/", "/markets", "/markets/62958", "/portfolio"]) {
-  await page.goto("http://127.0.0.1:3000" + path);
+  await page.goto(baseURL + path);
   await page.waitForTimeout(2000);
   if (path === "/portfolio") {
     await page.getByText("Explore captured account").click();
@@ -22,7 +23,7 @@ for (const path of ["/", "/markets", "/markets/62958", "/portfolio"]) {
     .analyze();
   results.push({ path, violations: audit.violations });
 }
-await page.goto("http://127.0.0.1:3000/");
+await page.goto(baseURL + "/");
 await page.getByRole("button", { name: "Development status" }).click();
 await page.getByRole("dialog").waitFor();
 await page.keyboard.press("Escape");

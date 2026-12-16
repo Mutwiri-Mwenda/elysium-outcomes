@@ -1,5 +1,7 @@
 # Safe implementation, threat model and transaction plan
 
+Implementation update: the maintainer approved the bounded Phase 3 scope after research checkpoint `0996a9f`. [Actual implementation and validation](phase3-implementation.md) now cover capability disclosure, read safeguards and simulated execution recovery. The transaction plan and unimplemented native signing/reconciliation dependencies below remain in force.
+
 ## Backend integration proposal
 
 Retain cmd/outcomes-api for supported observations. Add a minimal application capability response only after the registry and routing policy are approved. Registry facts must include network, source documentation, observation date, enabled state and blocker. An absent or unverified provider must remain visibly unavailable.

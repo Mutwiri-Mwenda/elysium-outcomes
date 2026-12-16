@@ -54,8 +54,9 @@ export function StatusDialog() {
         <Dialog.Content className="dialog">
           <Dialog.Title>Built with clear boundaries.</Dialog.Title>
           <Dialog.Description>
-            Explore historical Hyperliquid observations through the HIP-4 SDK.
-            Elysium execution remains subject to interoperability verification.
+            Explore Hyperliquid observations through the HIP-4 SDK. Each view
+            identifies historical fixtures or upstream reads. Native execution
+            through Elysium and direct Hyperliquid remains disabled.
           </Dialog.Description>
           <ul>
             <li>Market discovery and exact book analytics</li>
