@@ -1,0 +1,15 @@
+Historical Hyperliquid HTTP observations without cryptographic authentication
+mainnet "template:Yes" #629580 at 1796910641202, 11 bids and 11 asks
+  midpoint=0.548685 spread=0.08647 relative=0.157595 bid quantity=37677 bid notional=354.10289
+mainnet "template:No" #629581 at 1796910659558, 11 bids and 11 asks
+  midpoint=0.452995 spread=0.08717 relative=0.192430 bid quantity=37438 bid notional=192.80784
+mainnet balance +14750 outcome=1475 side=0 total=12.0 held=0.0 total less hold=12
+mainnet balance +14751 outcome=1475 side=1 total=1.0 held=0.0 total less hold=1
+mainnet balance +660980 outcome=66098 side=0 total=1.0 held=0.0 total less hold=1
+mainnet balance +661220 outcome=66122 side=0 total=3.0 held=0.0 total less hold=3
+mainnet balance +661060 outcome=66106 side=0 total=7.0 held=0.0 total less hold=7
+mainnet balance +649541 outcome=64954 side=1 total=13.0 held=13.0 total less hold=0
+mainnet settlement 29900 fraction=1.0 complement=0
+testnet settlement 17209 absent, lifecycle unknown
+mainnet offline trades=10 first coin=#14911 first notional=126.98492
+Recent trades unavailable pending verified rate-limit admission

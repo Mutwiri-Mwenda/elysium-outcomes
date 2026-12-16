@@ -7,12 +7,15 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4"
@@ -33,12 +36,17 @@ type api struct {
 }
 
 func main() {
+	if err := run(); err != nil {
+		log.Fatal(err)
+	}
+}
+func run() error {
 	addr := flag.String("addr", "127.0.0.1:8080", "listen address")
 	mode := flag.String("mode", "fixture", "fixture or upstream")
 	root := flag.String("fixtures", "experiments/hip4", "capture directory")
 	flag.Parse()
 	if *mode != "fixture" && *mode != "upstream" {
-		log.Fatal("invalid mode")
+		return fmt.Errorf("invalid mode")
 	}
 	a := api{clients: map[hip4.Network]*hip4.Client{}, fixture: *mode == "fixture"}
 	for _, network := range []hip4.Network{hip4.Mainnet, hip4.Testnet} {
@@ -88,21 +96,27 @@ func main() {
 		}
 		client, err := hip4.NewClient(cfg)
 		if err != nil {
-			log.Fatal(err)
+			return err
 		}
 		defer client.CloseIdleConnections()
 		a.clients[network] = client
 	}
-	mux := http.NewServeMux()
-	mux.HandleFunc("/api/", a.serve)
+	app := newApplication(a)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	listener, err := net.Listen("tcp", *addr)
+	if err != nil {
+		return err
+	}
+	server := &http.Server{Handler: app, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
 	log.Printf("outcomes API %s mode on %s", *mode, *addr)
-	log.Fatal((&http.Server{Addr: *addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}).ListenAndServe())
+	return serveHTTP(ctx, server, listener, app)
 }
 func (a api) serve(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
 	if r.Method != "GET" {
-		http.Error(w, `{"error":"GET required"}`, 405)
+		apiError(w, 405, "GET required")
 		return
 	}
 	network := hip4.Network(r.URL.Query().Get("network"))
@@ -111,7 +125,7 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	client, ok := a.clients[network]
 	if !ok {
-		http.Error(w, `{"error":"invalid network"}`, 400)
+		apiError(w, 400, "Invalid network")
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 12*time.Second)
@@ -128,7 +142,7 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
 	if len(parts) == 2 && parts[1] == "status" {
-		envelope["data"] = map[string]string{"execution": "development"}
+		envelope["data"] = map[string]string{"execution": "disabled"}
 	} else if len(parts) == 2 && parts[1] == "markets" {
 		snapshot, err := client.OutcomeMeta(ctx)
 		if err != nil {
@@ -156,7 +170,7 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 	} else if len(parts) == 3 && parts[1] == "balances" {
 		address := hip4.Address(parts[2])
 		if address.Validate() != nil {
-			http.Error(w, `{"error":"invalid address"}`, 400)
+			apiError(w, 400, "Invalid address")
 			return
 		}
 		balances, err := client.SpotBalances(ctx, address)
@@ -181,13 +195,13 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 			rows = append(rows, row)
 		}
 		envelope["data"] = rows
-	} else if len(parts) >= 4 && parts[1] == "markets" {
+	} else if (len(parts) == 4 || len(parts) == 5) && parts[1] == "markets" {
 		id, err := strconv.ParseUint(parts[2], 10, 64)
-		if err != nil {
-			http.Error(w, `{"error":"invalid identifier"}`, 400)
+		if err != nil || strconv.FormatUint(id, 10) != parts[2] {
+			apiError(w, 400, "Invalid identifier")
 			return
 		}
-		if parts[3] == "settlement" {
+		if parts[3] == "settlement" && len(parts) == 4 {
 			report, err := client.OutcomeSettlement(ctx, hip4.OutcomeID(id))
 			if err != nil {
 				fail(err)
@@ -203,8 +217,8 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 			}
 		} else if parts[3] == "book" && len(parts) == 5 {
 			side, err := strconv.ParseUint(parts[4], 10, 8)
-			if err != nil || side > 1 {
-				http.Error(w, `{"error":"invalid side"}`, 400)
+			if err != nil || side > 1 || (parts[4] != "0" && parts[4] != "1") {
+				apiError(w, 400, "Invalid side")
 				return
 			}
 			encoding, err := hip4.EncodeOutcome(hip4.OutcomeID(id), hip4.SideIndex(side))
@@ -248,12 +262,15 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 				envelope["data"] = data
 			}
 		} else {
-			http.NotFound(w, r)
+			apiError(w, 404, "Not found")
 			return
 		}
 	} else {
-		http.NotFound(w, r)
+		apiError(w, 404, "Not found")
 		return
+	}
+	if !a.fixture {
+		envelope["observedAt"] = time.Now().UTC().Format(time.RFC3339Nano)
 	}
 	json.NewEncoder(w).Encode(envelope)
 }

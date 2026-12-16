@@ -1,0 +1,11 @@
+{
+  "main": "dc1451d506100c116bafd56a0a3c853401547113",
+  "trackA": "4a75a85d47c25461b5163aa7498d2256a602024a",
+  "trackB": "b08aa08df6ddbefcbe8c4068cebf5275774217af",
+  "merge": "41b68be7dc6fe821ec58265d7f2d3fe4da3d0a44",
+  "branch": "integration/track-a-track-b",
+  "conflicts": [],
+  "worktree": "/private/tmp/elysium-ab-integration",
+  "originalCheckoutPreserved": true,
+  "trackCNotMerged": true
+}

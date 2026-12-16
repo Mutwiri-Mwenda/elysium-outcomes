@@ -1,5 +1,7 @@
 # Track B application integration
 
+The isolated Track A/B integration baseline and current operational/run instructions are documented in [application-baseline.md](../backend/application-baseline.md). This original Track B handoff is retained as history; it is not a claim that the integration PR has merged into main.
+
 The isolated Track B branch starts from backend commit 4a75a85. Track A's draft PR #1 remains an integration dependency. The Go SDK files are inherited without edits. A minimal application API lives in cmd/outcomes-api and calls only exported SDK reads and arithmetic helpers.
 
 Run from the repository root with Go 1.26.12.

@@ -54,6 +54,8 @@ export async function read<T>(
   schema: z.ZodType<T>,
   signal?: AbortSignal,
 ) {
+  if (!path.startsWith("/api/"))
+    throw new Error("Application API path required");
   const response = await fetch(path, { signal });
   if (!response.ok)
     throw new Error(
@@ -61,7 +63,7 @@ export async function read<T>(
         ? "This observation is unavailable in the selected source."
         : "The request could not be completed.",
     );
-  return z
+  const result = z
     .object({
       network: z.enum(["mainnet", "testnet"]),
       mode: z.enum(["fixture", "upstream"]),
@@ -69,6 +71,12 @@ export async function read<T>(
       data: schema,
     })
     .parse(await response.json());
+  const requested =
+    new URL(path, "http://application.local").searchParams.get("network") ||
+    "mainnet";
+  if (result.network !== requested)
+    throw new Error("Observation network mismatch");
+  return result;
 }
 export function title(m: Market) {
   const fields = Object.fromEntries(

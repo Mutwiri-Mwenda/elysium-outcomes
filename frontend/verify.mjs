@@ -1,3 +1,4 @@
+const baseURL = process.env.BASE_URL || "http://127.0.0.1:3000";
 import fsArtifacts from "node:fs/promises";
 const artifactDir = process.env.ARTIFACT_DIR || ".playwright-artifacts";
 await fsArtifacts.mkdir(artifactDir + "/references", { recursive: true });
@@ -18,7 +19,7 @@ for (const width of [375, 390, 768, 1024, 1440, 1920]) {
     ["detail", "/markets/62958"],
     ["portfolio", "/portfolio"],
   ]) {
-    await page.goto("http://127.0.0.1:3000" + path);
+    await page.goto(baseURL + path);
     if (name === "landing") await page.locator(".preview-outcomes").waitFor();
     if (name === "markets")
       await page.getByText("322 market definitions").waitFor();
@@ -48,7 +49,7 @@ for (const width of [375, 390, 768, 1024, 1440, 1920]) {
   await page.close();
 }
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
-await page.goto("http://127.0.0.1:3000/markets");
+await page.goto(baseURL + "/markets");
 await page.getByLabel("Search markets").fill("zzzznoresult");
 await page.getByText("No markets match your search.").waitFor();
 await page.screenshot({ path: `${root}/empty.png` });
@@ -63,7 +64,7 @@ await page.route("**/api/markets?*", async (route) => {
   await new Promise((r) => setTimeout(r, 5000));
   await route.continue();
 });
-await page.goto("http://127.0.0.1:3000/markets");
+await page.goto(baseURL + "/markets");
 await page.getByLabel("Loading observations").waitFor();
 await page.screenshot({ path: `${root}/loading.png` });
 await page.close();
@@ -75,3 +76,4 @@ await import("node:fs/promises").then((fs) =>
   ),
 );
 console.log(JSON.stringify({ errors, views: measures.length }));
+if (errors.length) throw new Error("Responsive browser verification failed");

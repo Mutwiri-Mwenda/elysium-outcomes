@@ -55,9 +55,13 @@ export function Header() {
   const { network, setNetwork } = useNetwork();
   const [open, setOpen] = useState(false);
   const status = useQuery({
-    queryKey: ["status"],
+    queryKey: ["status", network],
     queryFn: ({ signal }) =>
-      read("/api/status", z.object({ execution: z.string() }), signal),
+      read(
+        `/api/status?network=${network}`,
+        z.object({ execution: z.string() }),
+        signal,
+      ),
   });
   return (
     <>

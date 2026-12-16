@@ -1,13 +1,13 @@
 name: HIP-4 Go verification
 on:
   push:
-    branches: [track-a/hip4-market-data]
+    branches: [main, track-a/hip4-market-data, track-b/frontend, integration/**]
   pull_request:
 permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       GOEXPERIMENT: ''
@@ -17,7 +17,8 @@ jobs:
         with:
           go-version-file: go.mod
       - run: go mod verify
-      - run: test -z "$(gofmt -l sdk examples)"
+      - run: test -z "$(gofmt -l sdk examples cmd tools)"
+      - run: go run ./tools/check-sdk-docs
       - run: go build ./...
       - run: go test ./...
       - run: go test -race ./...
@@ -25,3 +26,57 @@ jobs:
       - run: go test -coverprofile=coverage.out ./... && go tool cover -func=coverage.out
       - run: go run ./examples/hip4-discovery
       - run: go run ./examples/hip4-market-data
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 23.11.0
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --ignore-scripts
+        working-directory: frontend
+      - run: npm run typecheck
+        working-directory: frontend
+      - run: OUTCOMES_API_URL=http://127.0.0.1:8183 npm run build
+        working-directory: frontend
+      - run: npx playwright install --with-deps chrome
+        working-directory: frontend
+      - name: Application regressions
+        shell: bash
+        run: |
+          go run ./cmd/outcomes-api -addr 127.0.0.1:8183 -mode fixture > /tmp/api.log 2>&1 &
+          api_pid=$!
+          (cd frontend && npm run start -- --port 3102) > /tmp/frontend.log 2>&1 &
+          web_pid=$!
+          trap 'kill "$api_pid" "$web_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 60); do
+            if curl --silent --fail http://127.0.0.1:8183/healthz >/dev/null && curl --silent --fail http://127.0.0.1:3102/ >/dev/null; then break; fi
+            sleep 1
+          done
+          export BASE_URL=http://127.0.0.1:3102
+          export ARTIFACT_DIR="$GITHUB_WORKSPACE/integration-browser"
+          cd frontend
+          npm run verify:integration
+          npm run verify:interactions
+          npm run verify:browser
+          npm run verify:accessibility
+      - name: Browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-browser
+          path: integration-browser
+      - name: Failure logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-server-logs
+          path: |
+            /tmp/api.log
+            /tmp/frontend.log

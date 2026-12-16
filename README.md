@@ -1,6 +1,8 @@
 
 # Elysium Outcomes
 
+For the integrated Track A/B application, see [local setup, API boundaries and operational limits](docs/backend/application-baseline.md). The integration branch is a read-only review baseline; financial execution and repository license selection remain outside this checkpoint.
+
 Fully onchain predictions mirroring Hyperliquid's HIP-4 outcomes, on Elysium.
 
 ## Overview
