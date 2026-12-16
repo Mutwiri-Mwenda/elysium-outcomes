@@ -1894,3 +1894,379 @@ dd {
     scroll-behavior: auto !important;
   }
 }
+
+/* Landing refinement shares the established palette and component vocabulary. */
+:root {
+  --content-width: 1440px;
+}
+.header,
+.hero,
+.market-invitation,
+.how-section,
+.faq-section,
+footer,
+.featured-markets {
+  max-width: var(--content-width);
+}
+.header {
+  height: 96px;
+  padding-inline: 32px;
+}
+.wordmark {
+  font-size: 33px;
+  gap: 12px;
+}
+.brand-symbol {
+  width: 34px;
+  height: 34px;
+  font-size: 31px;
+}
+.navigation {
+  gap: 38px;
+  font-size: 15px;
+}
+.network {
+  padding: 12px 15px;
+  font-size: 13px;
+  border-color: #566049;
+  background: var(--surface);
+}
+.network select {
+  max-width: 120px;
+}
+.hero {
+  grid-template-columns: 1fr 1.08fr;
+  padding: 52px 32px 48px;
+  gap: 42px;
+  min-height: 690px;
+}
+.hero h1 {
+  font-size: clamp(80px, 7.7vw, 112px);
+}
+.hero-copy > p {
+  font-size: 18px;
+  max-width: 370px;
+  color: #bbc1b5;
+}
+.hero-caption {
+  font-size: 12px;
+  color: #bbc1b5;
+}
+.hero-visual {
+  height: 590px;
+}
+.future-sculpture {
+  right: 80px;
+  top: 95px;
+  transform: rotate(-28deg) scale(1.48);
+}
+.orbit-one {
+  width: 650px;
+  height: 650px;
+  top: -170px;
+  left: 30px;
+}
+.orbit-two {
+  width: 580px;
+  height: 680px;
+  left: 150px;
+}
+.preview-card {
+  max-width: 390px;
+  width: calc(100% - 80px);
+  left: 30px;
+  bottom: 46px;
+  padding: 26px;
+  background: #141b11f5;
+  border-color: #7b9460;
+  backdrop-filter: none;
+}
+.preview-top {
+  font-size: 9px;
+  color: #c0c9b7;
+}
+.preview-card h2 {
+  font-size: 29px;
+  max-width: 300px;
+  line-height: 1.2;
+}
+.preview-outcomes > span {
+  font-size: 13px;
+  padding: 13px 14px;
+}
+.preview-bottom {
+  font-size: 10px;
+  color: #bac5b1;
+  gap: 15px;
+  text-transform: capitalize;
+}
+.visual-label,
+.visual-coordinate {
+  color: #ccd9bb;
+  font-size: 9px;
+}
+.featured-markets {
+  margin: auto;
+  padding: 42px 32px 32px;
+  border-top: 1px solid var(--line);
+}
+.featured-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 20px;
+}
+.featured-heading h2 {
+  font-size: 36px;
+  font-weight: 400;
+  letter-spacing: -1px;
+  margin-top: 14px;
+}
+.featured-table-head {
+  display: grid;
+  grid-template-columns: 1fr 237px 160px;
+  padding: 18px 35px 14px 74px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+.featured-markets .market-row {
+  padding-block: 18px;
+}
+.featured-markets .market-title h3 {
+  font-size: 16px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.featured-markets .market-title p {
+  font-size: 12px;
+}
+.featured-markets .side-labels > span {
+  font-size: 12px;
+}
+.featured-markets .market-network {
+  font-size: 12px;
+}
+.featured-markets .market-network small {
+  font-size: 10px;
+}
+.featured-markets .provenance {
+  margin-top: 20px;
+  font-size: 11px;
+}
+.protocol-labels {
+  margin-top: 14px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.protocol-labels summary {
+  cursor: pointer;
+  padding: 8px 0;
+}
+.protocol-labels p {
+  font-family: monospace;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.market-invitation,
+.how-section,
+.faq-section {
+  padding: 45px 32px;
+}
+.steps p,
+.faq-section details p {
+  font-size: 14px;
+  color: #bbc1b5;
+}
+.steps h3,
+.faq-section summary {
+  font-size: 15px;
+}
+.invitation-grid p {
+  font-size: 13px;
+}
+@media (min-width: 1700px) {
+  .hero {
+    min-height: 740px;
+  }
+  .hero-visual {
+    height: 635px;
+  }
+  .future-sculpture {
+    right: 95px;
+    top: 105px;
+    transform: rotate(-28deg) scale(1.62);
+  }
+}
+@media (max-width: 1100px) {
+  .hero {
+    gap: 24px;
+  }
+  .hero h1 {
+    font-size: 84px;
+  }
+  .hero-visual {
+    height: 540px;
+  }
+  .future-sculpture {
+    right: 40px;
+    transform: rotate(-28deg) scale(1.2);
+  }
+  .featured-table-head {
+    grid-template-columns: 1fr 217px 100px;
+  }
+}
+@media (max-width: 800px) {
+  .header {
+    padding-inline: 24px;
+  }
+  .navigation {
+    gap: 20px;
+    font-size: 13px;
+  }
+  .hero {
+    padding-inline: 24px;
+    gap: 20px;
+  }
+  .hero h1 {
+    font-size: 68px;
+  }
+  .hero-copy > p {
+    font-size: 16px;
+  }
+  .hero-visual {
+    height: 480px;
+  }
+  .future-sculpture {
+    right: 0;
+    transform: rotate(-28deg) scale(1);
+  }
+  .preview-card {
+    left: 18px;
+    width: calc(100% - 36px);
+    padding: 19px;
+  }
+  .preview-card h2 {
+    font-size: 23px;
+  }
+  .preview-top {
+    font-size: 7px;
+  }
+  .preview-bottom {
+    font-size: 8px;
+  }
+  .featured-table-head {
+    grid-template-columns: 1fr 187px;
+  }
+  .featured-table-head > span:last-child {
+    display: none;
+  }
+  .featured-heading h2 {
+    font-size: 29px;
+  }
+}
+@media (max-width: 600px) {
+  .header {
+    height: 78px;
+    padding-inline: 23px;
+  }
+  .wordmark {
+    font-size: 28px;
+    gap: 9px;
+  }
+  .brand-symbol {
+    width: 28px;
+    height: 28px;
+    font-size: 25px;
+  }
+  .network {
+    padding: 10px;
+    font-size: 11px;
+  }
+  .network select {
+    max-width: 86px;
+  }
+  .header-right {
+    gap: 10px;
+  }
+  .navigation.mobile-open {
+    top: 78px;
+  }
+  .hero {
+    padding: 36px 23px;
+    gap: 30px;
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+  .hero h1 {
+    font-size: 80px;
+  }
+  .hero-copy > p {
+    font-size: 16px;
+  }
+  .hero-visual {
+    height: 450px;
+  }
+  .future-sculpture {
+    top: 65px;
+    right: 25px;
+    transform: rotate(-28deg) scale(1.08);
+  }
+  .preview-card {
+    left: 20px;
+    width: calc(100% - 40px);
+    bottom: 35px;
+    padding: 20px;
+  }
+  .preview-card h2 {
+    font-size: 26px;
+  }
+  .preview-outcomes > span {
+    font-size: 12px;
+    padding: 11px;
+  }
+  .preview-top {
+    font-size: 7px;
+  }
+  .visual-label {
+    font-size: 7px;
+  }
+  .visual-coordinate {
+    font-size: 7px;
+  }
+  .featured-markets,
+  .market-invitation,
+  .how-section,
+  .faq-section {
+    padding: 34px 23px;
+  }
+  .featured-heading {
+    display: block;
+  }
+  .featured-heading h2 {
+    font-size: 30px;
+    line-height: 1.2;
+  }
+  .featured-heading .text-link {
+    margin-top: 16px;
+    font-size: 12px;
+  }
+  .featured-table-head {
+    display: none;
+  }
+  .featured-markets .market-title h3 {
+    font-size: 14px;
+  }
+  .featured-markets .market-title p {
+    font-size: 10px;
+  }
+  .featured-markets .side-labels > span {
+    font-size: 11px;
+  }
+  .featured-markets .provenance {
+    font-size: 9px;
+  }
+  .steps p {
+    font-size: 13px;
+  }
+}

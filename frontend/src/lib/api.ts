@@ -83,3 +83,27 @@ export function title(m: Market) {
   return m.name;
 }
 export const sampleAddress = "0x0334d8effe13d4a3e3b2e0b15b0c458fa69e428a";
+
+// Documented template side prefixes have exact Yes/No display aliases here.
+// The Market object and every protocol side string remain unchanged.
+export function displaySide(market: Market, side: string) {
+  if (market.name.startsWith("template:") && side === "template:Yes")
+    return "Yes";
+  if (market.name.startsWith("template:") && side === "template:No")
+    return "No";
+  return side;
+}
+
+// Format an identifier for display while retaining its original value on Market.
+export function displayMarketTitle(market: Market) {
+  const original = title(market);
+  if (
+    original !== market.name ||
+    !/^template:[A-Za-z][A-Za-z0-9]*$/.test(original)
+  )
+    return original;
+  const words = original
+    .slice("template:".length)
+    .replace(/([a-z])([A-Z0-9])/g, "$1 $2");
+  return words.charAt(0).toUpperCase() + words.slice(1).toLowerCase();
+}

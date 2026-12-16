@@ -19,6 +19,7 @@ for (const width of [375, 390, 768, 1024, 1440, 1920]) {
     ["portfolio", "/portfolio"],
   ]) {
     await page.goto("http://127.0.0.1:3000" + path);
+    if (name === "landing") await page.locator(".preview-outcomes").waitFor();
     if (name === "markets")
       await page.getByText("322 market definitions").waitFor();
     if (name === "detail")

@@ -8,6 +8,10 @@ import {
   MoveUpRight,
 } from "lucide-react";
 import { motion } from "motion/react";
+import {
+  FeaturedMarkets,
+  HistoricalPreview,
+} from "@/components/featured-markets";
 export default function Home() {
   return (
     <>
@@ -49,30 +53,11 @@ export default function Home() {
             <span />
             <span />
           </div>
-          <Link href="/markets/62958" className="preview-card">
-            <div className="preview-top">
-              <span className="mini-icon">↗</span>
-              <span>HISTORICAL MARKET PREVIEW</span>
-              <ArrowUpRight size={16} />
-            </div>
-            <h2>
-              xyz:XYZ100
-              <br />
-              26,460 threshold
-            </h2>
-            <div className="preview-outcomes">
-              <span>
-                template:Yes <ArrowRight size={16} />
-              </span>
-              <span>template:No</span>
-            </div>
-            <div className="preview-bottom">
-              Mainnet · Outcome 62958 <span>View book</span>
-            </div>
-          </Link>
+          <HistoricalPreview />
           <span className="visual-coordinate">EXPLORE WHAT’S POSSIBLE ↗</span>
         </motion.div>
       </section>
+      <FeaturedMarkets />
       <section className="market-invitation">
         <span className="eyebrow">A WORLD OF POSSIBILITIES</span>
         <div>
