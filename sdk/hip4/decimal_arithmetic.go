@@ -7,9 +7,13 @@ import (
 )
 
 var (
-	ErrDivisionByZero  = errors.New("decimal division by zero")
-	ErrDecimalScale    = errors.New("division scale outside supported range")
-	ErrRoundingMode    = errors.New("invalid decimal rounding mode")
+	// ErrDivisionByZero identifies division by numerical zero.
+	ErrDivisionByZero = errors.New("decimal division by zero")
+	// ErrDecimalScale identifies a requested division scale outside SDK resource bounds.
+	ErrDecimalScale = errors.New("division scale outside supported range")
+	// ErrRoundingMode identifies an unsupported rounding policy.
+	ErrRoundingMode = errors.New("invalid decimal rounding mode")
+	// ErrInexactDivision identifies a nonzero remainder under RoundExact.
 	ErrInexactDivision = errors.New("decimal quotient requires rounding")
 )
 
@@ -21,10 +25,15 @@ const MaxDivisionScale = 128
 type RoundingMode uint8
 
 const (
+	// RoundExact rejects a quotient that cannot be represented at the requested scale.
 	RoundExact RoundingMode = iota // Return ErrInexactDivision if digits would be lost.
+	// RoundTowardZero discards fractional remainder toward zero.
 	RoundTowardZero
+	// RoundFloor rounds toward negative infinity.
 	RoundFloor
+	// RoundCeiling rounds toward positive infinity.
 	RoundCeiling
+	// RoundHalfEven rounds nearest, choosing the even retained digit at an exact tie.
 	RoundHalfEven
 )
 

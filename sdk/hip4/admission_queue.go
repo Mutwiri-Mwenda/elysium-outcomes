@@ -9,10 +9,12 @@ import (
 )
 
 var (
+	// ErrInvalidQueueCapacity identifies an invalid admission-waiter capacity.
 	ErrInvalidQueueCapacity = errors.New(
 		"invalid admission queue capacity",
 	)
 
+	// ErrWaiterRemoved identifies a waiter removed before it acquired admission.
 	ErrWaiterRemoved = errors.New(
 		"admission waiter removed",
 	)

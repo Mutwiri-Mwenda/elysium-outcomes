@@ -5,8 +5,10 @@ import "context"
 // OutcomeSettlementReport contains an unauthenticated Hyperliquid API report
 // with its source network. Report.Spec is the historical definition.
 type OutcomeSettlementReport struct {
-	Network Network        `json:"network"`
-	Report  SettledOutcome `json:"report"`
+	// Network is the configured source network.
+	Network Network `json:"network"`
+	// Report contains the historical HTTP settlement observation, not a payout instruction.
+	Report SettledOutcome `json:"report"`
 }
 
 // OutcomeSettlement retrieves a historical report. A null response returns

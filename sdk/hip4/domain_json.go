@@ -8,14 +8,18 @@ import (
 	"strings"
 )
 
+// ErrInvalidDomainModel identifies a malformed domain value or wire model.
 var ErrInvalidDomainModel = errors.New("invalid HIP-4 domain model")
 
 // ModelError describes a structural or value error without retaining input data.
 type ModelError struct {
-	Path   string
+	// Path locates the invalid field or array element; empty refers to the root.
+	Path string
+	// Reason describes the structural or value constraint that failed.
 	Reason string
 }
 
+// Error returns the contextual diagnostic for this failure.
 func (e *ModelError) Error() string {
 	if e.Path == "" {
 		return ErrInvalidDomainModel.Error() + ": " + e.Reason
@@ -23,6 +27,7 @@ func (e *ModelError) Error() string {
 	return ErrInvalidDomainModel.Error() + " at " + e.Path + ": " + e.Reason
 }
 
+// Unwrap exposes ErrInvalidDomainModel for errors.Is.
 func (e *ModelError) Unwrap() error { return ErrInvalidDomainModel }
 
 func modelError(path, reason string) error {
@@ -156,6 +161,7 @@ func (o Optional[T]) IsNull() bool { return o.state == optionalNull }
 // Get returns the value and whether it is present and non-null.
 func (o Optional[T]) Get() (T, bool) { return o.value, o.state == optionalValue }
 
+// MarshalJSON emits null for missing or explicit-null states and encodes a present value. Use omitzero on the containing field to omit the missing state.
 func (o Optional[T]) MarshalJSON() ([]byte, error) {
 	if value, ok := o.Get(); ok {
 		data, err := json.Marshal(value)
@@ -170,6 +176,7 @@ func (o Optional[T]) MarshalJSON() ([]byte, error) {
 	return []byte("null"), nil
 }
 
+// UnmarshalJSON preserves explicit null separately from a decoded present value; omission is represented by the untouched zero state.
 func (o *Optional[T]) UnmarshalJSON(data []byte) error {
 	if isJSONNull(data) {
 		*o = Null[T]()

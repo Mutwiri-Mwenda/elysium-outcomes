@@ -1,5 +1,7 @@
 # Milestone 1 acceptance audit
 
+Integration follow-up, 16 December 2026: the Track A/B integration branch closes the public Go documentation condition below. Exported declarations, methods, constants, errors and fields now have comments, checked by `go run ./tools/check-sdk-docs`. Token comparison against Track B's inherited SDK confirms documentation-only changes to production SDK code. The original dated assessment remains below as history. Repository licensing is still a maintainer decision; no license or release tag was selected.
+
 Baseline d5adc154a2cf00bd31e5a590d204ae512a757e45. Scope is the existing public Go SDK. The audit resumed from the recovered branch. User approval specifies Go 1.26.12 and stable testing/synctest. All production and test builds now use the default GOEXPERIMENT. The migration preserves the deterministic test cases and changes their bubble entry points from Run to Test.
 
 ## Findings and resolutions

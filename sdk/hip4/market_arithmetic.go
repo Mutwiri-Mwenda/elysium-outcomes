@@ -3,8 +3,11 @@ package hip4
 import "errors"
 
 var (
-	ErrEmptyBookSide   = errors.New("order book side is empty")
-	ErrCrossedBook     = errors.New("best bid exceeds best ask")
+	// ErrEmptyBookSide identifies a top-price calculation without the required side.
+	ErrEmptyBookSide = errors.New("order book side is empty")
+	// ErrCrossedBook identifies the retained compatibility sentinel for crossed books; current spread calculations preserve their signed result.
+	ErrCrossedBook = errors.New("best bid exceeds best ask")
+	// ErrInvalidBookSide identifies a depth request with an unsupported side selector.
 	ErrInvalidBookSide = errors.New("invalid order book side")
 )
 
@@ -12,14 +15,18 @@ var (
 type BookSide uint8
 
 const (
+	// BookBid selects bid-side depth.
 	BookBid BookSide = iota
+	// BookAsk selects ask-side depth.
 	BookAsk
 )
 
 // BookDepth contains the base quantity and price-times-quantity sum across
 // all reported levels on one side of a snapshot.
 type BookDepth struct {
+	// Quantity is the exact sum of base quantities on one side.
 	Quantity Decimal
+	// Notional is the exact sum of price times quantity on the same side.
 	Notional Decimal
 }
 

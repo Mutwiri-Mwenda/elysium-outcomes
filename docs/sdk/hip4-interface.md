@@ -68,6 +68,6 @@ func (SettlementFraction) Complement() (SettlementFraction, error)
 - A null order book or settlement report returns a nil result and nil error. An empty book or empty account balance list remains an observed result. A missing settlement report leaves lifecycle state unknown.
 - `Optional[T].IsZero()` identifies omission, `IsNull()` identifies explicit null, and `Get() (T, bool)` identifies a present value, including zero. Book and balance JSON describes the upstream wire shape. Retain their source network explicitly in application DTOs.
 - Identify HTTP status and malformed responses with `errors.As` and `*HTTPError` or `*DecodeError`. Cancellation, response limits and admission errors are available through the SDK's existing wrapping. Malformed decimals and raw model values wrap `ErrInvalidDomainModel`.
-- Arithmetic uses `ErrDivisionByZero`, `ErrDecimalScale`, `ErrRoundingMode` and `ErrInexactDivision`. Book calculations can return `ErrEmptyBookSide`, `ErrCrossedBook` and `ErrInvalidBookSide`. A rejected calculation leaves the original snapshot intact.
+- Arithmetic uses `ErrDivisionByZero`, `ErrDecimalScale`, `ErrRoundingMode` and `ErrInexactDivision`. Book calculations can return `ErrEmptyBookSide` and `ErrInvalidBookSide`. `ErrCrossedBook` is retained for compatibility; current spread methods preserve signed crossed spreads. A rejected calculation leaves the original snapshot intact.
 
 See the [protocol evidence matrix](../research/hip4-market-data.md) for request weights and field provenance.

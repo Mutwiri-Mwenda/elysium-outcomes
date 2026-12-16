@@ -9,49 +9,73 @@ import (
 	"unicode/utf8"
 )
 
+// DescriptionKind classifies syntactic interpretation without changing the original description.
 type DescriptionKind string
 
 const (
-	DescriptionEmpty      DescriptionKind = "empty"
-	DescriptionPlainText  DescriptionKind = "plainText"
+	// DescriptionEmpty identifies an empty raw description.
+	DescriptionEmpty DescriptionKind = "empty"
+	// DescriptionPlainText identifies unstructured valid UTF-8 prose.
+	DescriptionPlainText DescriptionKind = "plainText"
+	// DescriptionStructured identifies key/value segments that parsed structurally.
 	DescriptionStructured DescriptionKind = "structured"
-	DescriptionPartial    DescriptionKind = "partial"
-	DescriptionMalformed  DescriptionKind = "malformed"
-	DescriptionUnknown    DescriptionKind = "unknownFormat"
+	// DescriptionPartial identifies a mixture of parsed fields and malformed segments.
+	DescriptionPartial DescriptionKind = "partial"
+	// DescriptionMalformed identifies input without any valid parsed fields.
+	DescriptionMalformed DescriptionKind = "malformed"
+	// DescriptionUnknown identifies text whose shape cannot safely establish a structured schema.
+	DescriptionUnknown DescriptionKind = "unknownFormat"
 )
 
+// DescriptionIssueCode identifies one parsing issue without discarding the source text.
 type DescriptionIssueCode string
 
 const (
+	// DescriptionMissingSeparator identifies a segment without a key/value colon.
 	DescriptionMissingSeparator DescriptionIssueCode = "missingSeparator"
-	DescriptionInvalidKey       DescriptionIssueCode = "invalidKey"
-	DescriptionInvalidUTF8      DescriptionIssueCode = "invalidUTF8"
-	DescriptionDuplicateKey     DescriptionIssueCode = "duplicateKey"
-	DescriptionMissingTemplate  DescriptionIssueCode = "missingTemplateID"
+	// DescriptionInvalidKey identifies an empty key or a key containing whitespace or control characters.
+	DescriptionInvalidKey DescriptionIssueCode = "invalidKey"
+	// DescriptionInvalidUTF8 identifies a segment containing invalid UTF-8.
+	DescriptionInvalidUTF8 DescriptionIssueCode = "invalidUTF8"
+	// DescriptionDuplicateKey identifies a repeated key; all occurrences remain retained.
+	DescriptionDuplicateKey DescriptionIssueCode = "duplicateKey"
+	// DescriptionMissingTemplate identifies an empty template suffix in the metadata name.
+	DescriptionMissingTemplate DescriptionIssueCode = "missingTemplateID"
 )
 
 // DescriptionIssue identifies a zero-based pipe-delimited segment. Segment -1
 // refers to the metadata name rather than the description.
 type DescriptionIssue struct {
+	// Segment is the zero-based pipe segment; -1 identifies a metadata-name issue.
 	Segment int
-	Code    DescriptionIssueCode
+	// Code classifies the parsing issue.
+	Code DescriptionIssueCode
 }
 
 // DescriptionField retains a valid key/value occurrence in its source order.
 type DescriptionField struct {
+	// Segment is the original zero-based pipe segment.
 	Segment int
-	Key     string
-	Value   string
+	// Key retains the parsed key.
+	Key string
+	// Value retains the complete value after the first colon.
+	Value string
 }
 
 // OutcomeDescription retains original text whether or not it can be interpreted.
 type OutcomeDescription struct {
-	Name       string
-	Raw        string
+	// Name retains the original metadata name.
+	Name string
+	// Raw retains every source segment, including malformed input.
+	Raw string
+	// TemplateID is the suffix after template: when present.
 	TemplateID string
-	Kind       DescriptionKind
-	Fields     []DescriptionField
-	Issues     []DescriptionIssue
+	// Kind classifies the parsed shape, not the validity of the underlying market.
+	Kind DescriptionKind
+	// Fields retains valid key/value occurrences in source order, including duplicates.
+	Fields []DescriptionField
+	// Issues retains parsing issues without discarding source text.
+	Issues []DescriptionIssue
 }
 
 // ParseDescription accepts either an outcome name and description or a question
@@ -122,17 +146,23 @@ func ParseDescription(name, raw string) OutcomeDescription {
 
 func invalidDescriptionKeyRune(r rune) bool { return unicode.IsSpace(r) || unicode.IsControl(r) }
 
+// ErrUnsupportedDescriptionTemplate identifies a typed description request for a template without an implemented interpretation.
 var ErrUnsupportedDescriptionTemplate = errors.New("unsupported HIP-4 description template")
 
 // BinaryPriceDescription contains the documented binaryPrice keyword values.
 // TimeUTC is the template time and marks the end of the documented averaging
 // window when WindowSeconds is present. It is not a settlement timestamp.
 type BinaryPriceDescription struct {
-	Perp             Coin
-	Threshold        Decimal
-	TimeUTC          time.Time
+	// Perp is the template's reported perpetual reference.
+	Perp Coin
+	// Threshold is the exact reported price threshold.
+	Threshold Decimal
+	// TimeUTC is the parsed template time, not a settlement timestamp.
+	TimeUTC time.Time
+	// PriceDescription preserves optional explanatory price text.
 	PriceDescription Optional[string]
-	WindowSeconds    Optional[uint64]
+	// WindowSeconds preserves the optional averaging-window length.
+	WindowSeconds Optional[uint64]
 }
 
 // BinaryPrice interprets the binaryPrice template only. The older observed

@@ -9,27 +9,41 @@ import (
 )
 
 const (
+	// MainnetURL is the default Hyperliquid mainnet HTTP origin.
 	MainnetURL = "https://api.hyperliquid.xyz"
+	// TestnetURL is the default Hyperliquid testnet HTTP origin.
 	TestnetURL = "https://api.hyperliquid-testnet.xyz"
 
-	DefaultTimeout         = transport.DefaultTimeout
+	// DefaultTimeout is the per-HTTP-request timeout used when Config.Timeout is zero.
+	DefaultTimeout = transport.DefaultTimeout
+	// DefaultMaxResponseSize is the response-body byte limit used when Config.MaxResponseSize is zero.
 	DefaultMaxResponseSize = transport.DefaultMaxResponseSize
 )
 
+// Network identifies the configured source namespace; it is not derived from a custom HTTP origin.
 type Network string
 
 const (
+	// Mainnet selects the mainnet namespace and default origin.
 	Mainnet Network = "mainnet"
+	// Testnet selects the independent testnet namespace and default origin.
 	Testnet Network = "testnet"
 )
 
+// Config configures a read-only Client. Zero-valued optional settings select SDK defaults; Network must be explicit. A custom BaseURL must be trusted to serve the selected network.
 type Config struct {
-	Network         Network
-	BaseURL         string
-	Timeout         time.Duration
+	// Network selects the source namespace and default endpoint.
+	Network Network
+	// BaseURL overrides the HTTP origin for trusted deployments or fixtures; empty selects the network default.
+	BaseURL string
+	// Timeout bounds one HTTP request; zero selects DefaultTimeout and negative values are invalid.
+	Timeout time.Duration
+	// MaxResponseSize bounds one response body in bytes; zero selects DefaultMaxResponseSize.
 	MaxResponseSize int64
 
+	// RetryPolicy overrides read retry settings; nil selects DefaultRetryPolicy.
 	RetryPolicy *RetryPolicy
+	// RetryBudget overrides the total logical-read budget; nil selects DefaultRetryBudget.
 	RetryBudget *RetryBudget
 
 	// RateLimiter optionally supplies an explicitly
@@ -42,6 +56,7 @@ type Config struct {
 	RateLimiter *RateLimiter
 }
 
+// Client reuses HTTP connections and coordinated admission for concurrent read-only operations. Construct it with NewClient; it has no signing or financial-write interface.
 type Client struct {
 	network   Network
 	baseURL   string
@@ -53,6 +68,7 @@ type Client struct {
 	rateLimiter *RateLimiter
 }
 
+// NewClient validates configuration and constructs a reusable read-only client. A nil RateLimiter selects the process-wide shared scope; no network request is made during construction.
 func NewClient(cfg Config) (*Client, error) {
 	var defaultURL string
 
@@ -151,18 +167,22 @@ func NewClient(cfg Config) (*Client, error) {
 	}, nil
 }
 
+// Network returns the configured source namespace.
 func (c *Client) Network() Network {
 	return c.network
 }
 
+// BaseURL returns the configured HTTP origin.
 func (c *Client) BaseURL() string {
 	return c.baseURL
 }
 
+// RetryPolicy returns a copy of the immutable read-retry configuration.
 func (c *Client) RetryPolicy() RetryPolicy {
 	return c.retryPolicy
 }
 
+// RetryBudget returns a copy of the logical-read time budget.
 func (c *Client) RetryBudget() RetryBudget {
 	return c.retryBudget
 }

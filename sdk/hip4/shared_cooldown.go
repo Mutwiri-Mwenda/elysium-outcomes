@@ -9,6 +9,7 @@ import (
 	"time"
 )
 
+// ErrCooldownBlocked identifies a shared scope blocked by an unrepresentable upstream Retry-After; it must not silently resume early.
 var ErrCooldownBlocked = errors.New(
 	"shared cooldown blocked by unrepresentable retry-after",
 )

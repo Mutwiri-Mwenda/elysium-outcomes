@@ -12,10 +12,12 @@ import (
 const maxRetryAfterDuration = time.Duration(1<<63 - 1)
 
 var (
+	// ErrInvalidRetryAfter identifies malformed throttle delay metadata.
 	ErrInvalidRetryAfter = errors.New(
 		"invalid Retry-After header",
 	)
 
+	// ErrRetryAfterTooLong identifies a Retry-After duration beyond representable waiting bounds.
 	ErrRetryAfterTooLong = errors.New(
 		"Retry-After exceeds permitted waiting period",
 	)

@@ -5,11 +5,15 @@ import "context"
 // AccountBalances contains the reported balances for the requested account on
 // the client's configured source network.
 type AccountBalances struct {
-	Network  Network       `json:"-"`
-	Address  Address       `json:"-"`
+	// Network is the configured source network, not an authenticated chain proof.
+	Network Network `json:"-"`
+	// Address is the native account address supplied to the read.
+	Address Address `json:"-"`
+	// Balances retains all reported native spot and outcome balance rows.
 	Balances []SpotBalance `json:"balances"`
 }
 
+// UnmarshalJSON decodes the AccountBalances wire representation, rejecting invalid required structure without replacing the receiver on failure.
 func (b *AccountBalances) UnmarshalJSON(data []byte) error {
 	var next AccountBalances
 	if err := decodeDomainObject(data, requiredField("balances", &next.Balances)); err != nil {

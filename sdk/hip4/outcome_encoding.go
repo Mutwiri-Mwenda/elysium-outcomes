@@ -10,10 +10,15 @@ import (
 const OutcomeAssetOffset AssetID = 100_000_000
 
 var (
-	ErrInvalidOutcomeSide         = errors.New("invalid HIP-4 outcome side")
-	ErrInvalidOutcomeEncoding     = errors.New("invalid HIP-4 outcome encoding")
-	ErrOutcomeIdentifierPrefix    = errors.New("invalid HIP-4 identifier prefix")
-	ErrOutcomeIdentifierOverflow  = errors.New("HIP-4 identifier exceeds uint64")
+	// ErrInvalidOutcomeSide identifies an outcome side other than zero or one.
+	ErrInvalidOutcomeSide = errors.New("invalid HIP-4 outcome side")
+	// ErrInvalidOutcomeEncoding identifies a malformed numeric outcome encoding.
+	ErrInvalidOutcomeEncoding = errors.New("invalid HIP-4 outcome encoding")
+	// ErrOutcomeIdentifierPrefix identifies an identifier with the wrong textual namespace prefix.
+	ErrOutcomeIdentifierPrefix = errors.New("invalid HIP-4 identifier prefix")
+	// ErrOutcomeIdentifierOverflow identifies an identifier or checked encoding beyond uint64.
+	ErrOutcomeIdentifierOverflow = errors.New("HIP-4 identifier exceeds uint64")
+	// ErrOutcomeIdentifierNamespace identifies an asset below the outcome namespace offset.
 	ErrOutcomeIdentifierNamespace = errors.New("asset ID is below the HIP-4 outcome offset")
 )
 

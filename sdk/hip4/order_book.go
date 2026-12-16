@@ -7,11 +7,15 @@ import (
 
 // BookLevel is one reported price level, with exact price and base quantity.
 type BookLevel struct {
-	Price      Decimal `json:"px"`
-	Quantity   Decimal `json:"sz"`
-	OrderCount uint64  `json:"n"`
+	// Price is exact native price text.
+	Price Decimal `json:"px"`
+	// Quantity is exact native base quantity text.
+	Quantity Decimal `json:"sz"`
+	// OrderCount retains the unsigned reported order count.
+	OrderCount uint64 `json:"n"`
 }
 
+// UnmarshalJSON decodes the BookLevel wire representation, rejecting invalid required structure without replacing the receiver on failure.
 func (l *BookLevel) UnmarshalJSON(data []byte) error {
 	var next BookLevel
 	if err := decodeDomainObject(data, requiredField("px", &next.Price),
@@ -25,12 +29,17 @@ func (l *BookLevel) UnmarshalJSON(data []byte) error {
 // OrderBook is a reported snapshot for a single outcome side. Levels contains
 // bids followed by asks, each retained in wire order. Time is the wire timestamp.
 type OrderBook struct {
-	Network Network        `json:"-"`
-	Coin    Coin           `json:"coin"`
-	Time    uint64         `json:"time"`
-	Levels  [2][]BookLevel `json:"levels"`
+	// Network is the configured source network attached by the client.
+	Network Network `json:"-"`
+	// Coin is the requested outcome spot coin, checked against the response.
+	Coin Coin `json:"coin"`
+	// Time retains the unsigned native wire timestamp without floating-point conversion.
+	Time uint64 `json:"time"`
+	// Levels contains bids at index zero and asks at index one, each in wire order.
+	Levels [2][]BookLevel `json:"levels"`
 }
 
+// UnmarshalJSON decodes the OrderBook wire representation, rejecting invalid required structure without replacing the receiver on failure.
 func (b *OrderBook) UnmarshalJSON(data []byte) error {
 	var next OrderBook
 	var levels json.RawMessage
@@ -48,7 +57,10 @@ func (b *OrderBook) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// Bids returns the bid slice in wire order; it shares storage with Levels.
 func (b OrderBook) Bids() []BookLevel { return b.Levels[0] }
+
+// Asks returns the ask slice in wire order; it shares storage with Levels.
 func (b OrderBook) Asks() []BookLevel { return b.Levels[1] }
 
 // OutcomeOrderBook retrieves a single side's book. A null body represents an
