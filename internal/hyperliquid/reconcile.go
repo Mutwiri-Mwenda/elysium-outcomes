@@ -3,7 +3,6 @@ package hyperliquid
 import (
 	"context"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/Mutwiri-Mwenda/elysium-outcomes/internal/execution"
@@ -77,8 +76,8 @@ func (a *Adapter) Reconcile(ctx context.Context, reader StatusReader, id string,
 		return r, ErrResponse
 	}
 	event := execution.Event{Kind: "observe", At: now, Binding: r.Intent.Binding, OrderID: strconv.FormatUint(order.ID, 10), Filled: cumulative}
-	switch s := status.Order.Status; {
-	case s == "open":
+	switch status.Order.Status {
+	case "open":
 		event.State = execution.Open
 		cmp, _ := cumulative.Cmp("0")
 		if cmp > 0 {
@@ -88,15 +87,15 @@ func (a *Adapter) Reconcile(ctx context.Context, reader StatusReader, id string,
 		if cmp == 0 {
 			return r, ErrResponse
 		}
-	case s == "filled":
+	case "filled":
 		cmp, _ := order.Remaining.Cmp("0")
 		if cmp != 0 {
 			return r, ErrResponse
 		}
 		event.State = execution.Filled
-	case s == "canceled" || s == "scheduledCancel" || strings.HasSuffix(s, "Canceled"):
+	case "canceled", "scheduledCancel", "marginCanceled", "vaultWithdrawalCanceled", "openInterestCapCanceled", "selfTradeCanceled", "reduceOnlyCanceled", "siblingFilledCanceled", "delistedCanceled", "liquidatedCanceled":
 		event.State = execution.Cancelled
-	case s == "rejected" || strings.HasSuffix(s, "Rejected"):
+	case "rejected", "tickRejected", "minTradeNtlRejected", "perpMarginRejected", "reduceOnlyRejected", "badAloPxRejected", "iocCancelRejected", "badTriggerPxRejected", "marketOrderNoLiquidityRejected", "positionIncreaseAtOpenInterestCapRejected", "positionFlipAtOpenInterestCapRejected", "tooAggressiveAtOpenInterestCapRejected", "openInterestIncreaseRejected", "insufficientSpotBalanceRejected", "oracleRejected", "perpMaxPositionRejected":
 		event.State = execution.Rejected
 		event.OrderID = ""
 		event.Filled = "0"

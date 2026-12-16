@@ -291,6 +291,11 @@ func TestCancelledUnknownAndMismatchedReconciliation(t *testing.T) {
 	if _, e = a.Reconcile(context.Background(), rd, r.Intent.Binding.ClientOrderID, clock()); !errors.Is(e, ErrAuthorization) {
 		t.Fatal(e)
 	}
+	rd.result = status(t, "futureCanceled", "15")
+	r, e = a.Reconcile(context.Background(), rd, r.Intent.Binding.ClientOrderID, clock())
+	if !errors.Is(e, ErrUnknown) || r.State != execution.Unknown {
+		t.Fatal("unrecognized native status became terminal", r, e)
+	}
 	rd.result = status(t, "canceled", "15")
 	r, e = a.Reconcile(context.Background(), rd, r.Intent.Binding.ClientOrderID, clock())
 	if e != nil || r.State != execution.Cancelled || r.Filled != "5" {
