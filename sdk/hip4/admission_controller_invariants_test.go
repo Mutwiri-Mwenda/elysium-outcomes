@@ -41,7 +41,7 @@ func requireInvariantTokens(
 func TestAdmissionInvariantExactMixedWeightDebits(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		config := DefaultRateLimitConfig()
 
 		controller := newTestAdmissionController(
@@ -149,7 +149,7 @@ func TestAdmissionInvariantExactMixedWeightDebits(
 func TestAdmissionInvariantIndependentAccounting(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		config := DefaultRateLimitConfig()
 
 		controller := newTestAdmissionController(
@@ -325,7 +325,7 @@ func requireRollingAdmissionEnvelope(
 func TestAdmissionInvariantRollingEnvelope(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		config := DefaultRateLimitConfig()
 
 		controller := newTestAdmissionController(

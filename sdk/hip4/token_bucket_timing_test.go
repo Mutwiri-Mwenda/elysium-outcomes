@@ -26,7 +26,7 @@ func exhaustTestTokenBucket(
 }
 
 func TestTokenBucketRefill(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		bucket := newTestTokenBucket(t)
 
 		exhaustTestTokenBucket(t, bucket)
@@ -48,7 +48,7 @@ func TestTokenBucketRefill(t *testing.T) {
 }
 
 func TestTokenBucketRefillCapacityBound(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		bucket := newTestTokenBucket(t)
 
 		exhaustTestTokenBucket(t, bucket)
@@ -99,7 +99,7 @@ func TestTokenBucketWeightedWaiting(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			synctest.Run(func() {
+			synctest.Test(t, func(t *testing.T) {
 				bucket := newTestTokenBucket(t)
 
 				exhaustTestTokenBucket(t, bucket)
@@ -130,7 +130,7 @@ func TestTokenBucketWeightedWaiting(t *testing.T) {
 }
 
 func TestTokenBucketDeadlineAdmissionRejected(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		bucket := newTestTokenBucket(t)
 
 		exhaustTestTokenBucket(t, bucket)
@@ -165,7 +165,7 @@ func TestTokenBucketDeadlineAdmissionRejected(t *testing.T) {
 func TestTokenBucketDeadlineRejectionPreservesCapacity(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		bucket := newTestTokenBucket(t)
 
 		exhaustTestTokenBucket(t, bucket)
@@ -193,7 +193,7 @@ func TestTokenBucketDeadlineRejectionPreservesCapacity(
 }
 
 func TestTokenBucketSufficientDeadline(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		bucket := newTestTokenBucket(t)
 
 		exhaustTestTokenBucket(t, bucket)
@@ -218,7 +218,7 @@ func TestTokenBucketSufficientDeadline(t *testing.T) {
 }
 
 func TestTokenBucketCancellationDuringWait(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		bucket := newTestTokenBucket(t)
 
 		exhaustTestTokenBucket(t, bucket)
@@ -261,7 +261,7 @@ func TestTokenBucketCancellationDuringWait(t *testing.T) {
 func TestTokenBucketCancelledReservationRestored(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		bucket := newTestTokenBucket(t)
 
 		exhaustTestTokenBucket(t, bucket)
@@ -305,7 +305,7 @@ func TestTokenBucketCancelledReservationRestored(
 }
 
 func TestTokenBucketFailedTryDoesNotReserve(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		bucket := newTestTokenBucket(t)
 
 		exhaustTestTokenBucket(t, bucket)
@@ -329,7 +329,7 @@ func TestTokenBucketFailedTryDoesNotReserve(t *testing.T) {
 }
 
 func TestTokenBucketConcurrentWeightedWaiting(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		bucket := newTestTokenBucket(t)
 
 		exhaustTestTokenBucket(t, bucket)
@@ -400,7 +400,7 @@ func TestTokenBucketConcurrentWeightedWaiting(t *testing.T) {
 }
 
 func TestTokenBucketSixtySecondEnvelope(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		bucket := newTestTokenBucket(t)
 
 		start := time.Now()

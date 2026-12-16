@@ -115,7 +115,7 @@ func TestAdmissionControllerInitiallyEmpty(
 func TestAdmissionControllerImmediateAdmission(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		controller := newTestAdmissionController(
 			t,
 			DefaultRateLimitConfig(),
@@ -151,7 +151,7 @@ func TestAdmissionControllerImmediateAdmission(
 func TestAdmissionControllerReleaseDoesNotRefund(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		controller := newTestAdmissionController(
 			t,
 			DefaultRateLimitConfig(),
@@ -348,7 +348,7 @@ func TestAdmissionControllerZeroQueue(
 func TestAdmissionControllerTokenRefill(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		controller := newTestAdmissionController(
 			t,
 			DefaultRateLimitConfig(),
@@ -382,7 +382,7 @@ func TestAdmissionControllerTokenRefill(
 func TestAdmissionControllerWaitingHoldsNoPermit(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		controller := newTestAdmissionController(
 			t,
 			DefaultRateLimitConfig(),
@@ -451,7 +451,7 @@ func TestAdmissionControllerWaitingHoldsNoPermit(
 func TestAdmissionControllerWaitingHoldsNoTokens(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		config := DefaultRateLimitConfig()
 
 		config.MaxConcurrentAttempts = 1
@@ -523,7 +523,7 @@ func TestAdmissionControllerWaitingHoldsNoTokens(
 func TestAdmissionControllerConcurrencyWakeup(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		config := DefaultRateLimitConfig()
 
 		config.MaxConcurrentAttempts = 1
@@ -593,7 +593,7 @@ func TestAdmissionControllerConcurrencyWakeup(
 func TestAdmissionControllerCooldownWait(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		controller := newTestAdmissionController(
 			t,
 			DefaultRateLimitConfig(),
@@ -624,7 +624,7 @@ func TestAdmissionControllerCooldownWait(
 func TestAdmissionControllerCooldownExtension(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		controller := newTestAdmissionController(
 			t,
 			DefaultRateLimitConfig(),
@@ -665,7 +665,7 @@ func TestAdmissionControllerCooldownExtension(
 func TestAdmissionControllerCooldownDeadline(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		controller := newTestAdmissionController(
 			t,
 			DefaultRateLimitConfig(),

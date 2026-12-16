@@ -318,7 +318,7 @@ func TestRateLimiterNilClientAccessor(t *testing.T) {
 func TestRateLimiterSharedTokenAccounting(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		limiter := newOwnershipTestLimiter(
 			t,
 			DefaultRateLimitConfig(),
@@ -390,7 +390,7 @@ func TestRateLimiterSharedTokenAccounting(
 func TestRateLimiterIndependentTokenAccounting(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		first := newOwnershipTestLimiter(
 			t,
 			DefaultRateLimitConfig(),
@@ -429,7 +429,7 @@ func TestRateLimiterIndependentTokenAccounting(
 func TestRateLimiterSharedCooldownOwnership(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		limiter := newOwnershipTestLimiter(
 			t,
 			DefaultRateLimitConfig(),
@@ -483,7 +483,7 @@ func TestRateLimiterSharedCooldownOwnership(
 func TestRateLimiterCloseIdlePreservesState(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		limiter := newOwnershipTestLimiter(
 			t,
 			DefaultRateLimitConfig(),
@@ -608,7 +608,7 @@ func TestRateLimiterConcurrentDefaultOwnership(
 func TestRateLimiterSharedConcurrencyLimit(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		config := DefaultRateLimitConfig()
 
 		config.MaxConcurrentAttempts = 1

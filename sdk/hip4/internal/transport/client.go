@@ -82,7 +82,7 @@ func NewClient(cfg Config) (*Client, error) {
 
 	parsed, err := url.Parse(baseURL)
 	if err != nil {
-		return nil, fmt.Errorf("invalid base URL: %w", err)
+		return nil, fmt.Errorf("invalid base URL")
 	}
 
 	if parsed.Scheme != "http" && parsed.Scheme != "https" {

@@ -177,7 +177,7 @@ func TestSharedCooldownIgnoresNon429(t *testing.T) {
 func TestSharedCooldownRetryAfterSeconds(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		cooldown := newTestSharedCooldown(t)
 
 		if err := cooldown.Observe(
@@ -201,7 +201,7 @@ func TestSharedCooldownRetryAfterSeconds(
 func TestSharedCooldownRetryAfterHTTPDate(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		cooldown := newTestSharedCooldown(t)
 
 		header := time.Now().
@@ -272,7 +272,7 @@ func TestSharedCooldownFallbacks(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			synctest.Run(func() {
+			synctest.Test(t, func(t *testing.T) {
 				cooldown := newTestSharedCooldown(t)
 
 				err := cooldown.Observe(
@@ -303,7 +303,7 @@ func TestSharedCooldownFallbacks(t *testing.T) {
 }
 
 func TestSharedCooldownPastHTTPDate(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		cooldown := newTestSharedCooldown(t)
 
 		header := time.Now().
@@ -330,7 +330,7 @@ func TestSharedCooldownPastHTTPDate(t *testing.T) {
 }
 
 func TestSharedCooldownWrappedHTTPError(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		cooldown := newTestSharedCooldown(t)
 
 		failure := fmt.Errorf(
@@ -355,7 +355,7 @@ func TestSharedCooldownWrappedHTTPError(t *testing.T) {
 }
 
 func TestSharedCooldownNeverShortens(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		cooldown := newTestSharedCooldown(t)
 
 		if err := cooldown.Observe(
@@ -398,7 +398,7 @@ func TestSharedCooldownNeverShortens(t *testing.T) {
 }
 
 func TestSharedCooldownExtension(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		cooldown := newTestSharedCooldown(t)
 
 		if err := cooldown.Observe(
@@ -447,7 +447,7 @@ func TestSharedCooldownExtension(t *testing.T) {
 func TestSharedCooldownNon429CannotClear(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		cooldown := newTestSharedCooldown(t)
 
 		if err := cooldown.Observe(

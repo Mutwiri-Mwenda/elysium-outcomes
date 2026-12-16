@@ -611,7 +611,7 @@ func TestPreparedRequestSingleSerialization(t *testing.T) {
 }
 
 func TestPreparedRequestNoAdmissionSideEffects(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		limiter := newOwnershipTestLimiter(
 			t,
 			DefaultRateLimitConfig(),

@@ -1,0 +1,191 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+import { z } from "zod";
+import { Search, ArrowUpRight, Wallet } from "lucide-react";
+import {
+  useNetwork,
+  Loading,
+  ErrorState,
+  Provenance,
+} from "@/components/shell";
+import { read, balanceSchema, sampleAddress } from "@/lib/api";
+export default function Portfolio() {
+  const { network } = useNetwork();
+  const [address, setAddress] = useState("");
+  const [submitted, setSubmitted] = useState("");
+  const [error, setError] = useState("");
+  const [filter, setFilter] = useState("All assets");
+  const query = useQuery({
+    queryKey: ["balances", network, submitted],
+    queryFn: ({ signal }) =>
+      read(
+        `/api/balances/${submitted}?network=${network}`,
+        z.array(balanceSchema),
+        signal,
+      ),
+    enabled: !!submitted,
+  });
+  const rows =
+    query.data?.data.filter(
+      (b) =>
+        filter === "All assets" ||
+        (filter === "Outcomes"
+          ? b.outcome !== undefined
+          : b.outcome === undefined),
+    ) || [];
+  return (
+    <div className="workspace portfolio">
+      <div className="page-heading">
+        <div>
+          <div className="eyebrow">YOUR PUBLIC ACCOUNT OBSERVATIONS</div>
+          <h1>
+            Portfolio<span className="accent">.</span>
+          </h1>
+          <p>A closer look at what’s held on Hyperliquid.</p>
+        </div>
+        <Wallet size={36} strokeWidth={1} />
+      </div>
+      <section className="lookup-panel">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!/^0x[a-fA-F0-9]{40}$/.test(address)) {
+              setError("Enter a 20-byte address starting with 0x.");
+              return;
+            }
+            setError("");
+            setSubmitted(address);
+          }}
+        >
+          <label htmlFor="address">Public account address</label>
+          <div className="address-field">
+            <Search size={18} />
+            <input
+              id="address"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              placeholder="0x…"
+              spellCheck={false}
+              aria-invalid={!!error}
+              aria-describedby={error ? "address-error" : undefined}
+            />
+            <button className="button primary">
+              View balances <ArrowUpRight size={16} />
+            </button>
+          </div>
+          {error && (
+            <p id="address-error" role="alert" className="form-error">
+              {error}
+            </p>
+          )}
+        </form>
+        <button
+          className="text-link"
+          onClick={() => {
+            setAddress(sampleAddress);
+            setSubmitted(sampleAddress);
+            setError("");
+          }}
+        >
+          Explore captured account <ArrowUpRight size={14} />
+        </button>
+        <p className="small-note">
+          Public lookup · Native Hyperliquid balances
+        </p>
+      </section>
+      {!submitted ? (
+        <div className="empty portfolio-empty">
+          <Wallet size={32} />
+          <h2>Every position has a source.</h2>
+          <p>
+            Look up a public account to inspect ordinary spot assets and outcome
+            tokens. Your keys stay with you.
+          </p>
+        </div>
+      ) : query.isLoading ? (
+        <Loading />
+      ) : query.error ? (
+        <ErrorState retry={() => query.refetch()} />
+      ) : (
+        <>
+          <div className="category-tabs">
+            {["All assets", "Outcomes", "Spot"].map((f) => (
+              <button
+                key={f}
+                className={filter === f ? "selected" : ""}
+                onClick={() => setFilter(f)}
+              >
+                {f}
+              </button>
+            ))}
+          </div>
+          {query.data && <Provenance {...query.data} />}
+          <div className="table-scroll portfolio-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Asset</th>
+                  <th>Total balance</th>
+                  <th>Reported hold</th>
+                  <th>Entry notional</th>
+                  <th>Outcome</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((b, i) => (
+                  <tr key={`${b.coin}-${i}`}>
+                    <td>
+                      <span className="asset-symbol">
+                        {b.outcome ? "◇" : "$"}
+                      </span>
+                      {b.coin}
+                      <small>
+                        {b.outcome
+                          ? "Outcome token"
+                          : `Spot token ${b.token === undefined ? "index absent" : b.token === null ? "index null" : b.token}`}
+                      </small>
+                    </td>
+                    <td>{b.total}</td>
+                    <td>{b.hold}</td>
+                    <td>{b.entryNotional}</td>
+                    <td>
+                      {b.outcome ? (
+                        <Link href={`/markets/${b.outcome}`}>
+                          #{b.outcome} · Side {b.side}
+                          <ArrowUpRight size={12} />
+                        </Link>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {rows.length === 0 && (
+            <div className="empty">
+              <h3>No balances in this view.</h3>
+            </div>
+          )}
+          <p className="bottom-note">
+            Reported totals and holds describe Hyperliquid account observations.
+            Spendability depends on account context.
+          </p>
+          <div className="panel">
+            <h2>Historical settlement</h2>
+            <p>
+              Open an outcome to inspect available reports. Reports retain their
+              source network and HTTP authentication boundary.
+            </p>
+            <Link className="text-link" href="/markets/62958">
+              Explore a market <ArrowUpRight size={15} />
+            </Link>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

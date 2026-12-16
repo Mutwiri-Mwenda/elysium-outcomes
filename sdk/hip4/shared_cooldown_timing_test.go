@@ -12,7 +12,7 @@ import (
 )
 
 func TestSharedCooldownWaitInactive(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		cooldown := newTestSharedCooldown(t)
 
 		start := time.Now()
@@ -30,7 +30,7 @@ func TestSharedCooldownWaitInactive(t *testing.T) {
 }
 
 func TestSharedCooldownWaitExpiration(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		cooldown := newTestSharedCooldown(t)
 
 		if err := cooldown.Observe(
@@ -64,7 +64,7 @@ func TestSharedCooldownWaitExpiration(t *testing.T) {
 }
 
 func TestSharedCooldownWaitExtension(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		cooldown := newTestSharedCooldown(t)
 
 		if err := cooldown.Observe(
@@ -101,7 +101,7 @@ func TestSharedCooldownWaitExtension(t *testing.T) {
 func TestSharedCooldownWaitCancellation(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		cooldown := newTestSharedCooldown(t)
 
 		if err := cooldown.Observe(
@@ -147,7 +147,7 @@ func TestSharedCooldownWaitCancellation(
 }
 
 func TestSharedCooldownWaitDeadline(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		cooldown := newTestSharedCooldown(t)
 
 		if err := cooldown.Observe(
@@ -214,7 +214,7 @@ func TestSharedCooldownWaitAlreadyCancelled(
 func TestSharedCooldownWaitBlockedTransition(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		cooldown := newTestSharedCooldown(t)
 
 		if err := cooldown.Observe(
@@ -254,7 +254,7 @@ func TestSharedCooldownWaitBlockedTransition(
 func TestSharedCooldownConcurrentExtensions(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		const workers = 100
 
 		cooldown := newTestSharedCooldown(t)
@@ -306,7 +306,7 @@ func TestSharedCooldownConcurrentExtensions(
 func TestSharedCooldownConcurrentWaiters(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		const workers = 100
 
 		cooldown := newTestSharedCooldown(t)
@@ -368,7 +368,7 @@ func TestSharedCooldownConcurrentWaiters(
 func TestSharedCooldownConcurrentCancellation(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		const workers = 100
 
 		cooldown := newTestSharedCooldown(t)
@@ -481,7 +481,7 @@ func TestSharedCooldownConcurrentObservationAndSnapshot(
 }
 
 func TestSharedCooldownNormalizedFallback(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		cooldown := newTestSharedCooldown(t)
 		now := time.Now()
 		fallback := DefaultRateLimitConfig().MaxSharedCooldown
