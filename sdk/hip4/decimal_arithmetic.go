@@ -15,7 +15,7 @@ var (
 
 // MaxDivisionScale bounds resources for caller-requested division precision.
 // Exact arithmetic and the Decimal wire representation have no fixed scale.
-const MaxDivisionScale = 100_000
+const MaxDivisionScale = 128
 
 // RoundingMode controls how Quo handles digits beyond its requested scale.
 type RoundingMode uint8
@@ -57,14 +57,14 @@ func decimalOperands(a, b Decimal) (left, right *big.Rat, leftScale, rightScale 
 	return
 }
 
-func canonicalDecimal(text string) Decimal {
+func canonicalDecimal(text string) (Decimal, error) {
 	if strings.Contains(text, ".") {
 		text = strings.TrimSuffix(strings.TrimRight(text, "0"), ".")
 	}
 	if text == "-0" {
-		return "0"
+		return "0", nil
 	}
-	return Decimal(text)
+	return ParseDecimal(text)
 }
 
 // Cmp compares two numeric values and returns -1, 0, or +1.
@@ -82,7 +82,7 @@ func (d Decimal) Add(other Decimal) (Decimal, error) {
 	if err != nil {
 		return "", err
 	}
-	return canonicalDecimal(a.Add(a, b).FloatString(max(sa, sb))), nil
+	return canonicalDecimal(a.Add(a, b).FloatString(max(sa, sb)))
 }
 
 // Sub returns the exact difference in canonical decimal form.
@@ -91,7 +91,7 @@ func (d Decimal) Sub(other Decimal) (Decimal, error) {
 	if err != nil {
 		return "", err
 	}
-	return canonicalDecimal(a.Sub(a, b).FloatString(max(sa, sb))), nil
+	return canonicalDecimal(a.Sub(a, b).FloatString(max(sa, sb)))
 }
 
 // Mul returns the exact product in canonical decimal form.
@@ -100,7 +100,7 @@ func (d Decimal) Mul(other Decimal) (Decimal, error) {
 	if err != nil {
 		return "", err
 	}
-	return canonicalDecimal(a.Mul(a, b).FloatString(sa + sb)), nil
+	return canonicalDecimal(a.Mul(a, b).FloatString(sa + sb))
 }
 
 // Quo divides with a caller-selected number of fractional digits and rounding
@@ -145,5 +145,5 @@ func (d Decimal) Quo(divisor Decimal, scale int, mode RoundingMode) (Decimal, er
 			}
 		}
 	}
-	return Decimal(a.SetFrac(&quotient, factor).FloatString(scale)), nil
+	return ParseDecimal(a.SetFrac(&quotient, factor).FloatString(scale))
 }

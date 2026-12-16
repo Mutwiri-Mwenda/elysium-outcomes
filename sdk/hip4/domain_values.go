@@ -77,8 +77,18 @@ type Decimal string
 
 func (d Decimal) String() string { return string(d) }
 
+// MaxDecimalDigits bounds coefficient digits as an SDK resource policy.
+const MaxDecimalDigits = 8192
+
 func (d Decimal) Validate() error {
+	if len(d) > MaxDecimalDigits+2 {
+		return modelError("", "decimal exceeds SDK digit limit")
+	}
+
 	integer, fraction, dot := strings.Cut(strings.TrimPrefix(string(d), "-"), ".")
+	if len(integer)+len(fraction) > MaxDecimalDigits {
+		return modelError("", "decimal exceeds SDK digit limit")
+	}
 	if !isDecimalDigits(integer) || (dot && !isDecimalDigits(fraction)) {
 		return modelError("", "expected fixed-point decimal text")
 	}
@@ -86,6 +96,10 @@ func (d Decimal) Validate() error {
 }
 
 func (d *Decimal) UnmarshalJSON(data []byte) error {
+	if len(data) > 6*(MaxDecimalDigits+2)+2 {
+		return modelError("", "encoded decimal exceeds SDK size limit")
+	}
+
 	var value string
 	if err := json.Unmarshal(data, &value); err != nil {
 		return modelError("", "expected quoted decimal")

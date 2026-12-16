@@ -58,13 +58,6 @@ func (b OrderBook) topPrices() (bid, ask Decimal, err error) {
 	if err != nil {
 		return "", "", err
 	}
-	order, err := bestBid.Price.Cmp(bestAsk.Price)
-	if err != nil {
-		return "", "", err
-	}
-	if order > 0 {
-		return "", "", ErrCrossedBook
-	}
 	return bestBid.Price, bestAsk.Price, nil
 }
 
