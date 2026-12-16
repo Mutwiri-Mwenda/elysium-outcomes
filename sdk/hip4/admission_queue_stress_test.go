@@ -96,7 +96,7 @@ func TestAdmissionQueueConcurrentCapacity(t *testing.T) {
 }
 
 func TestAdmissionQueueConcurrentFIFO(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		const workers = 100
 
 		queue := newTestAdmissionQueue(
@@ -221,7 +221,7 @@ func TestAdmissionQueueConcurrentRemoval(t *testing.T) {
 func TestAdmissionQueueConcurrentCancellation(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		const workers = 100
 
 		queue := newTestAdmissionQueue(

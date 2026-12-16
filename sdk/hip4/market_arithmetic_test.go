@@ -54,7 +54,7 @@ func TestOrderBookArithmeticUnavailable(t *testing.T) {
 		t.Fatalf("bad side error = %v", err)
 	}
 	book.Levels = [2][]BookLevel{{{Price: "0.9"}}, {{Price: "0.8"}}}
-	if _, err := book.AbsoluteSpread(); !errors.Is(err, ErrCrossedBook) {
+	if spread, err := book.AbsoluteSpread(); err != nil || spread != "-0.1" {
 		t.Fatalf("crossed book error = %v", err)
 	}
 	book.Levels = [2][]BookLevel{{{Price: "0"}}, {{Price: "-0.0"}}}

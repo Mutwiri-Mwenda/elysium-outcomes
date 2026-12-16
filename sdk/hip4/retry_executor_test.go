@@ -19,7 +19,7 @@ func executorTestPolicy() RetryPolicy {
 }
 
 func TestExecuteWithRetryFirstAttemptSuccess(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		calls := 0
 		start := time.Now()
 
@@ -52,7 +52,7 @@ func TestExecuteWithRetryFirstAttemptSuccess(t *testing.T) {
 }
 
 func TestExecuteWithRetryTransientRecovery(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		calls := 0
 		start := time.Now()
 
@@ -92,7 +92,7 @@ func TestExecuteWithRetryTransientRecovery(t *testing.T) {
 }
 
 func TestExecuteWithRetryAttemptsExhausted(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		calls := 0
 		start := time.Now()
 
@@ -143,7 +143,7 @@ func TestExecuteWithRetryAttemptsExhausted(t *testing.T) {
 }
 
 func TestExecuteWithRetryPermanentFailure(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		calls := 0
 		start := time.Now()
 
@@ -176,7 +176,7 @@ func TestExecuteWithRetryPermanentFailure(t *testing.T) {
 }
 
 func TestExecuteWithRetryPermanentFailureAfterRetry(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		calls := 0
 
 		permanent := &HTTPError{
@@ -222,7 +222,7 @@ func TestExecuteWithRetryPermanentFailureAfterRetry(t *testing.T) {
 }
 
 func TestExecuteWithRetryDisabled(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		policy := executorTestPolicy()
 		policy.MaxAttempts = 1
 
@@ -253,7 +253,7 @@ func TestExecuteWithRetryDisabled(t *testing.T) {
 }
 
 func TestExecuteWithRetryServerDelay(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		calls := 0
 		start := time.Now()
 
@@ -290,7 +290,7 @@ func TestExecuteWithRetryServerDelay(t *testing.T) {
 }
 
 func TestExecuteWithRetryServerDelayTooLong(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		calls := 0
 		start := time.Now()
 
@@ -323,7 +323,7 @@ func TestExecuteWithRetryServerDelayTooLong(t *testing.T) {
 }
 
 func TestExecuteWithRetryInsufficientBudget(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		budget := RetryBudget{
 			OperationTimeout: 300 * time.Millisecond,
 			MinAttemptBudget: 250 * time.Millisecond,
@@ -356,7 +356,7 @@ func TestExecuteWithRetryInsufficientBudget(t *testing.T) {
 }
 
 func TestExecuteWithRetryExactBudgetBoundary(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		budget := RetryBudget{
 			OperationTimeout: 450 * time.Millisecond,
 			MinAttemptBudget: 250 * time.Millisecond,
@@ -392,7 +392,7 @@ func TestExecuteWithRetryExactBudgetBoundary(t *testing.T) {
 }
 
 func TestExecuteWithRetryParentDeadline(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		parent, cancel := context.WithTimeout(
 			context.Background(),
 			300*time.Millisecond,
@@ -425,7 +425,7 @@ func TestExecuteWithRetryParentDeadline(t *testing.T) {
 }
 
 func TestExecuteWithRetryCancellationDuringWaiting(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		parent, cancel := context.WithCancel(
 			context.Background(),
 		)
@@ -472,7 +472,7 @@ func TestExecuteWithRetryCancellationDuringWaiting(t *testing.T) {
 }
 
 func TestExecuteWithRetryOperationTimeout(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		budget := RetryBudget{
 			OperationTimeout: 100 * time.Millisecond,
 			MinAttemptBudget: 10 * time.Millisecond,
@@ -666,7 +666,7 @@ func TestExecuteWithRetryOperationContextCleanup(t *testing.T) {
 }
 
 func TestExecuteWithRetryLastErrorPreserved(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		calls := 0
 
 		failures := []*HTTPError{
@@ -713,7 +713,7 @@ func TestExecuteWithRetryLastErrorPreserved(t *testing.T) {
 }
 
 func TestExecuteWithRetryConcurrentIsolation(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		const workers = 100
 
 		results := make(chan error, workers)
@@ -797,7 +797,7 @@ func TestExecuteWithRetryAttemptLimitInvariant(t *testing.T) {
 					successAt,
 				),
 				func(t *testing.T) {
-					synctest.Run(func() {
+					synctest.Test(t, func(t *testing.T) {
 						policy := executorTestPolicy()
 						policy.MaxAttempts = maximum
 						policy.InitialBackoff = time.Millisecond

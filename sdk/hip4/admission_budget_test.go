@@ -23,7 +23,7 @@ func TestAdmissionRetryReserveRefillAndCooldown(t *testing.T) {
 		{"one nanosecond short", readyAfter - time.Nanosecond, ErrRetryBudgetExhausted},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			synctest.Run(func() {
+			synctest.Test(t, func(t *testing.T) {
 				controller := newTestAdmissionController(t, DefaultRateLimitConfig())
 				release := acquireTestAdmission(t, controller, 40)
 				release()
@@ -56,7 +56,7 @@ func TestAdmissionRetryReserveRefillAndCooldown(t *testing.T) {
 }
 
 func TestAdmissionRetryReserveUnknownPermitWait(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		config := DefaultRateLimitConfig()
 		config.MaxConcurrentAttempts = 1
 		controller := newTestAdmissionController(t, config)
@@ -216,7 +216,7 @@ func TestAdmittedRetryReserveCancellationAfterDebit(t *testing.T) {
 		calls.Add(1)
 	}))
 	defer server.Close()
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		client, err := newIsolatedFixtureClient(t, Config{Network: Mainnet, BaseURL: server.URL})
 		if err != nil {
 			t.Fatal(err)
@@ -242,7 +242,7 @@ func TestAdmittedRetryReserveCancellationAfterDebit(t *testing.T) {
 }
 
 func TestAdmittedRetryReserveExpiresWhilePermitHeld(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		config := DefaultRateLimitConfig()
 		config.MaxConcurrentAttempts = 1
 		limiter, err := NewRateLimiter(config)

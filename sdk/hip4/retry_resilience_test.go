@@ -295,7 +295,7 @@ func TestResilienceParentDeadline(t *testing.T) {
 }
 
 func TestResilienceCancellationPreservesLastFailure(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		policy := executorTestPolicy()
 		budget := DefaultRetryBudget()
 
@@ -349,7 +349,7 @@ func TestResilienceCancellationPreservesLastFailure(t *testing.T) {
 }
 
 func TestResilienceOperationDeadlineDuringLaterAttempt(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		policy := executorTestPolicy()
 
 		budget := RetryBudget{
@@ -399,7 +399,7 @@ func TestResilienceOperationDeadlineDuringLaterAttempt(t *testing.T) {
 }
 
 func TestResilienceAttemptBudgetInvariant(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		for maximum := 1; maximum <= 10; maximum++ {
 			for _, timeout := range []time.Duration{
 				5 * time.Millisecond,

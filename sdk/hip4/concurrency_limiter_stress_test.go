@@ -92,7 +92,7 @@ func TestConcurrencyLimiterConcurrentImmediateAdmission(
 func TestConcurrencyLimiterConcurrentCapacityInvariant(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		const capacity = 20
 		const workers = 100
 		const iterations = 10
@@ -202,7 +202,7 @@ func TestConcurrencyLimiterConcurrentCapacityInvariant(
 func TestConcurrencyLimiterConcurrentCancellation(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		const workers = 100
 
 		limiter := newTestConcurrencyLimiter(t, 1)

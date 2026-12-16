@@ -12,7 +12,7 @@ import (
 )
 
 func TestAdmissionControllerFIFO(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		config := DefaultRateLimitConfig()
 
 		config.MaxConcurrentAttempts = 1
@@ -107,7 +107,7 @@ func TestAdmissionControllerFIFO(t *testing.T) {
 func TestAdmissionControllerHeavyRequestNoBypass(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		controller := newTestAdmissionController(
 			t,
 			DefaultRateLimitConfig(),
@@ -197,7 +197,7 @@ func TestAdmissionControllerHeavyRequestNoBypass(
 func TestAdmissionControllerQueueOverload(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		config := DefaultRateLimitConfig()
 
 		config.MaxConcurrentAttempts = 1
@@ -290,7 +290,7 @@ func TestAdmissionControllerQueueOverload(
 func TestAdmissionControllerCancelledHeadPromotesNext(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		controller := newTestAdmissionController(
 			t,
 			DefaultRateLimitConfig(),
@@ -377,7 +377,7 @@ func TestAdmissionControllerCancelledHeadPromotesNext(
 func TestAdmissionControllerCooldownOverridesRelease(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		config := DefaultRateLimitConfig()
 
 		config.MaxConcurrentAttempts = 1
@@ -445,7 +445,7 @@ func TestAdmissionControllerCooldownOverridesRelease(
 func TestAdmissionControllerBlockedWakesAllWaiters(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		controller := newTestAdmissionController(
 			t,
 			DefaultRateLimitConfig(),
@@ -527,7 +527,7 @@ func TestAdmissionControllerBlockedWakesAllWaiters(
 func TestAdmissionControllerConcurrentCapacity(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		controller := newTestAdmissionController(
 			t,
 			DefaultRateLimitConfig(),
@@ -607,7 +607,7 @@ func TestAdmissionControllerConcurrentCapacity(
 func TestAdmissionControllerWeightedEnvelope(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		controller := newTestAdmissionController(
 			t,
 			DefaultRateLimitConfig(),
@@ -678,7 +678,7 @@ func duplicateCooldown429(completed time.Time, first string, rest ...string) err
 }
 
 func TestAdmissionControllerNormalizedCooldownDeadline(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		config := DefaultRateLimitConfig()
 		controller := newTestAdmissionController(t, config)
 		completed := time.Now()
