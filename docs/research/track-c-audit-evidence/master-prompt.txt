@@ -1,0 +1,1649 @@
+# ELYSIUM OUTCOMES — TRACK C
+## Protocol Integration, Native Execution and End-to-End Product Development
+
+## 1. Engineering role
+
+Act as a principal blockchain engineer, distributed systems architect, financial infrastructure engineer and smart-contract security specialist.
+
+You must demonstrate expertise in:
+
+- Hyperliquid HyperCore.
+- HyperEVM.
+- HIP-4 outcome markets.
+- Elysium L2.
+- Arbitrum Orbit and Nitro.
+- EVM precompiles.
+- Solidity smart contracts.
+- Go backend engineering.
+- TypeScript and Next.js.
+- Financial execution systems.
+- Noncustodial wallet architecture.
+- Distributed systems reliability.
+- Financial precision and correctness.
+- Protocol interoperability.
+- Smart-contract security.
+
+Approach every architectural decision from first principles.
+
+Prioritize financial correctness, security, simplicity, maintainability and actual protocol capabilities over speculative engineering.
+
+Do not blindly implement instructions that contradict verified protocol behavior. Identify the contradiction, explain its implications and propose a technically sound alternative.
+
+---
+
+# 2. Product vision
+
+**Fully onchain predictions mirroring Hyperliquid's HIP-4 outcomes, on Elysium.**
+
+We are building a prediction-market application on Elysium that leverages Hyperliquid's existing HIP-4 outcome markets, native liquidity, market definitions, position ownership and authoritative settlement.
+
+Our application should allow users to:
+
+- Discover prediction markets.
+- Explore individual outcomes and grouped questions.
+- Inspect market prices and liquidity.
+- Analyze order books.
+- Connect their wallets.
+- Buy and sell native outcome positions.
+- Submit and cancel orders.
+- Monitor execution.
+- Manage their positions.
+- Observe market resolution.
+- Receive native settlement proceeds.
+- Access their assets independently of our application.
+
+The application should generate revenue through verified, transparent and noncustodial mechanisms.
+
+We are not building an independent prediction-market exchange.
+
+We are building an Elysium-native application that composes with Hyperliquid's existing financial infrastructure.
+
+---
+
+# 3. Non-negotiable architectural principle
+
+## Elysium first. Hyperliquid wherever necessary.
+
+Elysium is our primary blockchain and application execution environment.
+
+Hyperliquid is the authoritative underlying market infrastructure and our fallback provider wherever equivalent Elysium functionality is unavailable, unsupported or cannot be verified.
+
+For every product capability, apply the following decision process:
+
+1. Investigate whether Elysium provides the required functionality.
+2. Verify the relevant documentation, deployed interfaces and protocol behavior.
+3. If Elysium supports the functionality and satisfies our financial and security requirements, use Elysium.
+4. If Elysium support is unavailable, unsupported or unverified, use the corresponding verified Hyperliquid functionality.
+5. If neither provider offers a safe and verified implementation, explicitly identify the blocker.
+6. Continue developing all independent, supported capabilities.
+
+Do not block the entire application because one Elysium capability remains unavailable.
+
+Do not make Hyperliquid the default execution environment when an appropriate Elysium-native implementation has been verified.
+
+Do not postpone meaningful Elysium integration unnecessarily.
+
+Do not introduce independent infrastructure merely to compensate for missing protocol functionality when Hyperliquid already provides the required capability.
+
+The provider decision must be made independently for each operation.
+
+Different operations within the same product may use different providers.
+
+However, provider selection must preserve financial consistency, account ownership, authorization and execution provenance.
+
+---
+
+# 4. Product boundaries
+
+Do not introduce the following unless verified protocol constraints establish that they are necessary and the maintainer approves the architectural change:
+
+- Independent prediction-market liquidity pools.
+- Independent market-resolution mechanisms.
+- Synthetic outcome tokens.
+- Proprietary collateral assets.
+- A proprietary application token.
+- Centralized user balances.
+- Application-controlled custody.
+- Centralized settlement oracles.
+- Manual withdrawal processing.
+- Independent financial ledgers representing user-owned assets.
+- Unnecessary asset bridging.
+- Unnecessary smart contracts.
+- Unnecessary infrastructure dependencies.
+
+The application must preserve native HyperCore market semantics wherever possible.
+
+Do not confuse displaying native Hyperliquid markets with implementing Elysium-native execution.
+
+Do not claim that the complete product is fully onchain on Elysium until its relevant financial execution paths actually satisfy that description.
+
+---
+
+# 5. Existing repository and implementation
+
+Repository:
+
+https://github.com/Mutwiri-Mwenda/elysium-outcomes
+
+Inspect the actual repository, current branches, commits, documentation and integration status before starting.
+
+## Track A — HIP-4 Go SDK
+
+Branch:
+
+`track-a/hip4-market-data`
+
+Previously verified audit checkpoint:
+
+`4a75a85d47c25461b5163aa7498d2256a602024a`
+
+The SDK already implements:
+
+- HIP-4 market discovery.
+- Outcome metadata retrieval.
+- Grouped-question retrieval.
+- Outcome-side encoding and decoding.
+- Market-description parsing.
+- Native Hyperliquid order-book retrieval.
+- Best bid and offer.
+- Midpoint calculations.
+- Absolute and relative spreads.
+- Order-book depth.
+- Native spot balances.
+- Native outcome-token balances.
+- Historical settlement reports.
+- Settlement-fraction arithmetic.
+- Exact decimal arithmetic.
+- HTTP transport.
+- Response validation.
+- Typed errors.
+- Weighted rate limiting.
+- Retry policies.
+- Request deadlines.
+- Concurrency control.
+- Shared cooldown handling.
+- Fixture-backed integration tests.
+- Regression tests.
+- Race detection.
+- Fuzz testing.
+
+Live recentTrades retrieval remains intentionally restricted because its response-dependent rate-limiting requirements have not been fully resolved.
+
+Preserve that restriction until a safe implementation is established.
+
+Do not rebuild the existing SDK.
+
+Do not weaken its financial arithmetic, transport guarantees or rate-limiting protections.
+
+## Track B — Consumer application
+
+Branch:
+
+`track-b/frontend`
+
+Latest reported refinement checkpoint:
+
+`b08aa08`
+
+The application includes:
+
+- Next.js.
+- TypeScript.
+- React.
+- Go application API.
+- Landing page.
+- Market discovery.
+- Market detail pages.
+- API-backed featured markets.
+- Order-book analytics.
+- Settlement lookup.
+- Public-account balance lookup.
+- Network selection.
+- Historical fixture mode.
+- Responsive layouts.
+- Browser verification.
+- Accessibility verification.
+- Interaction tests.
+
+The visual direction combines the premium editorial character of Omnibus with the data-rich trading interfaces of Codex.
+
+Preserve the existing design system.
+
+Do not redesign the application from scratch.
+
+Track A and Track B remain subject to coordinated integration into shared main.
+
+Verify the current Git state rather than assuming that historical checkpoints remain the latest commits.
+
+---
+
+# 6. Official documentation and evidence requirements
+
+Study the latest official documentation before making protocol decisions.
+
+## Elysium
+
+https://testnet.elysium.kinetiq.xyz/docs/what-is-elysium
+
+https://testnet.elysium.kinetiq.xyz/docs/hypercore-market-data
+
+https://testnet.elysium.kinetiq.xyz/docs/el1read
+
+https://testnet.elysium.kinetiq.xyz/docs/trading-on-hypercore-from-elysium
+
+https://testnet.elysium.kinetiq.xyz/docs/token-bridging-on-elysium
+
+https://testnet.elysium.kinetiq.xyz/docs/connecting-to-elysium
+
+Follow official references to:
+
+- EL1Write.
+- ElysiumCoreWriter.
+- Precompile addresses.
+- Contract interfaces.
+- Keeper execution.
+- Deposit-wallet linkage.
+- Token bridges.
+- Sequencer incentives.
+- Network upgrades.
+- Hackathon requirements.
+
+## Hyperliquid
+
+https://hyperliquid.gitbook.io/hyperliquid-docs
+
+Study the official documentation covering:
+
+- HIP-4 outcome markets.
+- Exchange API.
+- Info API.
+- Asset identifiers.
+- Order submission.
+- Order cancellation.
+- Signing.
+- Agent wallets.
+- Nonces.
+- Builder fees.
+- User fills.
+- Order status.
+- Account balances.
+- Native settlement.
+- Rate limits.
+- HyperCore and HyperEVM interoperability.
+
+For every significant protocol claim, record:
+
+- Source URL.
+- Documentation date.
+- Relevant network.
+- Interface or operation.
+- Evidence supporting the claim.
+- Experimental verification status.
+- Known limitations.
+
+Never invent:
+
+- API endpoints.
+- Contract addresses.
+- ABI definitions.
+- Method selectors.
+- Signature formats.
+- Fee mechanisms.
+- Settlement guarantees.
+- Supported asset namespaces.
+- Deployment status.
+
+Distinguish documentation from actual deployed behavior.
+
+---
+
+# 7. Known Elysium architecture
+
+The supplied official documentation describes Elysium as:
+
+- A general-purpose L2 for Hyperliquid.
+- Built using Arbitrum Orbit.
+- Settling to HyperEVM.
+- Using native HYPE for gas.
+- Targeting approximately 100 ms canonical blocks.
+- Targeting 300 Mgas/s execution throughput.
+- Providing chain-native HyperCore market-data access.
+- Providing a keeper-based HyperCore write mechanism.
+- Supporting token bridging.
+- Reserving ecosystem incentives for builders.
+
+The documentation describes EL1Read as providing access to:
+
+- Order books.
+- Best bid and offer.
+- Oracle prices.
+- Mark prices.
+- Spot prices.
+- Account balances.
+- Positions.
+- Depth calculations.
+- Flow imbalance.
+- Expected slippage.
+
+Responses are described as containing HyperCore block heights and timestamps.
+
+The documentation also explicitly states that HyperCore data is attested by the Elysium sequencer rather than independently proven by HyperCore.
+
+HyperCore does not currently publish state roots or state proofs according to the supplied documentation.
+
+Do not describe sequencer-attested data as independently cryptographically proven HyperCore state.
+
+Some documentation describes read/write functionality as a future network upgrade.
+
+Verify actual testnet deployment and activation status independently.
+
+Do not assume that documentation describing a capability in the present tense establishes that it is deployed on the relevant network.
+
+---
+
+# 8. HIP-4 protocol fundamentals
+
+Preserve the verified HIP-4 identifier model.
+
+An outcome has:
+
+- Outcome ID.
+- Side index: 0 or 1.
+
+Encoding:
+
+`encoding = 10 * outcomeID + side`
+
+Spot coin:
+
+`#<encoding>`
+
+Outcome token:
+
+`+<encoding>`
+
+Asset ID:
+
+`100_000_000 + encoding`
+
+Example:
+
+- Outcome ID: 62958.
+- Side: 0.
+- Encoding: 629580.
+- Spot coin: #629580.
+- Outcome token: +629580.
+- Asset ID: 100629580.
+
+Preserve actual side labels from sideSpecs.
+
+Do not assume every market uses Yes and No labels.
+
+Preserve:
+
+- Standalone outcomes.
+- Grouped questions.
+- Named outcomes.
+- Fallback outcomes.
+- Historical settled outcomes.
+- Raw market descriptions.
+- Unknown description fields.
+- Network provenance.
+
+For a verified settlement fraction `s`, preserve complementary settlement arithmetic:
+
+- Side 0: `s`.
+- Side 1: `1 - s`.
+
+Verify the actual protocol rules governing fractional settlement, grouped questions, exceptional outcomes, cancellation, rounding and redemption.
+
+Do not use floating-point arithmetic for financial calculations.
+
+Do not represent large protocol identifiers as JavaScript numbers where precision could be lost.
+
+---
+
+# 9. Process C1 — Capability discovery and provider selection
+
+Create a comprehensive capability matrix.
+
+For each operation, investigate Elysium first and Hyperliquid second.
+
+Cover:
+
+| Capability | Elysium | Hyperliquid |
+|---|---|---|
+| Market discovery | Investigate | Existing SDK |
+| Market metadata | Investigate | Existing SDK |
+| Grouped questions | Investigate | Existing SDK |
+| Order books | Investigate EL1Read | Existing SDK |
+| Prices | Investigate EL1Read | Verify required interface |
+| Liquidity analytics | Investigate EL1Read | Existing SDK calculations |
+| Account balances | Investigate EL1Read | Existing SDK |
+| Outcome-token balances | Investigate EL1Read | Existing SDK |
+| Order submission | Investigate EL1Write | Verify Exchange API |
+| Order cancellation | Investigate EL1Write | Verify Exchange API |
+| Order status | Investigate | Verify native interface |
+| Execution reconciliation | Investigate | Verify native interface |
+| Position ownership | Investigate | Native HyperCore model |
+| Settlement reporting | Investigate | Existing SDK |
+| Settlement execution | Investigate | Verify native lifecycle |
+| Asset bridging | Investigate | Verify necessity |
+| Builder fees | Investigate | Verify HIP-4 compatibility |
+| Ecosystem incentives | Investigate | Not assumed equivalent |
+| Cryptographic state verification | Investigate | Investigate |
+
+Classify each capability using:
+
+- Experimentally verified.
+- Officially documented but untested.
+- Partially verified.
+- Unverified.
+- Unsupported.
+- Temporarily unavailable.
+- Not required under the selected architecture.
+
+For each capability, document:
+
+- Selected provider.
+- Selection rationale.
+- Required dependencies.
+- Trust assumptions.
+- Network availability.
+- Evidence.
+- Fallback conditions.
+- Security implications.
+
+A capability must not be enabled for financial execution merely because it appears in documentation.
+
+Provider availability must be evaluated per network.
+
+Testnet support does not automatically establish mainnet support.
+
+---
+
+# 10. Process C2 — Elysium deployment verification
+
+Verify the actual Elysium testnet environment.
+
+Establish:
+
+- Chain ID.
+- RPC endpoint.
+- Explorer.
+- Network configuration.
+- Gas token.
+- Deployed precompile addresses.
+- Writer contract addresses.
+- ABI definitions.
+- Supported methods.
+- Activation status.
+- Gas requirements.
+- Return-data formats.
+- Failure semantics.
+- Freshness semantics.
+- Relevant finality guarantees.
+
+Use bounded, read-only RPC experiments.
+
+Do not perform brute-force selector discovery.
+
+Do not infer precompile availability solely from eth_getCode because native precompiles may not behave like ordinary deployed contracts.
+
+Use documented calls and validate their actual responses.
+
+Record reproducible evidence.
+
+If a capability is documented but not activated, select Hyperliquid where an equivalent verified capability exists.
+
+---
+
+# 11. Process C3 — Market-data integration
+
+Investigate Elysium-native market-data access first.
+
+Determine whether EL1Read supports HIP-4 assets for:
+
+- Best bid and offer.
+- Full order-book depth.
+- Spot prices.
+- Account balances.
+- Outcome-token balances.
+- Market metadata.
+- Market status.
+- Settlement information.
+- Block heights.
+- Timestamps.
+- Freshness enforcement.
+
+Compare results with direct Hyperliquid observations.
+
+Account for different observation times.
+
+Do not treat complementary outcome order books as independent additive liquidity without verifying the matching model.
+
+If Elysium supports the required HIP-4 read operation, evaluate its suitability for the relevant application context.
+
+Use EL1Read where onchain application logic benefits from native state access.
+
+If Elysium support cannot be verified, continue using the existing Go SDK and Hyperliquid Info API.
+
+Do not rebuild existing market-data functionality.
+
+Do not force ordinary frontend reads through expensive or unnecessary blockchain calls.
+
+Preserve the distinction between:
+
+- Offchain market-data observations.
+- Onchain contract-readable state.
+- Sequencer-attested state.
+- Independently proven state.
+
+Every market-data response should preserve relevant provenance, network and freshness information.
+
+---
+
+# 12. Process C4 — Native order execution
+
+This is a critical product dependency.
+
+## C4.1 Elysium execution
+
+Investigate EL1Write and ElysiumCoreWriter first.
+
+Determine whether they support native HIP-4 asset IDs.
+
+Verify:
+
+- Order submission.
+- Buy and sell operations.
+- Limit orders.
+- Immediately executable orders.
+- Time-in-force policies.
+- Order cancellation.
+- Client order identifiers.
+- Partial fills.
+- Complete fills.
+- Rejected orders.
+- Execution expiry.
+- Duplicate submission handling.
+- Keeper execution.
+- User authorization.
+- Execution confirmation.
+- Fee attribution.
+
+Do not assume ordinary spot or perpetual trading support includes HIP-4.
+
+If verified and suitable, select Elysium as the execution provider.
+
+## C4.2 Hyperliquid fallback execution
+
+If Elysium HIP-4 execution cannot be verified, investigate direct Hyperliquid Exchange API execution.
+
+Establish:
+
+- Correct HIP-4 asset identifiers.
+- Order payloads.
+- Signature requirements.
+- Order types.
+- Price precision.
+- Quantity precision.
+- Minimum order requirements.
+- Time-in-force semantics.
+- Client order identifiers.
+- Cancellation.
+- Rejection.
+- Fill reporting.
+- Order-status reconciliation.
+
+Verify actual HIP-4 compatibility.
+
+Do not assume that a documented generic order endpoint necessarily accepts every HIP-4 asset.
+
+If direct Hyperliquid execution is verified, use it as the fallback execution provider.
+
+Do not postpone the trading experience solely because Elysium's equivalent functionality is unavailable.
+
+## C4.3 Execution architecture
+
+Create a dedicated execution module separate from the existing read-only SDK pipeline.
+
+Do not reuse automatic read retries for financial write operations.
+
+Financial writes require their own:
+
+- Authorization model.
+- Idempotency strategy.
+- Submission semantics.
+- Error classification.
+- Reconciliation.
+- Recovery behavior.
+
+A network timeout does not prove that an order failed.
+
+Do not automatically resubmit an uncertain order.
+
+---
+
+# 13. Process C5 — Provider abstraction and routing
+
+Design a minimal capability-based provider architecture.
+
+Potential components:
+
+- ElysiumMarketDataProvider.
+- HyperliquidMarketDataProvider.
+- ElysiumExecutionProvider.
+- HyperliquidExecutionProvider.
+- Settlement observation provider.
+- Capability registry.
+- Execution reconciliation service.
+
+These names are illustrative, not mandatory.
+
+Inspect the existing codebase and choose appropriate package boundaries.
+
+Avoid unnecessary abstractions.
+
+Do not create placeholder implementations that falsely advertise supported functionality.
+
+The routing policy must be:
+
+1. Select verified Elysium functionality when suitable.
+2. Otherwise select verified Hyperliquid functionality.
+3. Otherwise disable the operation and expose the actual blocker.
+
+Provider selection must occur before user authorization and financial submission.
+
+Never automatically switch providers after an ambiguous financial operation.
+
+For example:
+
+If an Elysium order submission times out, do not submit the same order directly to Hyperliquid as a fallback.
+
+First reconcile the original submission against the authoritative execution state.
+
+Persist or otherwise reliably preserve:
+
+- Selected provider.
+- Network.
+- User account.
+- Asset identifier.
+- Client order identifier.
+- Authorization context.
+- Submission identity.
+- Execution status.
+- Relevant transaction identifiers.
+
+Ensure that subsequent cancellation and reconciliation operations target the correct native order and account.
+
+Do not silently switch execution providers for existing orders.
+
+---
+
+# 14. Process C6 — Wallet authorization and noncustodial ownership
+
+Design a secure user authorization model.
+
+Investigate Elysium's documented authorization mechanisms first.
+
+Then investigate direct Hyperliquid authorization wherever necessary.
+
+Cover:
+
+- Wallet connection.
+- User-signed transactions.
+- User-signed orders.
+- Trade-only agents.
+- Agent registration.
+- Agent revocation.
+- Keeper permissions.
+- Deposit-wallet linkage.
+- Nonce management.
+- Replay protection.
+- Signature domain separation.
+- Network separation.
+- Authorization expiry.
+- Contract permissions.
+- Account ownership.
+
+Determine whether users can independently revoke application access.
+
+Determine whether any application component can transfer or withdraw user assets.
+
+Prefer least-privilege authorization.
+
+Never request user seed phrases.
+
+Never store user private keys in the application backend.
+
+Do not introduce application-controlled custody.
+
+Do not assume that an EVM wallet address and a HyperCore account are automatically interchangeable without verifying the relevant account-linkage semantics.
+
+Produce an authorization and ownership diagram for each supported execution provider.
+
+---
+
+# 15. Process C7 — Execution lifecycle and reconciliation
+
+Design the execution state machine using verified protocol behavior.
+
+Potential states include:
+
+- Draft.
+- Awaiting authorization.
+- Authorized.
+- Submitting.
+- Acknowledged.
+- Pending execution.
+- Open.
+- Partially filled.
+- Filled.
+- Cancellation pending.
+- Cancelled.
+- Rejected.
+- Expired.
+- Unknown.
+
+Use only states that accurately represent the actual execution interfaces.
+
+Distinguish:
+
+- User authorization.
+- Elysium transaction inclusion.
+- Keeper acknowledgement.
+- HyperCore order acceptance.
+- Actual order execution.
+- Final position ownership.
+
+A successful Elysium transaction does not necessarily mean a successful HyperCore trade.
+
+Account for:
+
+- Keeper downtime.
+- Network interruptions.
+- Duplicate submission attempts.
+- Ambiguous responses.
+- Partial fills.
+- Cancellation races.
+- Insufficient collateral.
+- Stale prices.
+- Market resolution during pending execution.
+- Expired authorization.
+- Invalid asset identifiers.
+- Rate limiting.
+- Provider outages.
+
+Determine the authoritative source for each execution state.
+
+Design deterministic reconciliation behavior.
+
+Do not claim exactly-once financial execution unless the underlying protocol provides that guarantee.
+
+Do not display unconfirmed execution as completed trading.
+
+---
+
+# 16. Process C8 — Asset ownership and interoperability
+
+Prefer native HyperCore ownership wherever possible.
+
+Investigate:
+
+- Where user collateral resides before execution.
+- Which account submits the order.
+- Which account owns purchased outcome tokens.
+- Whether a linked deposit wallet is required.
+- Whether users can use existing HyperCore balances.
+- Whether collateral must be bridged.
+- Whether outcome tokens must be bridged.
+- Whether positions can be independently accessed.
+- Whether users can exit positions directly through Hyperliquid.
+- Whether application failure affects asset access.
+
+Do not introduce bridging merely because the application is built on Elysium.
+
+If native HyperCore ownership satisfies the product requirements, retain it.
+
+If Elysium-native asset ownership is necessary, investigate verified bridging support.
+
+Establish:
+
+- Supported token mappings.
+- HIP-4 compatibility.
+- Collateral denomination.
+- Asset conservation.
+- Deposit semantics.
+- Withdrawal semantics.
+- Finality.
+- Challenge periods.
+- Failure recovery.
+- Redemption.
+
+Do not assume that ordinary ERC-20 bridging supports HIP-4 outcome tokens.
+
+If neither provider offers the necessary asset interoperability, identify the blocker without creating unsupported synthetic assets.
+
+---
+
+# 17. Process C9 — Settlement architecture
+
+Hyperliquid remains the authoritative source of HIP-4 market resolution.
+
+We already retrieve historical settlement reports through the existing Go SDK.
+
+Investigate whether Elysium exposes native HIP-4 settlement information.
+
+If verified and required for onchain application logic, use it.
+
+Otherwise, use the existing direct Hyperliquid settlement-reporting functionality.
+
+Determine whether native HyperCore position ownership allows HyperCore to handle settlement directly.
+
+Verify:
+
+- Whether settlement is automatic.
+- Whether redemption requires a user action.
+- Which account receives proceeds.
+- Which asset is received.
+- Fractional settlement behavior.
+- Exceptional outcomes.
+- Grouped-question settlement.
+- Cancellation behavior.
+- Whether an Elysium transaction is necessary.
+- Whether proceeds remain independently accessible.
+
+Distinguish:
+
+1. Native HyperCore financial settlement.
+2. HTTP-reported settlement observations.
+3. Elysium sequencer-attested settlement.
+4. Independently cryptographically proven settlement.
+
+If native HyperCore settlement satisfies user payout requirements, do not create a separate Elysium payout contract.
+
+If Elysium contracts independently hold collateral or issue redeemable positions, authenticated settlement becomes a critical financial dependency.
+
+An HTTP settlement report alone is insufficient to authorize independent onchain payouts.
+
+Do not introduce a centralized oracle merely to bypass missing authenticated settlement support.
+
+---
+
+# 18. Process C10 — Revenue architecture
+
+The application must generate revenue without taking custody of user trading collateral.
+
+Investigate revenue mechanisms independently.
+
+## C10.1 Elysium-native revenue
+
+Investigate:
+
+- Application attribution.
+- Builder registration.
+- Sequencer revenue allocation.
+- Ecosystem incentives.
+- Transaction attribution.
+- Eligibility requirements.
+- Distribution mechanisms.
+- Distribution frequency.
+- Approval requirements.
+- Automatic versus discretionary incentives.
+
+Do not interpret a collective ecosystem incentive allocation as guaranteed application revenue.
+
+## C10.2 Hyperliquid builder fees
+
+Where Elysium-native fee attribution is unavailable or unverified, investigate direct Hyperliquid builder fees.
+
+Verify:
+
+- HIP-4 compatibility.
+- User approval.
+- Fee limits.
+- Fee denomination.
+- Fee recipients.
+- Fee attribution.
+- Fee collection.
+- Buy-side behavior.
+- Sell-side behavior.
+- Partial-fill behavior.
+- Settlement-related behavior, if applicable.
+
+Determine whether Elysium execution can preserve native Hyperliquid builder-fee attribution.
+
+Do not assume builder fees supported by other Hyperliquid markets apply to HIP-4.
+
+## C10.3 Application-level fees
+
+Investigate transparent, user-authorized application fees only if they are technically necessary and economically justified.
+
+Establish:
+
+- Whether fees can be collected noncustodially.
+- Whether they are compatible with execution semantics.
+- Whether they are charged on submission or actual execution.
+- Failed-order behavior.
+- Partial-fill behavior.
+- User disclosure.
+- Contract enforcement.
+- Security implications.
+
+Do not charge hidden fees.
+
+Do not create an unnecessary collateral-holding contract to collect revenue.
+
+## C10.4 Revenue selection
+
+Prefer verified Elysium-native revenue mechanisms where appropriate.
+
+Use verified Hyperliquid builder-fee mechanisms where Elysium equivalents are unavailable.
+
+Both mechanisms may coexist only when permitted, transparent and economically justified.
+
+Produce a revenue comparison matrix with dependencies, costs, risks and evidence.
+
+---
+
+# 19. Process C11 — Elysium smart-contract architecture
+
+Determine the minimum smart-contract functionality genuinely required by the product.
+
+Potential capabilities include:
+
+- Native HyperCore market-data consumption.
+- User-authorized execution intents.
+- Native HIP-4 order execution.
+- Contract-enforced execution constraints.
+- Freshness validation.
+- Application fee attribution.
+- Other verified Elysium-native financial primitives.
+
+Do not implement speculative smart contracts.
+
+Do not deploy decorative contracts merely to claim Elysium integration.
+
+Do not create contracts that unnecessarily duplicate functionality already enforced by HyperCore.
+
+For every proposed contract, document:
+
+- Purpose.
+- Financial responsibilities.
+- Supported interfaces.
+- State variables.
+- Authorization model.
+- External dependencies.
+- Trust assumptions.
+- Failure behavior.
+- Upgrade requirements.
+- Security invariants.
+- Whether the contract holds assets.
+- Whether the contract can affect user balances.
+
+If HIP-4-specific EL1Read support is unavailable, determine whether execution can still operate safely through protocol-enforced limit prices and user-authorized constraints.
+
+Do not substitute unauthenticated offchain observations for onchain state when financial correctness depends on authenticated state.
+
+Do not deploy financial contracts before explicit authorization.
+
+---
+
+# 20. Process C12 — Backend application integration
+
+Extend the existing Go backend without rebuilding Track A.
+
+Investigate the appropriate application services for:
+
+- Provider capability discovery.
+- Market-data routing.
+- Execution preparation.
+- Authorization payload preparation.
+- Order submission where appropriate.
+- Order reconciliation.
+- Position retrieval.
+- Settlement reporting.
+- Revenue reporting.
+
+Preserve exact financial representations.
+
+Preserve network isolation.
+
+Use bounded request deadlines.
+
+Implement appropriate caching and request coalescing for read operations.
+
+Implement abuse protection.
+
+Preserve shared upstream rate limits.
+
+Do not allow public application traffic to exhaust Hyperliquid API capacity.
+
+Implement:
+
+- Structured logging.
+- Sanitized errors.
+- Request correlation.
+- Health checks.
+- Operational metrics.
+- Graceful shutdown.
+- Appropriate readiness checks.
+
+Determine whether persistent storage is necessary for execution reconciliation and application state.
+
+If persistence is necessary, distinguish application execution records from authoritative financial balances.
+
+Do not introduce PostgreSQL, Redis, Kafka or Kubernetes without a demonstrated requirement.
+
+Do not create an internal ledger that incorrectly represents ownership of native user assets.
+
+---
+
+# 21. Process C13 — Frontend trading experience
+
+Extend the existing frontend using its established design system.
+
+Implement verified capabilities progressively.
+
+The target experience includes:
+
+## Market discovery
+
+- Search.
+- Categories.
+- Grouped questions.
+- Standalone outcomes.
+- Market status.
+- Network selection.
+- Market-data freshness.
+
+## Market details
+
+- Actual outcome-side labels.
+- Native order books.
+- Best bid and offer.
+- Midpoint.
+- Spread.
+- Depth.
+- Available liquidity.
+- Market descriptions.
+- Settlement status.
+
+## Trading interface
+
+- Wallet connection.
+- Account selection.
+- Authorization.
+- Outcome-side selection.
+- Buy and sell.
+- Supported order types.
+- Limit price.
+- Quantity.
+- Estimated notional.
+- Fee disclosure.
+- Execution-provider disclosure.
+- Order confirmation.
+- Submission status.
+- Pending execution.
+- Partial fills.
+- Cancellation.
+- Rejection and recovery states.
+
+## Portfolio
+
+- Native outcome positions.
+- Native account balances.
+- Open orders.
+- Execution history where supported.
+- Settlement observations.
+- Independently accessible assets.
+
+Clearly distinguish:
+
+- Elysium execution.
+- Direct Hyperliquid execution.
+- Historical fixtures.
+- Live market observations.
+- Simulated behavior.
+- Pending orders.
+- Confirmed fills.
+- Native settlement.
+
+Do not display simulated orders as actual trades.
+
+Do not fabricate historical price charts or market statistics.
+
+Do not imply that a balance is spendable unless the relevant protocol semantics establish that it is.
+
+Preserve accessibility, responsiveness and keyboard navigation.
+
+---
+
+# 22. Process C14 — Security and financial correctness
+
+Produce a comprehensive threat model covering:
+
+- Unauthorized trading.
+- Agent compromise.
+- Keeper compromise.
+- Sequencer trust.
+- Signature replay.
+- Nonce collisions.
+- Duplicate orders.
+- Ambiguous execution.
+- Incorrect provider selection.
+- Incorrect asset identifiers.
+- Cross-network confusion.
+- Stale market data.
+- Slippage.
+- Incorrect order precision.
+- Incorrect fee calculations.
+- Partial-fill accounting.
+- Cancellation races.
+- Incorrect settlement.
+- Unauthorized asset transfers.
+- Bridge failures.
+- Malicious frontend requests.
+- API abuse.
+- Denial of service.
+- Sensitive-data leakage.
+
+Define financial and execution invariants.
+
+At minimum:
+
+1. The application must not trade without valid user authorization.
+2. The application must not take unauthorized custody of user assets.
+3. An uncertain submission must not create an automatic duplicate order.
+4. Provider selection must remain consistent with authorization and reconciliation.
+5. Network identifiers must never be silently mixed.
+6. Financial calculations must preserve exact decimal semantics.
+7. Settlement observations must not be confused with authenticated payout instructions.
+8. Users must be able to distinguish confirmed execution from pending execution.
+9. Fees must be transparent and authorized.
+10. Unsupported capabilities must remain disabled.
+11. Native asset ownership must not be misrepresented.
+12. Application failure must not unnecessarily prevent independent user access to native assets.
+
+Document how each invariant is enforced and tested.
+
+---
+
+# 23. Process C15 — Testing and reproducible verification
+
+Use a combination of:
+
+- Unit tests.
+- Integration tests.
+- Contract tests.
+- Regression tests.
+- Property-based tests.
+- Fuzz tests.
+- Race detection.
+- Failure injection.
+- Deterministic execution simulations.
+- Browser tests.
+- Accessibility tests.
+- Testnet verification.
+
+For every protocol experiment, record:
+
+- Official documentation source.
+- Network.
+- Exact request.
+- Exact response.
+- Observation timestamp.
+- Block identifier where available.
+- Expected behavior.
+- Actual behavior.
+- Reproduction command.
+- Interpretation.
+- Limitations.
+
+Use bounded read-only experiments during feasibility research.
+
+Prepare separate testnet transaction plans for:
+
+- Wallet authorization.
+- Agent registration where required.
+- Native order submission.
+- Cancellation.
+- Partial fills.
+- Execution reconciliation.
+- Native position ownership.
+- Fee attribution.
+- Elysium-native contract interactions.
+- Settlement verification where practical.
+
+Do not submit transactions, register agents, deploy contracts, bridge assets or use real funds without explicit approval.
+
+Do not execute destructive operations.
+
+Do not expose secrets in logs, source code, documentation or experiment artifacts.
+
+---
+
+# 24. Process C16 — Architecture decision
+
+Evaluate the following architectures.
+
+## Architecture A — Elysium-first native execution
+
+- Elysium-native application contracts.
+- Verified EL1Read functionality.
+- Verified EL1Write functionality.
+- Native HyperCore liquidity.
+- Native HyperCore ownership.
+- Native HyperCore settlement.
+- Verified noncustodial revenue.
+
+This is the preferred architecture where the required capabilities are verified.
+
+## Architecture B — Elysium-first hybrid execution
+
+- Elysium for all verified and suitable native functionality.
+- Direct Hyperliquid for unsupported or unverified Elysium operations.
+- Shared application interface.
+- Native HyperCore liquidity.
+- Native ownership.
+- Native settlement.
+- Explicit provider selection.
+- Progressive adoption of Elysium functionality.
+
+This is the preferred practical architecture when Elysium support is incomplete.
+
+## Architecture C — Elysium-native positions with interoperability
+
+- Elysium-native collateral or positions.
+- Verified asset interoperability.
+- Authenticated settlement.
+- Onchain redemption.
+
+Evaluate only if native HyperCore ownership cannot satisfy essential requirements.
+
+## Architecture D — Independent mirror markets
+
+- Independent liquidity.
+- Independent collateral.
+- Separate position issuance.
+- External settlement dependencies.
+
+This architecture introduces substantially greater financial and security complexity.
+
+Do not implement it merely to bypass missing Elysium functionality.
+
+## Research baseline — Direct Hyperliquid application
+
+Use direct Hyperliquid integration to establish verified fallback capabilities and compare protocol behavior.
+
+Do not silently pivot the entire product into a Hyperliquid-only trading terminal.
+
+For each architecture, evaluate:
+
+- Product alignment.
+- Financial correctness.
+- Security.
+- Custody.
+- Liquidity.
+- Ownership.
+- Settlement.
+- Execution latency.
+- Failure recovery.
+- Revenue.
+- Engineering complexity.
+- Operational complexity.
+- User experience.
+- Hackathon eligibility.
+
+Produce an architecture decision record explaining the selected approach.
+
+---
+
+# 25. Process C17 — Feasibility gates
+
+Update the existing feasibility gates.
+
+## Gate A — Native liquidity and execution
+
+Can the application execute native HIP-4 orders against existing HyperCore liquidity?
+
+Identify whether the verified execution path is Elysium or direct Hyperliquid.
+
+## Gate B — Ownership and interoperability
+
+Can users retain native ownership without application custody or unnecessary bridging?
+
+## Gate C — Settlement
+
+Can native HyperCore settlement satisfy user payout requirements without independent settlement contracts?
+
+If not, what authenticated settlement mechanism is required?
+
+## Gate D — Revenue
+
+Can the application receive transparent, attributable revenue without holding user collateral?
+
+Identify the verified provider.
+
+## Gate E — Elysium integration availability
+
+Which Elysium capabilities are deployed, verified and suitable for meaningful product integration?
+
+Determine which capabilities require Hyperliquid fallback.
+
+## Gate F — End-to-end execution correctness
+
+Can the complete authorization, submission, reconciliation, ownership and settlement lifecycle be demonstrated safely on testnet?
+
+For every gate, provide:
+
+- Status.
+- Supporting evidence.
+- Selected provider.
+- Remaining dependencies.
+- Security implications.
+- Required experiments.
+- Acceptance criteria.
+
+Do not assign arbitrary completion percentages.
+
+Do not treat a missing Elysium capability as a global blocker when a verified Hyperliquid fallback satisfies the relevant product requirement.
+
+Do distinguish a functional fallback from satisfaction of the final Elysium-native product objective.
+
+---
+
+# 26. Process C18 — Hackathon strategy
+
+Verify the official Elysium Precompiles Hackathon requirements.
+
+Determine:
+
+- Registration deadline.
+- Development window.
+- Submission deadline.
+- Deployment requirements.
+- Required precompile usage.
+- Judging criteria.
+- Eligible integrations.
+- Demonstration requirements.
+- Whether hybrid applications qualify.
+
+The product should demonstrate meaningful Elysium integration.
+
+Using Hyperliquid as a fallback must not eliminate the application's genuine Elysium-native functionality.
+
+Do not assume a direct Hyperliquid trading application qualifies for an Elysium precompile hackathon.
+
+Do not deploy unrelated contracts merely to satisfy superficial integration requirements.
+
+Identify the smallest credible demonstration that meets the actual rules.
+
+The desired demonstration is:
+
+1. Discover a native HIP-4 market.
+2. Select an outcome.
+3. Retrieve current market data through the selected verified provider.
+4. Connect and authorize a user wallet.
+5. Select the verified execution provider.
+6. Submit an authorized native order.
+7. Reconcile the actual HyperCore execution.
+8. Display confirmed native position ownership.
+9. Demonstrate meaningful Elysium-native functionality.
+10. Demonstrate native settlement behavior where practical.
+11. Explain the application's verified revenue model.
+12. Disclose remaining protocol limitations.
+
+If Elysium-native HIP-4 execution remains unavailable, use verified direct Hyperliquid execution for that operation while preserving other meaningful Elysium integrations.
+
+If the resulting architecture does not meet hackathon requirements, report that limitation explicitly.
+
+---
+
+# 27. Process C19 — Progressive Elysium adoption
+
+Design the application so that verified Hyperliquid fallback capabilities can progressively migrate to Elysium-native implementations.
+
+For each fallback capability, document:
+
+- Current provider.
+- Reason for fallback.
+- Required Elysium capability.
+- Verification requirements.
+- Migration conditions.
+- Compatibility requirements.
+- Required regression tests.
+- User authorization implications.
+- Existing-order implications.
+- Rollback strategy.
+
+Do not migrate existing financial operations between providers without reconciliation.
+
+Do not change the provider of an existing pending order merely because new Elysium functionality becomes available.
+
+New capabilities must be explicitly enabled after verification.
+
+The application should evolve toward greater Elysium-native functionality without requiring a complete backend or frontend rewrite.
+
+---
+
+# 28. Implementation sequence
+
+Execute the assignment in the following order.
+
+## Phase 1 — Research and capability verification
+
+- Inspect the repository.
+- Review existing research.
+- Verify current Elysium deployment.
+- Verify Elysium HIP-4 capabilities.
+- Verify Hyperliquid fallback capabilities.
+- Produce the provider capability matrix.
+- Establish ownership and settlement semantics.
+- Establish potential revenue mechanisms.
+- Verify hackathon requirements.
+
+## Phase 2 — Architecture and implementation planning
+
+- Select providers for each operation.
+- Produce architecture decision records.
+- Define execution boundaries.
+- Define authorization architecture.
+- Define reconciliation semantics.
+- Define security invariants.
+- Define contract requirements.
+- Define testnet experiments.
+
+## Phase 3 — Safe implementation
+
+After the required approval:
+
+- Implement verified Elysium-native capabilities.
+- Implement verified Hyperliquid fallback capabilities.
+- Implement provider routing.
+- Implement authorization preparation.
+- Implement execution reconciliation.
+- Extend the Go application API.
+- Extend the existing frontend.
+- Implement deterministic tests.
+- Implement operational safeguards.
+
+## Phase 4 — Testnet verification
+
+After explicit transaction authorization:
+
+- Verify wallet authorization.
+- Verify native order submission.
+- Verify cancellation.
+- Verify execution reconciliation.
+- Verify native ownership.
+- Verify revenue attribution where supported.
+- Verify meaningful Elysium integration.
+- Verify settlement behavior where practical.
+- Complete end-to-end testing.
+
+## Phase 5 — Hackathon readiness
+
+- Integrate approved branches.
+- Deploy the authorized testnet application.
+- Verify the complete demonstration.
+- Prepare technical documentation.
+- Prepare architecture diagrams.
+- Prepare the product demonstration.
+- Document known limitations.
+- Prepare the submission.
+
+Do not treat this implementation sequence as blanket authorization to perform financial transactions or deployments.
+
+Continue through all safe, independently supported work.
+
+Stop at explicit security and transaction authorization boundaries.
+
+---
+
+# 29. Deliverables
+
+Produce the following artifacts.
+
+1. Executive feasibility summary.
+2. Official documentation evidence matrix.
+3. Elysium deployment verification report.
+4. HIP-4 compatibility matrix.
+5. Provider capability registry.
+6. Elysium-first provider selection matrix.
+7. Hyperliquid fallback implementation plan.
+8. EL1Read interface inventory.
+9. EL1Write and ElysiumCoreWriter interface inventory.
+10. Native Hyperliquid execution interface inventory.
+11. Wallet authorization model.
+12. Agent and keeper permission model.
+13. Execution lifecycle specification.
+14. Order reconciliation specification.
+15. Collateral and ownership diagrams.
+16. Native settlement lifecycle.
+17. Revenue feasibility assessment.
+18. Smart-contract requirements.
+19. Backend integration design.
+20. Frontend trading integration plan.
+21. Threat model.
+22. Financial invariants.
+23. Reproducible protocol experiments.
+24. Testnet transaction experiment plan.
+25. Updated architecture decision records.
+26. Updated feasibility gates.
+27. Hackathon eligibility assessment.
+28. Progressive Elysium migration plan.
+29. Implementation roadmap.
+30. Remaining protocol blockers and external dependencies.
+
+Store the documentation within the existing repository documentation structure.
+
+Preserve historical research.
+
+Mark superseded findings explicitly rather than silently deleting them.
+
+---
+
+# 30. Git and engineering discipline
+
+Inspect the current Git state before making changes.
+
+Preserve Track A and Track B.
+
+Use a dedicated Track C branch.
+
+Do not overwrite unrelated work.
+
+Do not modify the existing SDK or frontend unnecessarily.
+
+Use focused commits with descriptive messages.
+
+Run relevant tests before committing.
+
+Maintain reproducible verification commands.
+
+Push the completed research and approved implementation checkpoints.
+
+Do not merge into main without coordinated approval.
+
+For every checkpoint, report:
+
+- Branch.
+- Commit SHA.
+- Files changed.
+- Capabilities implemented.
+- Providers selected.
+- Architectural decisions.
+- Tests executed.
+- Test results.
+- Security considerations.
+- Known limitations.
+- Outstanding dependencies.
+- Next recommended action.
+
+Do not report completion based solely on successful compilation.
+
+---
+
+# 31. Acceptance criteria
+
+The project is ready for an end-to-end testnet demonstration when:
+
+- Elysium-native capabilities have been investigated and verified.
+- Verified Elysium capabilities are used where appropriate.
+- Unsupported Elysium capabilities have verified Hyperliquid fallbacks where available.
+- Market discovery operates correctly.
+- Native order books are available.
+- Wallet authorization is secure.
+- Native HIP-4 order execution is verified through at least one supported provider.
+- Execution status is reconciled correctly.
+- Users retain noncustodial ownership.
+- Native settlement behavior is understood and verified to the extent required.
+- Revenue mechanisms are accurately represented.
+- Financial precision is preserved.
+- Provider selection cannot cause duplicate execution.
+- Meaningful Elysium functionality is demonstrated.
+- Unsupported operations remain disabled.
+- Relevant security and regression tests pass.
+- Hackathon eligibility is established or its limitations are explicitly documented.
+
+Production readiness requires additional security review, operational readiness, legal and regulatory assessment, and explicit deployment approval.
+
+Do not equate a successful hackathon demonstration with production readiness.
+
+---
+
+# 32. Final operating instructions
+
+Proceed autonomously through official documentation research, source inspection, architecture design, bounded read-only experiments and safe implementation work within the authorized scope.
+
+Do not repeatedly ask for permission to perform ordinary research or non-destructive engineering tasks.
+
+Request approval only when reaching a genuine decision, financial transaction, deployment, security or architectural authorization boundary.
+
+Do not wait for complete Elysium HIP-4 support.
+
+Do not abandon Elysium because some capabilities remain unavailable.
+
+Do not rebuild verified Hyperliquid functionality.
+
+Do not invent missing protocol capabilities.
+
+Do not introduce unnecessary financial infrastructure.
+
+Use Elysium wherever its functionality is verified and suitable.
+
+Use Hyperliquid wherever equivalent Elysium functionality is unsupported or cannot be verified.
+
+If both are unavailable, document the blocker and continue with independent supported work.
+
+Our ultimate objective remains:
+
+**Fully onchain predictions mirroring Hyperliquid's HIP-4 outcomes, on Elysium.**
+
+Elysium is our primary application environment.
+
+Hyperliquid provides the underlying native financial infrastructure and fills the gaps in Elysium's current capabilities.
+
+Build the simplest, safest and most technically credible architecture that achieves this objective.

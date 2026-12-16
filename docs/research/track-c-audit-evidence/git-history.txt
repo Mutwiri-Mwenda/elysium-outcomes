@@ -1,0 +1,31 @@
+commit 7896ccc784fb95a36df0e2cb3cd20f12adf05d39
+Author:     Mutwiri <mutwirimwenda24@gmail.com>
+AuthorDate: Wed Dec 16 16:38:04 2026 +0300
+Commit:     Mutwiri <mutwirimwenda24@gmail.com>
+CommitDate: Wed Dec 16 16:38:04 2026 +0300
+
+    feat(track-c): add capability disclosure and durable execution simulations
+
+commit 0996a9f1073e978d216642da6b58596b27d8f783
+Author:     Mutwiri <mutwirimwenda24@gmail.com>
+AuthorDate: Wed Dec 16 16:13:30 2026 +0300
+Commit:     Mutwiri <mutwirimwenda24@gmail.com>
+CommitDate: Wed Dec 16 16:13:30 2026 +0300
+
+    research(track-c): reverify deployments and qualify network-specific revenue evidence
+
+commit 15a6d721cdcd555c88176b15e620d79adbf7eccf
+Author:     Mutwiri <mutwirimwenda24@gmail.com>
+AuthorDate: Wed Dec 16 15:29:47 2026 +0300
+Commit:     Mutwiri <mutwirimwenda24@gmail.com>
+CommitDate: Wed Dec 16 15:29:47 2026 +0300
+
+    docs(track-c): define Elysium-first provider and execution approval gates
+
+commit fac2e49d79fcfa9bc5e57b57890d9f1918aa73a7
+Author:     Mutwiri <mutwirimwenda24@gmail.com>
+AuthorDate: Wed Dec 16 15:29:47 2026 +0300
+Commit:     Mutwiri <mutwirimwenda24@gmail.com>
+CommitDate: Wed Dec 16 15:29:47 2026 +0300
+
+    research(track-c): add bounded protocol probes and capability safety checks
