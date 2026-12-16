@@ -1,0 +1,27 @@
+name: HIP-4 Go verification
+on:
+  push:
+    branches: [track-a/hip4-market-data]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GOEXPERIMENT: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go mod verify
+      - run: test -z "$(gofmt -l sdk examples)"
+      - run: go build ./...
+      - run: go test ./...
+      - run: go test -race ./...
+      - run: go vet ./...
+      - run: go test -coverprofile=coverage.out ./... && go tool cover -func=coverage.out
+      - run: go run ./examples/hip4-discovery
+      - run: go run ./examples/hip4-market-data

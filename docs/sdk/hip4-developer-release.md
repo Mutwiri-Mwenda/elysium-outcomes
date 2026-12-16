@@ -18,10 +18,10 @@ Rates and admission remain configured in the existing read pipeline. All three n
 
 ## Verification and readiness
 
-Run from the repository root using Go 1.24.4.
+Run from the repository root using Go 1.26.12.
 
 ```sh
-export GOEXPERIMENT=synctest
+unset GOEXPERIMENT
 go build ./...
 go test ./...
 go test -race ./...
