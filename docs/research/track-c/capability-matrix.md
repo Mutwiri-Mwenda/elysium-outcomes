@@ -1,5 +1,7 @@
 # Provider selection and feasibility
 
+See [current re-verification](reverification-2026-12-16.md). The builder-fee row below is qualified per network: testnet documented but untested, mainnet Unverified because the HIP-4-specific exception source is Testnet-only. Neither is enabled. Current RPC/SDK evidence supplements the historical samples below.
+
 Observation date 16 December 2026 UTC. Elysium network documentation identifies testnet 99801 and mainnet 99901. Hyperliquid mainnet and testnet are separate source namespaces. Every row is evaluated independently. Existing SDK read execution and exact fixture tests remain valid evidence. Current observations and deployment limitations are recorded in evidence.md.
 
 ## Operation matrix

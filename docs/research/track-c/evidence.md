@@ -1,5 +1,7 @@
 # Official evidence and deployment verification
 
+Supplemented by [fresh verification](reverification-2026-12-16.md) and the dated experiment directory. In particular, the HIP-4 deployer page is Testnet-only; its builder and question-settlement rules do not independently establish mainnet support. The original observations below are preserved with that scope correction.
+
 Research observed on 16 December 2026 UTC. Page modification dates below are the publisher's visible dates, independently of capture time. Raw response captures, SHA-256 hashes and exact requests are in experiments/track-c and the external review archive. A claim marked documented has no implied transaction verification.
 
 ## Official source matrix

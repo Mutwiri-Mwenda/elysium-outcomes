@@ -1,5 +1,7 @@
 # Executive feasibility decision
 
+Current continuation: [re-verification and approval scope](reverification-2026-12-16.md). Mainnet HIP-4 builder compatibility is Unverified; the specific documented exception is on a Testnet-only page. The dated evidence refresh leaves all financial writes disabled and proposes a concrete nonfinancial Phase 3 checkpoint for approval.
+
 Track C's research and architecture checkpoint is ready for review. The existing SDK and frontend are preserved. The simplest credible product direction is operation-specific Elysium-first hybrid integration, retaining native HyperCore assets, liquidity and settlement.
 
 Current read-only evidence establishes the documented Elysium chain IDs on both networks and current Hyperliquid HIP-4 metadata/books. It does not establish a deployed HIP-4 EL1Read or writer ABI. The supplied EL1Read quickstart redirects to the overview. Ordinary EVM bridge contracts establish no outcome-token mapping. Generic exchange documentation establishes an interface candidate but not successful HIP-4 submission under a verified precision policy.

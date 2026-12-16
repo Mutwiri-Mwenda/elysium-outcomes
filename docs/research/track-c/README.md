@@ -1,5 +1,7 @@
 # Track C protocol integration checkpoint
 
+Continuation: [16 December re-verification and concrete Phase 3 approval scope](reverification-2026-12-16.md). The current review branch is `track-c/protocol-verification`, based on remote Track C `15a6d72`; the paragraph below records the original checkpoint provenance. See [checkpoint validation](checkpoint-verification.md) for new evidence, commands and limitations.
+
 Track C starts from Track B b08aa08, which includes Track A 4a75a85. The working tree was clean before this branch. Shared main contains independent uncommitted source copies and remains untouched by integration. The dedicated branch is track-c/protocol-integration.
 
 This checkpoint covers the authorized research and architecture phases and reproducible read-only verification tools. Financial execution requires the next approval gate in the supplied Track C sequence. Elysium is evaluated first for every operation. Existing Hyperliquid reads remain the selected working path while Elysium HIP-4 interfaces remain unverified.

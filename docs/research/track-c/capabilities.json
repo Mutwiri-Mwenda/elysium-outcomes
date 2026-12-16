@@ -364,7 +364,7 @@
       ],
       "elysiumStatus": "Unverified",
       "hyperliquidStatus": "Officially documented but untested",
-      "evidence": "capability-matrix.md",
+      "evidence": "reverification-2026-12-16.md#revenue-and-network-scope",
       "observedOn": "2026-12-16",
       "trust": "Pending explicit authorization and per-network protocol verification",
       "dependencies": [
@@ -372,7 +372,7 @@
         "Verified interface and units",
         "Approved testnet transaction plan"
       ],
-      "blocker": "No financial operation enabled by research evidence; see capability and transaction gates",
+      "blocker": "HIP-4 builder fees documented on a Testnet-only page; user cap, eligibility, charged fee and recipient attribution require approved transaction verification.",
       "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
       "elysiumHIP4Verification": "Unverified"
     },
@@ -780,8 +780,8 @@
         "hyperliquid"
       ],
       "elysiumStatus": "Unverified",
-      "hyperliquidStatus": "Officially documented but untested",
-      "evidence": "capability-matrix.md",
+      "hyperliquidStatus": "Unverified",
+      "evidence": "reverification-2026-12-16.md#revenue-and-network-scope",
       "observedOn": "2026-12-16",
       "trust": "Pending explicit authorization and per-network protocol verification",
       "dependencies": [
@@ -789,7 +789,7 @@
         "Verified interface and units",
         "Approved testnet transaction plan"
       ],
-      "blocker": "No financial operation enabled by research evidence; see capability and transaction gates",
+      "blocker": "HIP-4-specific builder exception source is marked Testnet-only; mainnet compatibility and actual fee attribution require separate evidence.",
       "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
       "elysiumHIP4Verification": "Unverified"
     },

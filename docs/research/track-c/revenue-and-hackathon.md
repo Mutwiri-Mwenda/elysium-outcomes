@@ -1,5 +1,7 @@
 # Revenue and hackathon assessment
 
+Scope correction from [fresh source review](reverification-2026-12-16.md#revenue-and-network-scope): the HIP-4-specific deployer source is marked Testnet-only. Its builder exception is not sufficient evidence of mainnet compatibility. Mainnet builder support is Unverified in the registry; both networks remain disabled. The assessment below is retained as historical research subject to this qualification.
+
 ## Revenue selection
 
 | Mechanism | Evidence status | Dependency and financial implications | Current selection |
