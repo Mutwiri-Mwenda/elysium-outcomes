@@ -31,5 +31,16 @@
   "mainMerged": false,
   "trackCModified": false,
   "licenseSelected": false,
-  "outputNormalization": "Text stdout trailing whitespace normalized; screenshots and JSON retained."
+  "outputNormalization": "Text stdout trailing whitespace normalized; screenshots and JSON retained.",
+  "implementationCommit": "4fecd8980385cc90915e38804c1a8e70946e32a9",
+  "pullRequest": "https://github.com/Mutwiri-Mwenda/elysium-outcomes/pull/3",
+  "remoteCI": {
+    "branchRun": 49831196471,
+    "pullRequestRun": 49831529039,
+    "conclusion": "success",
+    "jobs": [
+      "verify",
+      "frontend"
+    ]
+  }
 }

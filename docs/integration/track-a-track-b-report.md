@@ -1,6 +1,6 @@
 # Track A and Track B integration report
 
-Date: 16 December 2026. Integration branch: `integration/track-a-track-b`. The final commit and review PR are recorded in the handoff and verification evidence. This report covers the combined read-only application, not financial execution or a merge into main.
+Date: 16 December 2026. Integration branch: `integration/track-a-track-b`. Implementation commit: `4fecd8980385cc90915e38804c1a8e70946e32a9`. Review PR: [#3 — Integrate Track A SDK and Track B application baseline](https://github.com/Mutwiri-Mwenda/elysium-outcomes/pull/3). Any subsequent evidence-only commit is identified in Git history and the final handoff. This report covers the combined read-only application, not financial execution or a merge into main.
 
 ## Repository and ancestry
 
@@ -15,7 +15,7 @@ Date: 16 December 2026. Integration branch: `integration/track-a-track-b`. The f
 
 The original `/Users/mac/elysium-outcomes` checkout remains on main with its existing modified research, untracked source copies and `backend` shortcut. None were staged, discarded or overwritten. Integration is isolated in `/private/tmp/elysium-ab-integration`. The separate `track-c/protocol-verification` worktree and commits remain intact; they are not dependencies of this baseline. Existing PRs [#1](https://github.com/Mutwiri-Mwenda/elysium-outcomes/pull/1) (Track A, draft) and [#2](https://github.com/Mutwiri-Mwenda/elysium-outcomes/pull/2) (Track B) were inspected and left open. The new combined PR requires maintainer review before merge; no source PR was closed automatically.
 
-Prior source CI evidence: Track A [run 49772522535](https://github.com/Mutwiri-Mwenda/elysium-outcomes/actions/runs/49772522535) and Track B [run 49790876685](https://github.com/Mutwiri-Mwenda/elysium-outcomes/actions/runs/49790876685) succeeded at those source SHAs. Those inherited runs are distinguished from the new integration verification.
+Prior source CI evidence: Track A [run 49772522535](https://github.com/Mutwiri-Mwenda/elysium-outcomes/actions/runs/49772522535) and Track B [run 49790876685](https://github.com/Mutwiri-Mwenda/elysium-outcomes/actions/runs/49790876685) succeeded at those source SHAs. Those inherited runs are distinguished from the new integration verification. The integrated implementation passed both [branch CI run 49831196471](https://github.com/Mutwiri-Mwenda/elysium-outcomes/actions/runs/49831196471) and [PR CI run 49831529039](https://github.com/Mutwiri-Mwenda/elysium-outcomes/actions/runs/49831529039): `verify` and `frontend` both succeeded. Exact job IDs are retained in `experiments/integration-track-ab/ci-results.json`.
 
 ## Changes and preservation
 
