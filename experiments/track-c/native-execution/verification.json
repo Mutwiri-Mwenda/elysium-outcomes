@@ -9,5 +9,15 @@
   "nativeResponseFuzzExecutions": 292755,
   "browserViews": 24,
   "localChecks": "See textual command output; all final checks reported passing in delivery document. Remote CI is recorded after push.",
-  "normalization": "Text stdout trailing whitespace and carriage returns normalized; raw Elysium HTML and source manifests preserved."
+  "normalization": "Text stdout trailing whitespace and carriage returns normalized; raw Elysium HTML and source manifests preserved.",
+  "implementationCommit": "83e9213ff3f80cb429cf80bd94b0e738675c30b5",
+  "remoteCI": {
+    "run": 49824043508,
+    "conclusion": "success",
+    "jobs": [
+      "verify",
+      "signing-vectors",
+      "frontend"
+    ]
+  }
 }
