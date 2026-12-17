@@ -14,7 +14,8 @@
     "verify:capabilities": "node capabilities.mjs",
     "verify:native": "node native-preparation.mjs",
     "verify:wallet": "node wallet.mjs",
-    "verify:orders": "node --experimental-strip-types --test native-order.test.mjs"
+    "verify:orders": "node --experimental-strip-types --test native-order.test.mjs",
+    "verify:testnet": "node --experimental-strip-types --test testnet-signing.test.mjs && node testnet.mjs"
   },
   "dependencies": {
     "@fontsource/instrument-sans": "^5.3.1",

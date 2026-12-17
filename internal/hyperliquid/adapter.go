@@ -55,14 +55,15 @@ func (disabledTransport) Post(context.Context, hip4.Network, []byte) (Response, 
 	return Response{}, ErrDisabled
 }
 
-// Adapter is a one-shot native wire adapter connected to an OFFLINE journal.
-// The default is disabled. Injected transport mode is expressly fixture-only;
-// it cannot be activated by environment variables or the public application.
+// Adapter is a one-shot native wire adapter. The default remains disabled;
+// injected transports are fixture-only. Only TestnetSession constructs a live
+// adapter, behind bounded operator approval and a distinct durable journal.
 type Adapter struct {
-	mu        sync.Mutex
-	journal   *execution.Journal
-	transport Transport
-	fixture   bool
+	mu          sync.Mutex
+	journal     *execution.Journal
+	transport   Transport
+	fixture     bool
+	liveTestnet bool
 }
 
 func NewAdapter(j *execution.Journal) *Adapter {
@@ -113,7 +114,7 @@ func nativeCommitment(p Prepared) execution.NativeAuthorization {
 func (a *Adapter) Submit(ctx context.Context, p Prepared, s Signature, now time.Time) (execution.Record, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	if !a.fixture || a.journal == nil || p.intent.Binding.Network != hip4.Testnet {
+	if (!a.fixture && !a.liveTestnet) || a.journal == nil || p.intent.Binding.Network != hip4.Testnet {
 		return execution.Record{}, ErrDisabled
 	}
 	if ctx == nil || ctx.Err() != nil || p.purpose != "order" || p.Verify(s, now) != nil {
@@ -128,7 +129,10 @@ func (a *Adapter) Submit(ctx context.Context, p Prepared, s Signature, now time.
 	if e != nil {
 		return execution.Record{}, e
 	}
-	if r.Mode != "offline_native" || r.Intent != i {
+	if (r.Mode != "offline_native" && !(a.liveTestnet && r.Mode == "testnet_native")) || r.Intent != i {
+		return r, ErrAuthorization
+	}
+	if a.liveTestnet && (r.Mode != "testnet_native" || r.Intent.Native != nativeCommitment(p)) {
 		return r, ErrAuthorization
 	}
 	if r.State == execution.Draft {
@@ -138,7 +142,7 @@ func (a *Adapter) Submit(ctx context.Context, p Prepared, s Signature, now time.
 		}
 	}
 	if r.State == execution.AwaitingAuthorization {
-		r, e = a.journal.Apply(execution.Event{Kind: "authorize", At: now, Binding: i.Binding, AuthorizationContext: "offline:verified:" + i.Native.Digest})
+		r, e = a.journal.Apply(execution.Event{Kind: "authorize", At: now, Binding: i.Binding, AuthorizationContext: a.authorizationPrefix() + i.Native.Digest})
 		if e != nil {
 			return r, e
 		}
@@ -157,7 +161,7 @@ func (a *Adapter) Submit(ctx context.Context, p Prepared, s Signature, now time.
 func (a *Adapter) Cancel(ctx context.Context, p Prepared, s Signature, now time.Time) (execution.Record, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	if !a.fixture || a.journal == nil || p.intent.Binding.Network != hip4.Testnet {
+	if (!a.fixture && !a.liveTestnet) || a.journal == nil || p.intent.Binding.Network != hip4.Testnet {
 		return execution.Record{}, ErrDisabled
 	}
 	if ctx == nil || ctx.Err() != nil || p.purpose != "cancel" || p.Verify(s, now) != nil {
@@ -170,11 +174,11 @@ func (a *Adapter) Cancel(ctx context.Context, p Prepared, s Signature, now time.
 	original := r.Intent
 	original.Native = execution.NativeAuthorization{}
 	original.ExpiresAt = p.intent.ExpiresAt
-	if r.Mode != "offline_native" || original != p.intent || (p.cancelID != "" && p.cancelID != r.OrderID) {
+	if (r.Mode != "offline_native" && !(a.liveTestnet && r.Mode == "testnet_native")) || original != p.intent || (p.cancelID != "" && p.cancelID != r.OrderID) {
 		return r, ErrAuthorization
 	}
 	auth := nativeCommitment(p)
-	r, e = a.journal.Apply(execution.Event{Kind: "cancel", At: now, Binding: r.Intent.Binding, Native: auth, AuthorizationContext: "offline:verified:" + auth.Digest})
+	r, e = a.journal.Apply(execution.Event{Kind: "cancel", At: now, Binding: r.Intent.Binding, Native: auth, AuthorizationContext: a.authorizationPrefix() + auth.Digest})
 	if e != nil {
 		return r, e
 	}
@@ -423,4 +427,11 @@ func requiredObject(b []byte, keys ...string) bool {
 		}
 	}
 	return true
+}
+
+func (a *Adapter) authorizationPrefix() string {
+	if a.liveTestnet {
+		return "testnet:verified:"
+	}
+	return "offline:verified:"
 }

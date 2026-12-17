@@ -362,3 +362,24 @@ func TestJournalPermissionsAndSymlink(t *testing.T) {
 		t.Fatal("public directory accepted")
 	}
 }
+
+func TestTestnetReservationFsyncFailureDoesNotExposeAuthorization(t *testing.T) {
+	j, e := OpenTestnetJournal(filepath.Join(t.TempDir(), "native"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer j.Close()
+	i := sampleIntent()
+	i.ApprovalID = "hip4-first-20261217"
+	i.Binding.Provider = "hyperliquid"
+	i.Binding.Network = hip4.Testnet
+	i.Binding.Signer = i.Binding.Owner
+	i.Native = NativeAuthorization{Nonce: uint64(i.ExpiresAt.Add(-time.Minute).UnixMilli()), ExpiresAfter: uint64(i.ExpiresAt.UnixMilli()), ActionHash: "0x" + strings.Repeat("1", 64), Digest: "0x" + strings.Repeat("2", 64)}
+	j.appendSync = func([]byte) error { return errors.New("simulated fsync failure") }
+	if _, e = j.Apply(Event{Kind: "create_testnet_native", At: i.ExpiresAt.Add(-time.Minute), Binding: i.Binding, Intent: &i}); !errors.Is(e, ErrJournal) {
+		t.Fatal(e)
+	}
+	if _, e = j.Get(i.Binding.ClientOrderID); !errors.Is(e, ErrJournal) {
+		t.Fatal("poisoned journal exposed evidence", e)
+	}
+}

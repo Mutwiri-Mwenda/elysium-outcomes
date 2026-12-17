@@ -1,0 +1,7 @@
+fuzz: elapsed: 0s, gathering baseline coverage: 0/228 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 228/228 completed, now fuzzing with 10 workers
+fuzz: elapsed: 3s, execs: 296853 (98948/sec), new interesting: 4 (total: 232)
+fuzz: elapsed: 6s, execs: 454503 (52540/sec), new interesting: 7 (total: 235)
+fuzz: elapsed: 6s, execs: 454503 (0/sec), new interesting: 7 (total: 235)
+PASS
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/internal/execution	6.407s

@@ -28,8 +28,8 @@ export default function ProtocolStatus() {
         <p>
           Wallet connection shares a public Ethereum account only. It does not
           authenticate account ownership, authorize an order or grant trading
-          permission. No signature, chain switch, approval or transaction is
-          requested.
+          permission. Connection alone requests no signature, chain switch,
+          approval or transaction.
         </p>
         <p>
           Orders can be prepared and reviewed. Public order submission and
@@ -38,12 +38,16 @@ export default function ProtocolStatus() {
           before any native testnet transaction.
         </p>
         <p>
-          Native order serialization, signature recovery and durable
-          reconciliation are implemented and tested offline. Venue-specific
-          executable constraints, live transport admission and the authorized
-          testnet lifecycle must be verified before enabling financial
-          execution. No builder fee is requested.
+          The bounded native testnet flow includes the reviewed transport,
+          canonical signing, nonce reservation, submission, cancellation and
+          durable reconciliation. Its first market uses pinned outcome-specific
+          rules from the official client. Funding and explicit testnet
+          authorization remain required. Mainnet stays disabled; no builder fee
+          is requested.
         </p>
+        <Link className="text-link" href="/testnet-trading">
+          Review native testnet session ↗
+        </Link>
       </section>
       <section className="panel">
         <h2>Data and provider routing</h2>
@@ -79,7 +83,12 @@ export default function ProtocolStatus() {
                 Policy {query.data.data.version} · Evidence reviewed{" "}
                 {query.data.data.evidenceDate} · {query.data.network}
               </p>
-              <div className="status-table">
+              <div
+                className="status-table"
+                tabIndex={0}
+                role="region"
+                aria-label="Protocol capabilities"
+              >
                 <table>
                   <thead>
                     <tr>

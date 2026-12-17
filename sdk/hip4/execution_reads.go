@@ -214,3 +214,38 @@ func (c *Client) NativeUserFills(ctx context.Context, owner Address) ([]NativeFi
 	}
 	return *rows, nil
 }
+
+// NativeAccountRole reads the native owner role through the client's shared admission budget.
+func (c *Client) NativeAccountRole(ctx context.Context, owner Address) (string, error) {
+	if err := owner.Validate(); err != nil {
+		return "", err
+	}
+	result, err := executeReadInfo[struct {
+		Role string `json:"role"`
+	}](ctx, c, OperationUserRole, struct {
+		Type string  `json:"type"`
+		User Address `json:"user"`
+	}{OperationUserRole, owner}, false)
+	if err != nil {
+		return "", err
+	}
+	if result.Role == "" {
+		return "", modelError("role", "missing native account role")
+	}
+	return result.Role, nil
+}
+
+// NativeAccountAbstraction reads the owner's native balance mode through shared admission.
+func (c *Client) NativeAccountAbstraction(ctx context.Context, owner Address) (string, error) {
+	if err := owner.Validate(); err != nil {
+		return "", err
+	}
+	mode, err := executeReadInfo[string](ctx, c, OperationUserAbstraction, struct {
+		Type string  `json:"type"`
+		User Address `json:"user"`
+	}{OperationUserAbstraction, owner}, false)
+	if err != nil {
+		return "", err
+	}
+	return *mode, nil
+}

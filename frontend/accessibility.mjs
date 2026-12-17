@@ -11,7 +11,14 @@ const context = await browser.newContext({
 });
 const page = await context.newPage();
 const results = [];
-for (const path of ["/", "/markets", "/markets/62958", "/portfolio", "/protocol-status"]) {
+for (const path of [
+  "/",
+  "/markets",
+  "/markets/62958",
+  "/portfolio",
+  "/protocol-status",
+  "/testnet-trading",
+]) {
   await page.goto(baseURL + path);
   await page.waitForTimeout(2000);
   if (path === "/portfolio") {

@@ -185,7 +185,7 @@ func (o *operations) handler(root context.Context, a api) http.Handler {
 			o.durationMicros.Add(uint64(time.Since(started).Microseconds()))
 			o.log.Info("application_request", "request_id", hex.EncodeToString(id[:]), "status", resultCode, "duration_ms", time.Since(started).Milliseconds())
 		}()
-		if r.Method != "GET" {
+		if r.Method != "GET" && !(a.testnet != nil && strings.HasPrefix(r.URL.Path, "/api/testnet/") && r.Method == "POST") {
 			resultCode = 405
 			w.Header().Set("Allow", "GET")
 			jsonError(w, 405, "GET required")
@@ -230,6 +230,30 @@ func (o *operations) handler(root context.Context, a api) http.Handler {
 		if r.URL.Path == "/metrics" {
 			w.Header().Set("Content-Type", "application/json")
 			json.NewEncoder(w).Encode(map[string]uint64{"requests": o.requests.Load(), "rejected": o.rejected.Load(), "errors": o.errors.Load(), "durationMicros": o.durationMicros.Load()})
+			return
+		}
+		if a.testnet != nil && strings.HasPrefix(r.URL.Path, "/api/testnet/") {
+			buffer := &capture{header: make(http.Header)}
+			a.testnet.serve(buffer, r)
+			resultCode = buffer.code
+			if resultCode == 0 {
+				resultCode = 200
+			}
+			if resultCode >= 500 {
+				o.errors.Add(1)
+			}
+			for key, values := range buffer.header {
+				for _, value := range values {
+					w.Header().Add(key, value)
+				}
+			}
+			if buffer.overflow {
+				resultCode = 502
+				jsonError(w, 502, "Testnet response limit exceeded")
+				return
+			}
+			w.WriteHeader(resultCode)
+			w.Write(buffer.body)
 			return
 		}
 		if len(r.URL.RawQuery) > 64 || len(r.URL.Path) > 256 {

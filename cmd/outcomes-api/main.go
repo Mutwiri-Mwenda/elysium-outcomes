@@ -20,6 +20,8 @@ import (
 	"time"
 
 	"github.com/Mutwiri-Mwenda/elysium-outcomes/internal/capabilities"
+	"github.com/Mutwiri-Mwenda/elysium-outcomes/internal/execution"
+	"github.com/Mutwiri-Mwenda/elysium-outcomes/internal/hyperliquid"
 	"github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4"
 )
 
@@ -33,6 +35,7 @@ type market struct {
 	Category    string                   `json:"category"`
 }
 type api struct {
+	testnet *testnetAPI
 	clients map[hip4.Network]*hip4.Client
 	fixture bool
 }
@@ -46,6 +49,8 @@ func run() error {
 	addr := flag.String("addr", "127.0.0.1:8080", "listen address")
 	mode := flag.String("mode", "fixture", "fixture or upstream")
 	root := flag.String("fixtures", "experiments/hip4", "capture directory")
+	planPath := flag.String("testnet-plan", "", "local bounded testnet approval file; default is unapproved")
+	journalDir := flag.String("testnet-journal", ".local/testnet-journal", "private durable native testnet journal")
 	flag.Parse()
 	if *mode != "fixture" && *mode != "upstream" {
 		return fmt.Errorf("invalid mode")
@@ -102,6 +107,31 @@ func run() error {
 		}
 		defer client.CloseIdleConnections()
 		a.clients[network] = client
+	}
+	plan, err := hyperliquid.LoadTestnetPlan(*planPath)
+	if err != nil {
+		return err
+	}
+	if plan.Approved && *addr != "127.0.0.1:8080" {
+		return fmt.Errorf("approved testnet session requires the fixed loopback application")
+	}
+	nativeClient, err := hip4.NewClient(hip4.Config{Network: hip4.Testnet})
+	if err != nil {
+		return err
+	}
+	defer nativeClient.CloseIdleConnections()
+	journal, err := execution.OpenTestnetJournal(*journalDir)
+	if err != nil {
+		return err
+	}
+	defer journal.Close()
+	session, err := hyperliquid.NewTestnetSession(plan, journal, &hyperliquid.TestnetSourceClient{Client: nativeClient})
+	if err != nil {
+		return err
+	}
+	a.testnet, err = newTestnetAPI(session)
+	if err != nil {
+		return err
 	}
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stderr, nil)))
 	app := newApplication(a)

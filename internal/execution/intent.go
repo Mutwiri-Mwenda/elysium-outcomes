@@ -1,5 +1,5 @@
-// Package execution contains isolated simulation and offline native-wire
-// lifecycle/recovery models. It has no public financial submission API.
+// Package execution contains distinct simulation, offline native-wire and
+// bounded native testnet lifecycle/recovery modes. It never submits transactions.
 package execution
 
 import (
@@ -36,6 +36,7 @@ type Binding struct {
 }
 
 type Intent struct {
+	ApprovalID  string              `json:"approvalId,omitempty"`
 	Binding     Binding             `json:"binding"`
 	Direction   string              `json:"direction"`
 	TimeInForce string              `json:"timeInForce"`
@@ -143,6 +144,7 @@ const (
 )
 
 type Record struct {
+	PreparedCancellation      NativeAuthorization `json:"preparedCancellation,omitzero"`
 	Mode                      string              `json:"mode"`
 	Intent                    Intent              `json:"intent"`
 	State                     State               `json:"state"`
@@ -168,7 +170,7 @@ type Event struct {
 }
 
 func reduce(previous *Record, e Event) (Record, error) {
-	if e.Native != (NativeAuthorization{}) && e.Kind != "cancel" {
+	if e.Native != (NativeAuthorization{}) && e.Kind != "cancel" && e.Kind != "prepare_cancel" {
 		return Record{}, ErrInvalid
 	}
 	// Reject irrelevant payload fields so events cannot smuggle signatures or
@@ -180,15 +182,21 @@ func reduce(previous *Record, e Event) (Record, error) {
 		return Record{}, ErrInvalid
 	}
 	if previous == nil {
-		if (e.Kind != "create" && e.Kind != "create_native") || e.Intent == nil || e.Intent.Validate() != nil || e.Binding != e.Intent.Binding || !e.At.Before(e.Intent.ExpiresAt) {
+		if (e.Kind != "create" && e.Kind != "create_native" && e.Kind != "create_testnet_native") || e.Intent == nil || e.Intent.Validate() != nil || e.Binding != e.Intent.Binding || !e.At.Before(e.Intent.ExpiresAt) {
 			return Record{}, ErrInvalid
 		}
 		mode := "simulation"
-		if e.Kind == "create_native" {
+		if e.Kind == "create_native" || e.Kind == "create_testnet_native" {
 			if !e.Intent.Native.Valid() {
 				return Record{}, ErrInvalid
 			}
 			mode = "offline_native"
+			if e.Kind == "create_testnet_native" {
+				if e.Intent.Binding.Network != hip4.Testnet || e.Intent.Binding.Provider != "hyperliquid" || e.Intent.ApprovalID == "" {
+					return Record{}, ErrInvalid
+				}
+				mode = "testnet_native"
+			}
 		} else if e.Intent.Native != (NativeAuthorization{}) {
 			return Record{}, ErrInvalid
 		}
@@ -213,8 +221,11 @@ func reduce(previous *Record, e Event) (Record, error) {
 		r.State = AwaitingAuthorization
 	case "authorize":
 		expected := "simulation:user-confirmed"
-		if r.Mode == "offline_native" {
+		if r.Mode == "offline_native" || r.Mode == "testnet_native" {
 			expected = "offline:verified:" + r.Intent.Native.Digest
+			if r.Mode == "testnet_native" {
+				expected = "testnet:verified:" + r.Intent.Native.Digest
+			}
 		}
 		if r.State != AwaitingAuthorization || e.AuthorizationContext != expected || !e.At.Before(r.Intent.ExpiresAt) {
 			return Record{}, ErrInvalid
@@ -226,17 +237,31 @@ func reduce(previous *Record, e Event) (Record, error) {
 		}
 		r.State = Submitting
 	case "unknown":
-		if r.State != Submitting && r.State != CancellationPending && r.State != Unknown && !(r.Mode == "offline_native" && (r.State == Open || r.State == PartiallyFilled)) {
+		if r.State != Submitting && r.State != CancellationPending && r.State != Unknown && !((r.Mode == "offline_native" || r.Mode == "testnet_native") && (r.State == Open || r.State == PartiallyFilled)) {
 			return Record{}, ErrInvalid
 		}
 		r.State = Unknown
+	case "prepare_cancel":
+		if r.Mode != "testnet_native" || (r.State != Open && r.State != PartiallyFilled) || !e.Native.Valid() || e.Native.ExpiresAfter <= uint64(e.At.UnixMilli()) {
+			return Record{}, ErrInvalid
+		}
+		r.PreparedCancellation = e.Native
 	case "cancel":
 		expected := "simulation:user-confirmed"
-		if r.Mode == "offline_native" {
+		if r.Mode == "testnet_native" && r.CancellationAuthorization.Valid() {
+			return Record{}, ErrDuplicate
+		}
+		if r.Mode == "offline_native" || r.Mode == "testnet_native" {
 			if !e.Native.Valid() || e.Native.ExpiresAfter <= uint64(e.At.UnixMilli()) {
 				return Record{}, ErrInvalid
 			}
 			expected = "offline:verified:" + e.Native.Digest
+			if r.Mode == "testnet_native" {
+				if r.PreparedCancellation != e.Native {
+					return Record{}, ErrInvalid
+				}
+				expected = "testnet:verified:" + e.Native.Digest
+			}
 			r.CancellationAuthorization = e.Native
 		} else if e.Native != (NativeAuthorization{}) {
 			return Record{}, ErrInvalid
@@ -284,7 +309,7 @@ func reduce(previous *Record, e Event) (Record, error) {
 				return Record{}, ErrInvalid
 			}
 		case Expired:
-			if r.Mode != "offline_native" || total == 0 {
+			if (r.Mode != "offline_native" && r.Mode != "testnet_native") || total == 0 {
 				return Record{}, ErrInvalid
 			}
 		case Rejected:

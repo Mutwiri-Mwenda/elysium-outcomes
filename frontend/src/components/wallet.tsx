@@ -9,8 +9,15 @@ import {
   type ReactNode,
 } from "react";
 
+import {
+  validateTestnetSigning,
+  type TestnetPlan,
+  type TestnetReview,
+  type NativeSignature,
+} from "@/lib/testnet";
+
 type Provider = {
-  request: (args: { method: string }) => Promise<unknown>;
+  request: (args: { method: string; params?: unknown[] }) => Promise<unknown>;
   on?: (event: string, listener: (value: unknown) => void) => void;
   removeListener?: (event: string, listener: (value: unknown) => void) => void;
 };
@@ -30,6 +37,11 @@ const WalletContext = createContext<{
   error: string;
   connect: (index?: number) => Promise<void>;
   disconnect: () => void;
+  signTestnet: (
+    plan: TestnetPlan,
+    review: TestnetReview,
+    network: string,
+  ) => Promise<NativeSignature>;
 }>({
   owner: null,
   revision: 0,
@@ -38,10 +50,13 @@ const WalletContext = createContext<{
   error: "",
   connect: async () => {},
   disconnect: () => {},
+  signTestnet: async () => {
+    throw Error("Wallet unavailable");
+  },
 });
 export const useWallet = () => useContext(WalletContext);
 
-// Account permission only: this component has no signing, transaction, agent or chain-switch RPC.
+// Account access is separate from the explicitly approved native testnet signing path. No transaction, agent or chain-switch RPC exists.
 export function WalletProvider({ children }: { children: ReactNode }) {
   const [choices, setChoices] = useState<Choice[]>([]);
   const [owner, setOwner] = useState<string | null>(null);
@@ -159,9 +174,66 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       if (attempt === generation.current) setPending(false);
     }
   };
+  const signTestnet = async (
+    plan: TestnetPlan,
+    review: TestnetReview,
+    network: string,
+  ): Promise<NativeSignature> => {
+    validateTestnetSigning(plan, review, owner, network);
+    const active = activeProvider.current,
+      epoch = generation.current;
+    if (!active || pending)
+      throw Error("Connect the proposed Ethereum account first.");
+    const accounts = address(await active.request({ method: "eth_accounts" }));
+    if (
+      accounts !== owner ||
+      epoch !== generation.current ||
+      active !== activeProvider.current
+    )
+      throw Error("Wallet account changed; review again.");
+    let result: unknown;
+    try {
+      result = await active.request({
+        method: "eth_signTypedData_v4",
+        params: [owner, JSON.stringify(review.preview.typedData)],
+      });
+    } catch {
+      throw Error(
+        "Phantom could not sign Hyperliquid's canonical Exchange / 1337 domain. No network or signing-method fallback was attempted.",
+      );
+    }
+    const after = address(await active.request({ method: "eth_accounts" }));
+    if (
+      after !== owner ||
+      epoch !== generation.current ||
+      active !== activeProvider.current
+    )
+      throw Error("Wallet account changed; signature discarded.");
+    validateTestnetSigning(plan, review, owner, network);
+    if (typeof result !== "string" || !/^0x[0-9a-fA-F]{130}$/.test(result))
+      throw Error("Invalid wallet signature.");
+    let v = parseInt(result.slice(130, 132), 16);
+    if (v === 0 || v === 1) v += 27;
+    if (v !== 27 && v !== 28)
+      throw Error("Unsupported native recovery identifier.");
+    return {
+      r: result.slice(0, 66).toLowerCase(),
+      s: ("0x" + result.slice(66, 130)).toLowerCase(),
+      v,
+    };
+  };
   return (
     <WalletContext.Provider
-      value={{ owner, revision, choices, pending, error, connect, disconnect }}
+      value={{
+        owner,
+        revision,
+        choices,
+        pending,
+        error,
+        connect,
+        disconnect,
+        signTestnet,
+      }}
     >
       {children}
     </WalletContext.Provider>

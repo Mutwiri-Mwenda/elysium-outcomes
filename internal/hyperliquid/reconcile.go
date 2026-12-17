@@ -20,14 +20,14 @@ type StatusReader interface {
 func (a *Adapter) Reconcile(ctx context.Context, reader StatusReader, id string, now time.Time) (execution.Record, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	if !a.fixture || a.journal == nil || reader == nil {
+	if (!a.fixture && !a.liveTestnet) || a.journal == nil || reader == nil {
 		return execution.Record{}, ErrDisabled
 	}
 	r, e := a.journal.Get(id)
 	if e != nil {
 		return r, e
 	}
-	if r.Mode != "offline_native" || r.Intent.Binding.Provider != "hyperliquid" || reader.Network() != r.Intent.Binding.Network {
+	if (r.Mode == "testnet_native") != a.liveTestnet || (r.Mode != "offline_native" && r.Mode != "testnet_native") || r.Intent.Binding.Provider != "hyperliquid" || reader.Network() != r.Intent.Binding.Network {
 		return r, ErrAuthorization
 	}
 	switch r.State {
@@ -113,7 +113,7 @@ func (a *Adapter) Reconcile(ctx context.Context, reader StatusReader, id string,
 // Missing fills never establish zero execution or complete historical coverage.
 // Trade IDs are deduplicated by owner-scoped oid/tid; conflicting duplicates fail.
 func MatchFills(r execution.Record, network hip4.Network, owner hip4.Address, rows []hip4.NativeFill) (hip4.Decimal, error) {
-	if r.Mode != "offline_native" || network != r.Intent.Binding.Network || string(owner) != r.Intent.Binding.Owner || r.OrderID == "" {
+	if (r.Mode != "offline_native" && r.Mode != "testnet_native") || network != r.Intent.Binding.Network || string(owner) != r.Intent.Binding.Owner || r.OrderID == "" {
 		return "", ErrAuthorization
 	}
 	oid, e := strconv.ParseUint(r.OrderID, 10, 64)

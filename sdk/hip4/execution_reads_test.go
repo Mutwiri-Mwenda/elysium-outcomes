@@ -139,3 +139,24 @@ func TestDefaultFillsBudgetFailsBeforeHTTP(t *testing.T) {
 		t.Fatal("fills bypassed default budget", e, calls.Load())
 	}
 }
+
+func TestNativeRoleAndAbstractionReadContracts(t *testing.T) {
+	owner := Address("0x1111111111111111111111111111111111111111")
+	role := marketReadClient(t, Testnet, OperationUserRole, "user", owner, []byte(`{"role":"user"}`))
+	if got, e := role.NativeAccountRole(context.Background(), owner); e != nil || got != "user" {
+		t.Fatal(got, e)
+	}
+	mode := marketReadClient(t, Testnet, OperationUserAbstraction, "user", owner, []byte(`"default"`))
+	if got, e := mode.NativeAccountAbstraction(context.Background(), owner); e != nil || got != "default" {
+		t.Fatal(got, e)
+	}
+	malformed := marketReadClient(t, Testnet, OperationUserRole, "user", owner, []byte(`{}`))
+	if _, e := malformed.NativeAccountRole(context.Background(), owner); e == nil {
+		t.Fatal("missing native role accepted")
+	}
+	for _, op := range []string{OperationUserRole, OperationUserAbstraction} {
+		if weight, e := FixedEndpointWeight(op); e != nil || weight != 20 {
+			t.Fatal(op, weight, e)
+		}
+	}
+}

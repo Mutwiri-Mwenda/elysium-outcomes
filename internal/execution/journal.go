@@ -17,10 +17,11 @@ const maxJournalBytes = 16 << 20
 const maxEventBytes = 16 << 10
 const maxIntents = 1000
 
-// Journal exclusively owns a POSIX local simulation journal. It deliberately
+// Journal exclusively owns a POSIX local lifecycle journal. It deliberately
 // fails closed on a torn tail, malformed event, ambiguous append or fsync error.
 // Never share it via network filesystems or use it as a financial ledger.
 type Journal struct {
+	testnet    bool
 	mu         sync.Mutex
 	file       *os.File
 	records    map[string]Record
@@ -36,7 +37,15 @@ type journalEntry struct {
 	Event    Event  `json:"event"`
 }
 
-func OpenSimulationJournal(dir string) (*Journal, error) {
+func OpenSimulationJournal(dir string) (*Journal, error) { return openJournal(dir, false) }
+
+// OpenTestnetJournal owns a distinct real-testnet journal; offline records cannot be promoted.
+func OpenTestnetJournal(dir string) (*Journal, error) { return openJournal(dir, true) }
+func openJournal(dir string, testnet bool) (*Journal, error) {
+	name := "simulation.jsonl"
+	if testnet {
+		name = "testnet.jsonl"
+	}
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return nil, fmt.Errorf("%w: directory", ErrJournal)
 	}
@@ -44,11 +53,11 @@ func OpenSimulationJournal(dir string) (*Journal, error) {
 	if err != nil || !d.IsDir() || d.Mode().Perm()&0077 != 0 {
 		return nil, fmt.Errorf("%w: private directory required", ErrJournal)
 	}
-	fd, err := syscall.Open(filepath.Join(dir, "simulation.jsonl"), syscall.O_CREAT|syscall.O_RDWR|syscall.O_APPEND|syscall.O_NOFOLLOW|syscall.O_CLOEXEC, 0600)
+	fd, err := syscall.Open(filepath.Join(dir, name), syscall.O_CREAT|syscall.O_RDWR|syscall.O_APPEND|syscall.O_NOFOLLOW|syscall.O_CLOEXEC, 0600)
 	if err != nil {
 		return nil, fmt.Errorf("%w: open", ErrJournal)
 	}
-	f := os.NewFile(uintptr(fd), "simulation.jsonl")
+	f := os.NewFile(uintptr(fd), name)
 	fail := func() (*Journal, error) { f.Close(); return nil, ErrJournal }
 	if syscall.Flock(fd, syscall.LOCK_EX|syscall.LOCK_NB) != nil {
 		return fail()
@@ -67,7 +76,7 @@ func OpenSimulationJournal(dir string) (*Journal, error) {
 	if err != nil {
 		return fail()
 	}
-	j := &Journal{file: f, records: map[string]Record{}, bytes: info.Size(), nonces: map[string]uint64{}}
+	j := &Journal{testnet: testnet, file: f, records: map[string]Record{}, bytes: info.Size(), nonces: map[string]uint64{}}
 	j.appendSync = func(data []byte) error {
 		n, err := f.Write(data)
 		if err != nil {
@@ -116,12 +125,22 @@ func (j *Journal) apply(e Event, persist bool) (Record, error) {
 	var ptr *Record
 	if exists {
 		ptr = &previous
-		if e.Kind == "create" || e.Kind == "create_native" {
+		if e.Kind == "create" || e.Kind == "create_native" || e.Kind == "create_testnet_native" {
 			return Record{}, ErrDuplicate
 		}
 	}
-	if !exists && ((e.Kind != "create" && e.Kind != "create_native") || len(j.records) >= maxIntents) {
+	if !exists && ((e.Kind != "create" && e.Kind != "create_native" && e.Kind != "create_testnet_native") || len(j.records) >= maxIntents) {
 		return Record{}, ErrInvalid
+	}
+	if (!exists && j.testnet != (e.Kind == "create_testnet_native")) || (exists && j.testnet != (previous.Mode == "testnet_native")) {
+		return Record{}, ErrInvalid
+	}
+	if e.Kind == "create_testnet_native" && e.Intent != nil {
+		for _, prior := range j.records {
+			if prior.Intent.ApprovalID == e.Intent.ApprovalID || (prior.Intent.Binding.Owner == e.Intent.Binding.Owner && prior.State != Filled && prior.State != Cancelled && prior.State != Rejected && prior.State != Expired) {
+				return Record{}, ErrDuplicate
+			}
+		}
 	}
 	next, err := reduce(ptr, e)
 	if err != nil {
@@ -130,8 +149,11 @@ func (j *Journal) apply(e Event, persist bool) (Record, error) {
 	// Strictly increasing per native signer/network within this exclusively
 	// owned journal. This does not coordinate another browser/native application.
 	auth := NativeAuthorization{}
-	if e.Kind == "create_native" {
+	if e.Kind == "create_native" || e.Kind == "create_testnet_native" || e.Kind == "prepare_cancel" {
 		auth = next.Intent.Native
+		if e.Kind == "prepare_cancel" {
+			auth = e.Native
+		}
 	} else if e.Kind == "cancel" && next.Mode == "offline_native" {
 		auth = e.Native
 	}
@@ -163,7 +185,7 @@ func (j *Journal) apply(e Event, persist bool) (Record, error) {
 }
 
 // Apply writes and syncs an accepted event before exposing its resulting state.
-// No transport callback exists; dispatch is only a simulated durable marker.
+// No transport callback exists; the adapter must persist dispatch before sending.
 func (j *Journal) Apply(e Event) (Record, error) {
 	j.mu.Lock()
 	defer j.mu.Unlock()
@@ -198,3 +220,33 @@ func (j *Journal) Close() error {
 	j.file = nil
 	return err
 }
+
+// Records returns a copy for recovery and the single-order approval budget.
+func (j *Journal) Records() ([]Record, error) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if j.file == nil || j.poisoned {
+		return nil, ErrJournal
+	}
+	out := make([]Record, 0, len(j.records))
+	for _, r := range j.records {
+		out = append(out, r)
+	}
+	return out, nil
+}
+
+// NextNonce is used under the session's prepare lock; creation/reservation fsyncs before returning typed data.
+func (j *Journal) NextNonce(network string, signer string, now uint64) (uint64, error) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if j.file == nil || j.poisoned {
+		return 0, ErrJournal
+	}
+	if last := j.nonces[network+":"+signer]; now <= last {
+		now = last + 1
+	}
+	return now, nil
+}
+
+// IsTestnet identifies the dedicated journal mode; offline evidence cannot be promoted into a real session.
+func (j *Journal) IsTestnet() bool { return j.testnet }

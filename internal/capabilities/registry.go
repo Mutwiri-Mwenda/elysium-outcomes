@@ -3,7 +3,7 @@ package capabilities
 
 import "github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4"
 
-const Version = "2026-12-16.native-offline.1"
+const Version = "2026-12-17.testnet-session-pending.1"
 
 type Capability struct {
 	Operation   string  `json:"operation"`
@@ -26,7 +26,7 @@ type Registry struct {
 // ForNetwork cannot enable writes through configuration or research data.
 // An invalid network returns no capabilities.
 func ForNetwork(network hip4.Network) Registry {
-	r := Registry{Version: Version, Network: network, EvidenceDate: "2026-12-16", Evidence: "docs/research/track-c/native-execution-spec.md", Execution: "disabled", Operations: []Capability{}}
+	r := Registry{Version: Version, Network: network, EvidenceDate: "2026-12-17", Evidence: "docs/research/track-c/native-execution-spec.md", Execution: "disabled", Operations: []Capability{}}
 	if network != hip4.Mainnet && network != hip4.Testnet {
 		return r
 	}
@@ -39,13 +39,13 @@ func ForNetwork(network hip4.Network) Registry {
 		status := "Officially documented but untested"
 		switch op {
 		case "orderSubmission":
-			blocker = "Offline native payload and signature validation is implemented; HIP-4 tick, lot, minimum and live wallet/transport gates remain open."
+			blocker = "General trading is disabled. A bounded native testnet session is implemented for outcome 11074 side 1, pending funding and explicit authorization."
 		case "orderCancellation":
-			blocker = "Offline native cancellation is implemented; native lifecycle and live wallet/transport verification remain open."
+			blocker = "Bounded testnet cancellation by original client identity is implemented; the approval gate remains closed."
 		case "orderStatus":
 			blocker = "Native status readers are implemented; public application status integration remains disabled pending native testnet verification."
 		case "executionReconciliation":
-			blocker = "Offline reconciliation is implemented; native lifecycle and deployment admission verification remain open."
+			blocker = "Durable bounded-testnet reconciliation is implemented; public general execution is not enabled."
 		case "settlementExecution":
 			blocker = "Native HyperCore settlement is documented; this application only observes reports."
 		case "assetBridging":

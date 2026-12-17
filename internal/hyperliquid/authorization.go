@@ -1,5 +1,6 @@
-// Package hyperliquid prepares and verifies native actions offline. It holds no
-// private keys. There is deliberately no enabled public-network write transport.
+// Package hyperliquid prepares and verifies native actions without private keys.
+// Generic adapters remain disabled; TestnetSession requires bounded explicit
+// approval before its fixed testnet-only transport can be invoked.
 package hyperliquid
 
 import (

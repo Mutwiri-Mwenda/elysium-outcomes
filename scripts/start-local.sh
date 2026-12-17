@@ -3,6 +3,7 @@ set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."
 mode="${1:-fixture}"
+approval_file="${2:-}"
 case "$mode" in fixture|upstream) ;; *) echo 'Usage: scripts/start-local.sh [fixture|upstream]' >&2; exit 2;; esac
 check_ports() {
 python3 - <<'PY'
@@ -29,7 +30,9 @@ trap 'exit 143' TERM
 go build -o .local/outcomes-api ./cmd/outcomes-api
 (cd frontend && npm ci --ignore-scripts && OUTCOMES_API_URL=http://127.0.0.1:8080 npm run build)
 check_ports
-.local/outcomes-api -addr 127.0.0.1:8080 -mode "$mode" > .local/backend.log 2>&1 &
+api_args=(-addr 127.0.0.1:8080 -mode "$mode")
+if [ -n "$approval_file" ]; then api_args+=(-testnet-plan "$approval_file"); fi
+.local/outcomes-api "${api_args[@]}" > .local/backend.log 2>&1 &
 backend_pid=$!
 (cd frontend && exec node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000) > .local/frontend.log 2>&1 &
 frontend_pid=$!

@@ -1,0 +1,3 @@
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/internal/hyperliquid	5.153s
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/internal/execution	3.423s
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/cmd/outcomes-api	1.658s

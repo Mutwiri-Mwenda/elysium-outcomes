@@ -97,6 +97,9 @@ export function Header() {
           >
             Portfolio
           </Link>
+          <Link onClick={() => setOpen(false)} href="/testnet-trading">
+            Testnet trading
+          </Link>
           <Link onClick={() => setOpen(false)} href="/#how-it-works">
             How it works <ArrowUpRight size={12} />
           </Link>
@@ -127,11 +130,13 @@ export function Header() {
       {path !== "/" && (
         <div className="source-strip">
           <span>
-            {status.data?.mode === "fixture"
-              ? "Historical data"
-              : status.data?.mode === "upstream"
-                ? "Market data"
-                : "Loading market data"}
+            {path === "/testnet-trading"
+              ? "Native testnet review"
+              : status.data?.mode === "fixture"
+                ? "Historical data"
+                : status.data?.mode === "upstream"
+                  ? "Market data"
+                  : "Loading market data"}
           </span>
           <span>{network}</span>
         </div>

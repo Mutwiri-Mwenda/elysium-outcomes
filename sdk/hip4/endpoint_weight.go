@@ -39,6 +39,10 @@ const (
 
 	// OperationOrderStatus names the owner-scoped native order status read.
 	OperationOrderStatus = "orderStatus"
+	// OperationUserRole names the native public-account role read.
+	OperationUserRole = "userRole"
+	// OperationUserAbstraction names the native public-account balance-mode read.
+	OperationUserAbstraction = "userAbstraction"
 	// OperationOpenOrders names the owner-scoped open orders read.
 	OperationOpenOrders = "openOrders"
 	// OperationUserFills names the bounded recent fills read with response-dependent admission.
@@ -73,7 +77,7 @@ func LookupEndpointWeight(
 			Source:     WeightSourceDocumented,
 		}, nil
 
-	case OperationOpenOrders, OperationOutcomeMeta,
+	case OperationUserAbstraction, OperationUserRole, OperationOpenOrders, OperationOutcomeMeta,
 		OperationSettledOutcome,
 		OperationSpotMetaAndAssetCtxs,
 		OperationOutcomeTemplates,
