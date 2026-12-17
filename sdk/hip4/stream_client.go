@@ -30,6 +30,7 @@ type StreamClient struct {
 	readTimeout    time.Duration
 	writeTimeout   time.Duration
 	maxMessageSize int64
+	admission      *streamAdmission
 }
 
 func NewStreamClient(cfg StreamConfig) (*StreamClient, error) {
@@ -72,6 +73,11 @@ func NewStreamClient(cfg StreamConfig) (*StreamClient, error) {
 		cfg.MaxMessageSize = DefaultStreamMaxMessageSize
 	}
 
+	admission, err := getDefaultStreamAdmission()
+	if err != nil {
+		return nil, err
+	}
+
 	return &StreamClient{
 		network:        cfg.Network,
 		endpoint:       endpoint,
@@ -79,6 +85,7 @@ func NewStreamClient(cfg StreamConfig) (*StreamClient, error) {
 		readTimeout:    cfg.ReadTimeout,
 		writeTimeout:   cfg.WriteTimeout,
 		maxMessageSize: cfg.MaxMessageSize,
+		admission:      admission,
 	}, nil
 }
 

@@ -45,7 +45,7 @@ func TestStreamHeartbeat(t *testing.T) {
 	))
 	defer server.Close()
 
-	client, err := NewStreamClient(StreamConfig{
+	client, err := newTestStreamClient(StreamConfig{
 		Network: Testnet,
 	})
 	if err != nil {
@@ -104,7 +104,7 @@ func TestStreamHeartbeat(t *testing.T) {
 }
 
 func TestStreamHeartbeatInvalidInterval(t *testing.T) {
-	client, err := NewStreamClient(StreamConfig{
+	client, err := newTestStreamClient(StreamConfig{
 		Network: Testnet,
 	})
 	if err != nil {
@@ -129,7 +129,7 @@ func TestStreamHeartbeatInvalidInterval(t *testing.T) {
 }
 
 func TestStreamHeartbeatMissingConnection(t *testing.T) {
-	client, err := NewStreamClient(StreamConfig{
+	client, err := newTestStreamClient(StreamConfig{
 		Network: Testnet,
 	})
 	if err != nil {

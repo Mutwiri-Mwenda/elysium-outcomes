@@ -52,23 +52,25 @@ func (c *StreamClient) streamOrderBookSession(
 	sessionCtx, cancelSession := context.WithCancelCause(ctx)
 	defer cancelSession(nil)
 
-	conn, err := c.connect(sessionCtx)
+	releaseSubscription, err := c.admission.acquireSubscription(sessionCtx)
 	if err != nil {
 		return err
 	}
-	defer conn.CloseNow()
+	defer releaseSubscription()
 
-	writeCtx, cancelWrite := context.WithTimeout(
+	managed, err := c.connectAdmitted(sessionCtx)
+	if err != nil {
+		return err
+	}
+	defer managed.Close()
+
+	conn := managed.conn
+
+	err = c.writeStreamMessage(
 		sessionCtx,
-		c.writeTimeout,
-	)
-
-	err = conn.Write(
-		writeCtx,
-		websocket.MessageText,
+		conn,
 		request,
 	)
-	cancelWrite()
 
 	if err != nil {
 		return newStreamFailure(

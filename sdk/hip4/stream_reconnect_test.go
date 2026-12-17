@@ -69,7 +69,7 @@ func TestStreamReconnect(t *testing.T) {
 	))
 	defer server.Close()
 
-	client, err := NewStreamClient(StreamConfig{
+	client, err := newTestStreamClient(StreamConfig{
 		Network: Testnet,
 	})
 	if err != nil {

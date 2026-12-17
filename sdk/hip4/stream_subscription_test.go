@@ -64,7 +64,7 @@ func TestStreamOrderBookOnce(t *testing.T) {
 	))
 	defer server.Close()
 
-	client, err := NewStreamClient(StreamConfig{
+	client, err := newTestStreamClient(StreamConfig{
 		Network: Testnet,
 	})
 	if err != nil {
@@ -198,7 +198,7 @@ func TestStreamOrderBookSessionHeartbeat(t *testing.T) {
 	))
 	defer server.Close()
 
-	client, err := NewStreamClient(StreamConfig{
+	client, err := newTestStreamClient(StreamConfig{
 		Network: Testnet,
 	})
 	if err != nil {
@@ -290,7 +290,7 @@ func TestStreamOrderBookSessionFailures(t *testing.T) {
 			))
 			defer server.Close()
 
-			client, err := NewStreamClient(StreamConfig{
+			client, err := newTestStreamClient(StreamConfig{
 				Network: Testnet,
 			})
 			if err != nil {
@@ -396,7 +396,7 @@ func TestStreamOrderBookSessionTermination(t *testing.T) {
 			))
 			defer server.Close()
 
-			client, err := NewStreamClient(StreamConfig{
+			client, err := newTestStreamClient(StreamConfig{
 				Network:     Testnet,
 				ReadTimeout: tt.readTimeout,
 			})

@@ -34,7 +34,7 @@ func TestStreamConnect(t *testing.T) {
 	))
 	defer server.Close()
 
-	client, err := NewStreamClient(StreamConfig{
+	client, err := newTestStreamClient(StreamConfig{
 		Network: Testnet,
 	})
 	if err != nil {
@@ -71,7 +71,7 @@ func TestStreamConnect(t *testing.T) {
 }
 
 func TestStreamConnectCancelled(t *testing.T) {
-	client, err := NewStreamClient(StreamConfig{
+	client, err := newTestStreamClient(StreamConfig{
 		Network: Testnet,
 	})
 	if err != nil {
@@ -117,7 +117,7 @@ func TestStreamConnectMessageLimit(t *testing.T) {
 	))
 	defer server.Close()
 
-	client, err := NewStreamClient(StreamConfig{
+	client, err := newTestStreamClient(StreamConfig{
 		Network:        Testnet,
 		MaxMessageSize: 128,
 	})

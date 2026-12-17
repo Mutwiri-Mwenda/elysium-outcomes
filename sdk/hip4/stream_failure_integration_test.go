@@ -100,7 +100,7 @@ func TestStreamTransportFailureClassification(t *testing.T) {
 			))
 			defer server.Close()
 
-			client, err := NewStreamClient(StreamConfig{
+			client, err := newTestStreamClient(StreamConfig{
 				Network:        Testnet,
 				MaxMessageSize: 128,
 			})

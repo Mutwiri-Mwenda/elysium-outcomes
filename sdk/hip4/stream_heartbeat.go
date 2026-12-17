@@ -43,18 +43,11 @@ func (c *StreamClient) runHeartbeat(
 				return err
 			}
 
-			writeCtx, cancel := context.WithTimeout(
+			err := c.writeStreamMessage(
 				ctx,
-				c.writeTimeout,
-			)
-
-			err := conn.Write(
-				writeCtx,
-				websocket.MessageText,
+				conn,
 				message,
 			)
-
-			cancel()
 
 			if err != nil {
 				return newStreamFailure(
