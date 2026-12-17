@@ -34,6 +34,8 @@ try {
     "100629580 / 0",
   );
   await page.getByLabel("Direction", { exact: true }).selectOption("sell");
+  await expect(page.getByLabel("Authorization preview")).toHaveCount(0);
+  await draft.getByRole("button", { name: "Preview authorization" }).click();
   await expect(page.getByLabel("Authorization preview")).toContainText(
     "sell 9007199254740993",
   );
@@ -43,7 +45,7 @@ try {
   ).toBeDisabled();
   await expect(page.getByLabel("Authorization preview")).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: /Trading in development/ }),
+    page.getByRole("button", { name: /Trading unavailable/ }),
   ).toBeDisabled();
   expect(await page.evaluate(() => window.__signatures)).toBe(0);
   expect(writes).toEqual([]);

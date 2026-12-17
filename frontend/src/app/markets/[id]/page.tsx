@@ -13,6 +13,7 @@ import {
   ExecutionAvailability,
 } from "@/components/shell";
 import { Help } from "@/components/ui";
+import { useWallet } from "@/components/wallet";
 import { OrderDraft } from "@/components/order-draft";
 import {
   read,
@@ -25,6 +26,7 @@ export default function Detail() {
   const { id } = useParams<{ id: string }>();
   const { network } = useNetwork();
   const [side, setSide] = useState(0);
+  const wallet = useWallet();
   const [settleId, setSettleId] = useState(id);
   const [loadSettlement, setLoadSettlement] = useState(false);
   const markets = useQuery({
@@ -247,23 +249,20 @@ export default function Detail() {
             </section>
             <aside>
               <div className="execution-panel">
-                <span className="eyebrow">NATIVE EXECUTION</span>
-                <h2>
-                  A new home
-                  <br />
-                  for your perspective.
-                </h2>
-                <p>
-                  Trading depends on verified asset, liquidity and settlement
-                  interoperability.
-                </p>
+                <span className="eyebrow">YOUR ORDER</span>
+                <h2>Choose your outcome.</h2>
                 <button disabled className="button primary">
-                  Trading in development <ArrowUpRight size={17} />
+                  Trading unavailable <ArrowUpRight size={17} />
                 </button>
-                <div className="small-note">Read-only experience</div>
                 <ExecutionAvailability />
               </div>
-              <OrderDraft key={`${network}:${id}:${side}`} network={network} outcome={id} side={side} label={market.sides[side]} />
+              <OrderDraft
+                key={`${network}:${id}:${side}:${wallet.owner}:${wallet.revision}`}
+                network={network}
+                outcome={id}
+                side={side}
+                label={market.sides[side]}
+              />
               <div className="panel settlement">
                 <div className="panel-heading">
                   <h2>Settlement report</h2>

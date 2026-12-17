@@ -81,6 +81,8 @@ jobs:
           npm run verify:integration
           npm run verify:capabilities
           npm run verify:native
+          npm run verify:wallet
+          npm run verify:orders
           npm run verify:interactions
           npm run verify:browser
           npm run verify:accessibility

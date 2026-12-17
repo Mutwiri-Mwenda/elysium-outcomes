@@ -1,23 +1,9 @@
 "use client";
 import { useState } from "react";
 
-// Exact local draft arithmetic; never converts financial values to Number.
-function notional(price: string, quantity: string): string | null {
-  const pattern = /^(0|[1-9][0-9]{0,127})(\.[0-9]{1,128})?$/;
-  if (!pattern.test(price) || !pattern.test(quantity)) return null;
-  const [pi, pf = ""] = price.split(".");
-  const [qi, qf = ""] = quantity.split(".");
-  const p = BigInt(pi + pf),
-    q = BigInt(qi + qf);
-  if (p <= 0n || p >= 10n ** BigInt(pf.length) || q <= 0n) return null;
-  const scale = pf.length + qf.length;
-  const product = (p * q).toString().padStart(scale + 1, "0");
-  if (!scale) return product;
-  return `${product.slice(0, -scale)}.${product.slice(-scale)}`.replace(
-    /\.?0+$/,
-    "",
-  );
-}
+import Link from "next/link";
+import { useWallet } from "./wallet";
+import { notional, nativeAsset, nativeOrderJSON } from "@/lib/native-order";
 export function OrderDraft({
   network,
   outcome,
@@ -33,26 +19,51 @@ export function OrderDraft({
   const [price, setPrice] = useState("");
   const [quantity, setQuantity] = useState("");
   const [tif, setTif] = useState("Alo");
-  const [preview, setPreview] = useState(false);
+  const wallet = useWallet();
+  const [review, setReview] = useState<{
+    action: string;
+    owner: string | null;
+    reference: string;
+  } | null>(null);
   const estimate = notional(price, quantity);
-  const asset = /^[0-9]+$/.test(outcome)
-    ? (100000000n + 10n * BigInt(outcome) + BigInt(side)).toString()
-    : "Unavailable";
+  const asset = nativeAsset(outcome, side);
+  const update = (setter: (value: string) => void, value: string) => {
+    setter(value);
+    setReview(null);
+  };
+  const preview = () => {
+    if (review) {
+      setReview(null);
+      return;
+    }
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    const reference =
+      "0x" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    const action = nativeOrderJSON({
+      outcome,
+      side,
+      direction,
+      price,
+      quantity,
+      tif,
+      clientOrderId: reference,
+    });
+    if (action) setReview({ action, reference, owner: wallet.owner });
+  };
   return (
     <div className="panel order-draft" aria-label="Offline order preparation">
       <h2>Prepare an order</h2>
       <p className="small-note">
-        Local draft only. Live trading and wallet signatures are disabled. HIP-4
-        tick, lot and minimum constraints still need verification.
+        Choose your price and quantity, then review your order.
       </p>
       <p className="small-note">
-        Hyperliquid fallback · {network} · {label}
+        {network} · {label}
       </p>
       <label htmlFor="order-direction">Direction</label>
       <select
         id="order-direction"
         value={direction}
-        onChange={(e) => setDirection(e.target.value)}
+        onChange={(e) => update(setDirection, e.target.value)}
       >
         <option value="buy">Buy</option>
         <option value="sell">Sell</option>
@@ -63,7 +74,7 @@ export function OrderDraft({
         inputMode="decimal"
         maxLength={257}
         value={price}
-        onChange={(e) => setPrice(e.target.value)}
+        onChange={(e) => update(setPrice, e.target.value)}
         autoComplete="off"
       />
       <label htmlFor="order-quantity">Exact quantity</label>
@@ -72,14 +83,14 @@ export function OrderDraft({
         inputMode="decimal"
         maxLength={257}
         value={quantity}
-        onChange={(e) => setQuantity(e.target.value)}
+        onChange={(e) => update(setQuantity, e.target.value)}
         autoComplete="off"
       />
       <label htmlFor="order-tif">Time in force</label>
       <select
         id="order-tif"
         value={tif}
-        onChange={(e) => setTif(e.target.value)}
+        onChange={(e) => update(setTif, e.target.value)}
       >
         <option value="Alo">Post only (ALO)</option>
         <option value="Ioc">Immediate or cancel (IOC)</option>
@@ -94,14 +105,14 @@ export function OrderDraft({
       </p>
       <button
         className="button secondary"
-        disabled={estimate === null}
-        onClick={() => setPreview(!preview)}
+        disabled={estimate === null || asset === null}
+        onClick={preview}
       >
         Preview authorization
       </button>
-      {preview && estimate !== null && (
+      {review && estimate !== null && (
         <div aria-label="Authorization preview" className="small-note">
-          <p>Offline preview · no signature requested</p>
+          <p>Order review · no signature or order will be sent</p>
           <dl>
             <div>
               <dt>Provider / network</dt>
@@ -120,59 +131,59 @@ export function OrderDraft({
               </dd>
             </div>
             <div>
-              <dt>Owner and signer</dt>
-              <dd>Same direct native owner wallet; connection disabled</dd>
+              <dt>Selected account</dt>
+              <dd>
+                {review.owner || "Connect a wallet to select your account"}
+              </dd>
             </div>
             <div>
-              <dt>Authorization</dt>
-              <dd>
-                Exchange EIP-712 domain; network-bound source; journal-reserved
-                nonce; maximum five-minute submission authorization
-              </dd>
+              <dt>Order reference</dt>
+              <dd>{review.reference}</dd>
             </div>
             <div>
               <dt>Fees</dt>
               <dd>
-                No builder fee requested; native trading fees require
-                verification
+                Estimated notional excludes fees. No application fee is
+                requested.
               </dd>
             </div>
           </dl>
         </div>
       )}
-      <details className="small-note">
-        <summary>Execution states (not connected)</summary>
-        <dl>
-          <div>
-            <dt>Pending</dt>
-            <dd>
-              Submission sent; native acceptance or fills still need
-              confirmation.
-            </dd>
-          </div>
-          <div>
-            <dt>Unknown</dt>
-            <dd>
-              Reconcile the original provider. Do not submit another order.
-            </dd>
-          </div>
-          <div>
-            <dt>Rejected</dt>
-            <dd>Only a definitive native rejection establishes rejection.</dd>
-          </div>
-          <div>
-            <dt>Cancellation pending</dt>
-            <dd>
-              An acknowledgement does not establish cancellation; a fill may
-              race.
-            </dd>
-          </div>
-          <div>
-            <dt>Cancelled</dt>
-            <dd>Confirmed native cancellation retains earlier fills.</dd>
-          </div>
-        </dl>
-      </details>
+      {review && (
+        <button
+          className="button secondary"
+          onClick={() => {
+            const contents = JSON.stringify(
+              {
+                version: 1,
+                provider: "hyperliquid",
+                network,
+                owner: review.owner,
+                executable: false,
+                nativeActionJSON: review.action,
+              },
+              null,
+              2,
+            );
+            const url = URL.createObjectURL(
+              new Blob([contents], { type: "application/json" }),
+            );
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `order-draft-${review.reference}.json`;
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          }}
+        >
+          Save draft
+        </button>
+      )}
+      <p className="small-note">
+        <Link href="/protocol-status">
+          Trading availability and protocol status
+        </Link>
+      </p>
     </div>
   );
 }

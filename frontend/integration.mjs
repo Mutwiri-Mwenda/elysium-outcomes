@@ -73,13 +73,11 @@ try {
     "Unknown direction",
   );
   await expect(featured.locator(".market-row")).toContainText("template:Maybe");
-  await featured.locator("summary").click();
-  await expect(featured.locator(".protocol-labels")).toContainText(
-    "template:futureMarket",
-  );
-  await expect(featured.locator(".provenance")).toContainText(
-    "Historical capture · mainnet · Historical; current freshness unverified",
-  );
+  await expect(featured.getByRole("link", { name: "Data status" })).toHaveAttribute("href", "/protocol-status");
+  await expect(featured.locator(".provenance")).toContainText("Historical data · mainnet");
+  await expect(page.locator(".source-strip")).toHaveCount(0);
+  await expect(page.locator("main")).not.toContainText("HIP-4 SDK");
+  await expect(page.locator("main")).not.toContainText("under verification");
   await page.getByLabel("Source network").selectOption("testnet");
   await expect(featured.locator(".market-row")).toContainText(
     "Testnet unique market",

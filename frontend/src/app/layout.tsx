@@ -8,7 +8,7 @@ import { Providers, Header, Footer } from "@/components/shell";
 export const metadata: Metadata = {
   title: "Elysium — The future is a market.",
   description:
-    "Explore Hyperliquid outcomes, built for Elysium. Historical observations with exact financial values.",
+    "Discover prediction markets across crypto, sports and world events. Compare outcomes and prepare your next order.",
 };
 export default function RootLayout({
   children,

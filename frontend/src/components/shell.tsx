@@ -16,7 +16,7 @@ import {
 } from "@tanstack/react-query";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { read, capabilitySchema } from "@/lib/api";
-import { StatusDialog } from "./ui";
+import { WalletProvider, WalletConnection } from "./wallet";
 const NetworkContext = createContext({
   network: "mainnet",
   setNetwork: (_v: string) => {},
@@ -59,9 +59,11 @@ export function Providers({ children }: { children: ReactNode }) {
   }, []);
   return (
     <QueryClientProvider client={query}>
-      <NetworkContext.Provider value={{ network, setNetwork }}>
-        {children}
-      </NetworkContext.Provider>
+      <WalletProvider>
+        <NetworkContext.Provider value={{ network, setNetwork }}>
+          {children}
+        </NetworkContext.Provider>
+      </WalletProvider>
     </QueryClientProvider>
   );
 }
@@ -111,6 +113,7 @@ export function Header() {
               <option value="testnet">Testnet</option>
             </select>
           </label>
+          <WalletConnection />
           <button
             className="mobile-toggle"
             aria-label={open ? "Close navigation" : "Open navigation"}
@@ -121,16 +124,18 @@ export function Header() {
           </button>
         </div>
       </header>
-      <div className="source-strip">
-        <span>
-          {status.data?.mode === "fixture"
-            ? "Historical fixture mode"
-            : status.data?.mode === "upstream"
-              ? "Upstream observations"
-              : "Source status pending"}
-        </span>
-        <span>{network} · Hyperliquid reads · Native execution disabled</span>
-      </div>
+      {path !== "/" && (
+        <div className="source-strip">
+          <span>
+            {status.data?.mode === "fixture"
+              ? "Historical data"
+              : status.data?.mode === "upstream"
+                ? "Market data"
+                : "Loading market data"}
+          </span>
+          <span>{network}</span>
+        </div>
+      )}
     </>
   );
 }
@@ -141,8 +146,9 @@ export function Footer() {
         elysium.
       </Link>
       <p>A clearer view of what comes next.</p>
-      <StatusDialog />
-      <span className="footer-note">Read-only research experience</span>
+      <Link className="status-trigger" href="/protocol-status">
+        Protocol status
+      </Link>
     </footer>
   );
 }
@@ -206,38 +212,21 @@ export function Provenance({
 
 export function ExecutionAvailability() {
   const query = useCapabilities();
-  const submission = query.data?.data.operations.find(
-    (op) => op.operation === "orderSubmission",
-  );
   return (
     <div className="execution-availability" aria-label="Execution availability">
       <p>
-        <strong>Native execution disabled</strong>
+        <strong>Trading unavailable</strong>
       </p>
       <p>
         {query.error
-          ? "Capability status unavailable. Trading remains disabled."
+          ? "Trading status unavailable. Please try again later."
           : !query.data
-            ? "Checking capabilities for the selected network…"
-            : submission?.blocker ||
-              "No verified execution provider is enabled."}
+            ? "Checking trading availability…"
+            : "You can prepare and review an order. Submission is not available yet."}
       </p>
-      {query.data && (
-        <>
-          <p>
-            Elysium HIP-4 execution: {submission?.elysiumStatus || "Unverified"}
-            . Direct Hyperliquid execution: pending verification.
-          </p>
-          <p>
-            No wallet authorization or application fee is requested. Native
-            assets remain in the owner’s HyperCore account.
-          </p>
-          <span className="small-note">
-            {query.data.network} · Evidence reviewed{" "}
-            {query.data.data.evidenceDate}
-          </span>
-        </>
-      )}
+      <Link className="text-link" href="/protocol-status">
+        View trading status
+      </Link>
     </div>
   );
 }

@@ -23,13 +23,13 @@ try {
   });
   await page.goto(baseURL + "/markets/62958");
   await expect(
-    page.getByRole("button", { name: /Trading in development/ }),
+    page.getByRole("button", { name: /Trading unavailable/ }),
   ).toBeDisabled();
   const disclosure = page.getByLabel("Execution availability");
-  await expect(disclosure).toContainText("mainnet · Evidence reviewed");
-  await expect(disclosure).toContainText("Native execution disabled");
+  await expect(disclosure.getByRole("link", {name: "View trading status"})).toHaveAttribute("href", "/protocol-status");
+  await expect(disclosure).toContainText("Trading unavailable");
   await expect(page.locator(".source-strip")).toContainText(
-    "Historical fixture mode",
+    "Historical data",
   );
   await expect(page.locator(".provenance").first()).toContainText(
     "Historical; current freshness unverified",
@@ -68,11 +68,11 @@ try {
   );
   await failed.goto(baseURL + "/markets/62958");
   await expect(failed.getByLabel("Execution availability")).toContainText(
-    "Capability status unavailable",
+    "Trading status unavailable",
     { timeout: 15000 },
   );
   await expect(
-    failed.getByRole("button", { name: /Trading in development/ }),
+    failed.getByRole("button", { name: /Trading unavailable/ }),
   ).toBeDisabled();
   expect(await page.evaluate(() => window.__walletRequests)).toBe(0);
   expect(writes).toEqual([]);
