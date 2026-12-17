@@ -10,8 +10,10 @@ import {
   Loading,
   ErrorState,
   Provenance,
+  ExecutionAvailability,
 } from "@/components/shell";
 import { Help } from "@/components/ui";
+import { OrderDraft } from "@/components/order-draft";
 import {
   read,
   marketSchema,
@@ -79,7 +81,11 @@ export default function Detail() {
               <h1>{title(market)}</h1>
               <p>{market.name}</p>
             </div>
-            <span className="outline-tag">Historical definition</span>
+            <span className="outline-tag">
+              {markets.data?.mode === "fixture"
+                ? "Historical definition"
+                : "Observed definition"}
+            </span>
           </div>
           <div className="detail-layout">
             <section>
@@ -241,7 +247,7 @@ export default function Detail() {
             </section>
             <aside>
               <div className="execution-panel">
-                <span className="eyebrow">ELYSIUM EXECUTION</span>
+                <span className="eyebrow">NATIVE EXECUTION</span>
                 <h2>
                   A new home
                   <br />
@@ -255,7 +261,9 @@ export default function Detail() {
                   Trading in development <ArrowUpRight size={17} />
                 </button>
                 <div className="small-note">Read-only experience</div>
+                <ExecutionAvailability />
               </div>
+              <OrderDraft key={`${network}:${id}:${side}`} network={network} outcome={id} side={side} label={market.sides[side]} />
               <div className="panel settlement">
                 <div className="panel-heading">
                   <h2>Settlement report</h2>

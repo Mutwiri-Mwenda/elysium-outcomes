@@ -32,3 +32,6 @@ node_modules/
 # Runtime artifacts
 *.log
 /tmp/
+
+# Local integrated application
+/.local/

@@ -78,7 +78,7 @@ try {
     "template:futureMarket",
   );
   await expect(featured.locator(".provenance")).toContainText(
-    "Historical capture · mainnet · Capture time unavailable",
+    "Historical capture · mainnet · Historical; current freshness unverified",
   );
   await page.getByLabel("Source network").selectOption("testnet");
   await expect(featured.locator(".market-row")).toContainText(

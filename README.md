@@ -1,7 +1,9 @@
 
 # Elysium Outcomes
 
-For the integrated Track A/B application, see [local setup, API boundaries and operational limits](docs/backend/application-baseline.md). The integration branch is a read-only review baseline; financial execution and repository license selection remain outside this checkpoint.
+Run the combined Track A/B/C application with `./scripts/start-local.sh` (Go, Node/npm, Python 3 and curl required). Open http://127.0.0.1:3000; the backend listens on http://127.0.0.1:8080. The default uses historical fixtures. Use `./scripts/start-local.sh upstream` for live Hyperliquid read-only observations. Stop with Ctrl+C before switching modes. Occupied ports cause startup to fail without stopping existing processes.
+
+See the [combined integration report](docs/integration/track-a-track-b-track-c-report.md) for verification and limitations, and the [API baseline](docs/backend/application-baseline.md) for inherited boundaries. Order drafts and authorization previews are offline only. Public financial execution is disabled.
 
 Fully onchain predictions mirroring Hyperliquid's HIP-4 outcomes, on Elysium.
 

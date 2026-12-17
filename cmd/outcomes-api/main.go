@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"log/slog"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -18,6 +19,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/Mutwiri-Mwenda/elysium-outcomes/internal/capabilities"
 	"github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4"
 )
 
@@ -101,6 +103,7 @@ func run() error {
 		defer client.CloseIdleConnections()
 		a.clients[network] = client
 	}
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stderr, nil)))
 	app := newApplication(a)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -117,6 +120,10 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	if r.Method != "GET" {
 		apiError(w, 405, "GET required")
+		return
+	}
+	if !strings.HasPrefix(r.URL.Path, "/api/") {
+		apiError(w, 404, "Not found")
 		return
 	}
 	network := hip4.Network(r.URL.Query().Get("network"))
@@ -138,11 +145,13 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 	fail := func(err error) {
 		w.WriteHeader(502)
 		json.NewEncoder(w).Encode(map[string]any{"error": "Source data unavailable", "network": network, "mode": envelope["mode"]})
-		log.Printf("read failed: %T", err)
+		slog.Error("source_read_failed", "error_type", fmt.Sprintf("%T", err), "provider", "hyperliquid", "network", network, "request_id", r.Context().Value(requestIDKey{}))
 	}
 	parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
 	if len(parts) == 2 && parts[1] == "status" {
 		envelope["data"] = map[string]string{"execution": "disabled"}
+	} else if len(parts) == 2 && parts[1] == "capabilities" {
+		envelope["data"] = capabilities.ForNetwork(network)
 	} else if len(parts) == 2 && parts[1] == "markets" {
 		snapshot, err := client.OutcomeMeta(ctx)
 		if err != nil {
@@ -269,8 +278,23 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 		apiError(w, 404, "Not found")
 		return
 	}
+	// Retrieval time stays with the observation when the response is cached.
 	if !a.fixture {
 		envelope["observedAt"] = time.Now().UTC().Format(time.RFC3339Nano)
 	}
+	provenance := map[string]any{"provider": "hyperliquid", "kind": "http_observation", "sourceTimestamp": nil}
+	if a.fixture {
+		provenance["kind"] = "historical_fixture"
+	}
+	if len(parts) == 2 && (parts[1] == "status" || parts[1] == "capabilities") {
+		provenance["provider"] = "application"
+		provenance["kind"] = "application_policy"
+	}
+	if data, ok := envelope["data"].(map[string]any); ok {
+		if stamp, ok := data["time"]; ok {
+			provenance["sourceTimestamp"] = stamp
+		}
+	}
+	envelope["provenance"] = provenance
 	json.NewEncoder(w).Encode(envelope)
 }

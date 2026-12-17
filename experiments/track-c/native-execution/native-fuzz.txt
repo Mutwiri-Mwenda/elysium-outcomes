@@ -1,0 +1,7 @@
+fuzz: elapsed: 0s, gathering baseline coverage: 0/2 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 2/2 completed, now fuzzing with 10 workers
+fuzz: elapsed: 3s, execs: 241103 (80351/sec), new interesting: 179 (total: 181)
+fuzz: elapsed: 6s, execs: 292755 (17220/sec), new interesting: 193 (total: 195)
+fuzz: elapsed: 6s, execs: 292755 (0/sec), new interesting: 193 (total: 195)
+PASS
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/internal/hyperliquid	6.566s

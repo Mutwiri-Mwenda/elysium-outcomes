@@ -15,14 +15,29 @@ import {
   useQuery,
 } from "@tanstack/react-query";
 import { Menu, X, ArrowUpRight } from "lucide-react";
-import { z } from "zod";
-import { read } from "@/lib/api";
+import { read, capabilitySchema } from "@/lib/api";
 import { StatusDialog } from "./ui";
 const NetworkContext = createContext({
   network: "mainnet",
   setNetwork: (_v: string) => {},
 });
 export const useNetwork = () => useContext(NetworkContext);
+export function useCapabilities() {
+  const { network } = useNetwork();
+  return useQuery({
+    queryKey: ["capabilities", network],
+    queryFn: async ({ signal }) => {
+      const result = await read(
+        `/api/capabilities?network=${network}`,
+        capabilitySchema,
+        signal,
+      );
+      if (result.network !== network || result.data.network !== network)
+        throw new Error("Capability network mismatch");
+      return result;
+    },
+  });
+}
 export function Providers({ children }: { children: ReactNode }) {
   const [query] = useState(
     () =>
@@ -54,15 +69,7 @@ export function Header() {
   const path = usePathname();
   const { network, setNetwork } = useNetwork();
   const [open, setOpen] = useState(false);
-  const status = useQuery({
-    queryKey: ["status", network],
-    queryFn: ({ signal }) =>
-      read(
-        `/api/status?network=${network}`,
-        z.object({ execution: z.string() }),
-        signal,
-      ),
-  });
+  const status = useCapabilities();
   return (
     <>
       <header className="header">
@@ -122,7 +129,7 @@ export function Header() {
               ? "Upstream observations"
               : "Source status pending"}
         </span>
-        <span>Hyperliquid source · Elysium in development</span>
+        <span>{network} · Hyperliquid reads · Native execution disabled</span>
       </div>
     </>
   );
@@ -167,18 +174,70 @@ export function Provenance({
   mode,
   network,
   observedAt,
+  provenance,
 }: {
   mode: string;
   network: string;
   observedAt: string | null;
+  provenance?: {
+    provider: string;
+    kind: string;
+    sourceTimestamp: string | null;
+  };
 }) {
   return (
     <div className="provenance">
       <span className="dot" />
+      {provenance?.provider === "hyperliquid" ? "Hyperliquid · " : ""}
       {mode === "fixture"
         ? "Historical capture"
         : "Upstream observation"} · {network} ·{" "}
-      {observedAt ? `Retrieved ${observedAt}` : "Capture time unavailable"}
+      {mode === "fixture"
+        ? "Historical; current freshness unverified"
+        : observedAt
+          ? `Retrieved ${observedAt}; may be cached`
+          : "Retrieval time unavailable"}
+      {provenance?.sourceTimestamp
+        ? ` · Source timestamp ${provenance.sourceTimestamp} ms`
+        : ""}
+    </div>
+  );
+}
+
+export function ExecutionAvailability() {
+  const query = useCapabilities();
+  const submission = query.data?.data.operations.find(
+    (op) => op.operation === "orderSubmission",
+  );
+  return (
+    <div className="execution-availability" aria-label="Execution availability">
+      <p>
+        <strong>Native execution disabled</strong>
+      </p>
+      <p>
+        {query.error
+          ? "Capability status unavailable. Trading remains disabled."
+          : !query.data
+            ? "Checking capabilities for the selected network…"
+            : submission?.blocker ||
+              "No verified execution provider is enabled."}
+      </p>
+      {query.data && (
+        <>
+          <p>
+            Elysium HIP-4 execution: {submission?.elysiumStatus || "Unverified"}
+            . Direct Hyperliquid execution: pending verification.
+          </p>
+          <p>
+            No wallet authorization or application fee is requested. Native
+            assets remain in the owner’s HyperCore account.
+          </p>
+          <span className="small-note">
+            {query.data.network} · Evidence reviewed{" "}
+            {query.data.data.evidenceDate}
+          </span>
+        </>
+      )}
     </div>
   );
 }

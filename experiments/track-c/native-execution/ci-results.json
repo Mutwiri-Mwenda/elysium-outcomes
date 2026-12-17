@@ -1,0 +1,44 @@
+{
+  "observedAt": "2026-12-16 14:51:06 UTC",
+  "implementationCommit": "83e9213ff3f80cb429cf80bd94b0e738675c30b5",
+  "run": {
+    "id": 49824043508,
+    "url": "https://github.com/Mutwiri-Mwenda/elysium-outcomes/actions/runs/49824043508",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  "jobs": [
+    {
+      "id": 153514011905,
+      "name": "verify",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-16T14:47:36Z",
+      "completedAt": "2026-12-16T14:49:54Z"
+    },
+    {
+      "id": 153514012488,
+      "name": "signing-vectors",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-16T14:47:37Z",
+      "completedAt": "2026-12-16T14:48:08Z"
+    },
+    {
+      "id": 153514013091,
+      "name": "frontend",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-16T14:47:37Z",
+      "completedAt": "2026-12-16T14:49:30Z"
+    }
+  ],
+  "initialFailure": {
+    "implementationCommit": "917fd4ea6e05f76627e889e7d200a331f546020b",
+    "url": "https://github.com/Mutwiri-Mwenda/elysium-outcomes/actions/runs/49823214848",
+    "job": "signing-vectors",
+    "cause": "Python 3.14.2 distribution unavailable on moving ubuntu-latest (26.04)",
+    "remediation": "Pinned ubuntu-24.04; retained language toolchains"
+  }
+}
