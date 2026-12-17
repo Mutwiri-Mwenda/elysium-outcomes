@@ -75,8 +75,11 @@ export function Header() {
   return (
     <>
       <header className="header">
-        <Link href="/" className="wordmark" aria-label="Elysium home">
-          <span className="brand-symbol">e</span>elysium
+        <Link href="/" className="wordmark" aria-label="Kataret home">
+          <span className="brand-symbol" aria-hidden="true">
+            k
+          </span>
+          Kataret
           <span className="wordmark-dot">.</span>
         </Link>
         <nav
@@ -148,7 +151,7 @@ export function Footer() {
   return (
     <footer>
       <Link href="/" className="wordmark small">
-        elysium.
+        Kataret.
       </Link>
       <p>A clearer view of what comes next.</p>
       <Link className="status-trigger" href="/protocol-status">

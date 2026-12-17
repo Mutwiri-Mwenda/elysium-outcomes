@@ -45,6 +45,6 @@ for attempt in {1..60}; do
   sleep 1
 done
 if [ "$ready" != true ]; then echo 'Startup timed out; inspect .local/backend.log and .local/frontend.log.' >&2; exit 1; fi
-printf '\nElysium Outcomes: http://127.0.0.1:3000\nBackend: http://127.0.0.1:8080\nData mode: %s. Public financial execution disabled.\nLogs: .local/backend.log and .local/frontend.log\nPress Ctrl+C to stop these application processes.\n' "$mode"
+printf '\nKataret: http://127.0.0.1:3000\nBackend: http://127.0.0.1:8080\nData mode: %s. Public financial execution disabled.\nLogs: .local/backend.log and .local/frontend.log\nPress Ctrl+C to stop these application processes.\n' "$mode"
 while kill -0 "$backend_pid" 2>/dev/null && kill -0 "$frontend_pid" 2>/dev/null; do sleep 1; done
 exit 1

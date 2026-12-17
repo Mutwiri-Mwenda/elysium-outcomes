@@ -1,15 +1,17 @@
 
-# Elysium Outcomes
+# Kataret
 
 Run the combined Track A/B/C application with `./scripts/start-local.sh` (Go, Node/npm, Python 3 and curl required). Open http://127.0.0.1:3000; the backend listens on http://127.0.0.1:8080. The default uses historical fixtures. Use `./scripts/start-local.sh upstream` for live Hyperliquid read-only observations. Stop with Ctrl+C before switching modes. Occupied ports cause startup to fail without stopping existing processes.
 
 See the [combined integration report](docs/integration/track-a-track-b-track-c-report.md) for verification and limitations, and the [API baseline](docs/backend/application-baseline.md) for inherited boundaries. Order drafts and authorization previews are offline only. Public financial execution is disabled. Wallet account connection and exact native order-draft export are available. The [native testnet milestone](docs/integration/native-testnet-trading.md) adds a closed-by-default bounded order/cancel flow at `/testnet-trading`, using the proposed Phantom Ethereum owner. See [customer experience and execution progress](docs/integration/customer-market-execution-progress.md) and `/protocol-status` for the detailed availability matrix.
 
-Fully onchain predictions mirroring Hyperliquid's HIP-4 outcomes, on Elysium.
+**The future is a market.**
+
+Kataret is the application brand. Elysium and Hyperliquid identify its underlying infrastructure and execution providers. The repository name `elysium-outcomes`, Go module path and existing technical identifiers remain unchanged. See the [product identity guide](docs/product/identity.md).
 
 ## Overview
 
-Elysium Outcomes is a non-custodial prediction market application designed
+Kataret is a non-custodial prediction market application designed
 to mirror existing Hyperliquid HIP-4 markets on Elysium.
 
 Hyperliquid remains the authoritative source of market definitions and
