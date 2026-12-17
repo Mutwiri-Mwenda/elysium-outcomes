@@ -43,7 +43,7 @@ func TestTokenBucketConfigIsolation(t *testing.T) {
 }
 
 func TestTokenBucketImmediateWeightedAdmission(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		bucket := newTestTokenBucket(t)
 		for _, weight := range []int{-1, 0, 41} {
 			if ok, err := bucket.TryAcquire(weight); ok || err == nil {
@@ -62,7 +62,7 @@ func TestTokenBucketImmediateWeightedAdmission(t *testing.T) {
 }
 
 func TestTokenBucketConcurrentImmediateAcquisition(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		bucket := newTestTokenBucket(t)
 		const workers = 100
 		const weight = 2

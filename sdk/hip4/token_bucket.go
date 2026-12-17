@@ -10,10 +10,12 @@ import (
 )
 
 var (
+	// ErrAdmissionDeadline identifies an admission wait that exceeded the available deadline.
 	ErrAdmissionDeadline = errors.New(
 		"rate limit admission exceeds context deadline",
 	)
 
+	// ErrAdmissionUnavailable identifies an uninitialized or unusable local admission controller.
 	ErrAdmissionUnavailable = errors.New(
 		"rate limit admission unavailable",
 	)

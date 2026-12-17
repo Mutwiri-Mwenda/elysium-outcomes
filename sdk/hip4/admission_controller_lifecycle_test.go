@@ -146,7 +146,7 @@ func TestAdmissionLifecycleCancellationVsAdmission(
 func TestAdmissionLifecycleCancellationVsRefill(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		const iterations = 100
 
 		for range iterations {
@@ -239,7 +239,7 @@ func TestAdmissionLifecycleCancellationVsRefill(
 func TestAdmissionLifecycleCancellationVsPromotion(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		const iterations = 100
 
 		for range iterations {
@@ -388,7 +388,7 @@ func TestAdmissionLifecycleCancellationVsPromotion(
 func TestAdmissionLifecycleCooldownVsRelease(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		const iterations = 100
 
 		for range iterations {

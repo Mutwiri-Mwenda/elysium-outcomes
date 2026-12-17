@@ -1,0 +1,6 @@
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/cmd/outcomes-api	(cached)
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/examples/hip4-discovery	0.758s
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/examples/hip4-market-data	0.754s
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4	20.409s
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4/internal/transport	1.944s
+?   	github.com/Mutwiri-Mwenda/elysium-outcomes/tools/check-sdk-docs	[no test files]

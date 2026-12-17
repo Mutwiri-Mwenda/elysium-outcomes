@@ -9,8 +9,10 @@ import (
 // SettlementFraction is reported quoted decimal text constrained to [0, 1].
 type SettlementFraction Decimal
 
+// String returns the original exact decimal text without normalization.
 func (f SettlementFraction) String() string { return string(f) }
 
+// Validate checks exact decimal grammar and the inclusive range [0,1].
 func (f SettlementFraction) Validate() error {
 	if err := Decimal(f).Validate(); err != nil {
 		return err
@@ -26,6 +28,7 @@ func (f SettlementFraction) Validate() error {
 	return modelError("", "settlement fraction must be between zero and one")
 }
 
+// UnmarshalJSON decodes the SettlementFraction wire representation, rejecting invalid required structure without replacing the receiver on failure.
 func (f *SettlementFraction) UnmarshalJSON(data []byte) error {
 	var decimal Decimal
 	if err := json.Unmarshal(data, &decimal); err != nil {
@@ -39,6 +42,7 @@ func (f *SettlementFraction) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// MarshalJSON emits the SettlementFraction wire representation.
 func (f SettlementFraction) MarshalJSON() ([]byte, error) {
 	if err := f.Validate(); err != nil {
 		return nil, err
@@ -56,6 +60,7 @@ type SettlementQuestionRef struct {
 // Active returns the identifier from an active question reference.
 func (r SettlementQuestionRef) Active() (QuestionID, bool) { return r.active.Get() }
 
+// UnmarshalJSON decodes the SettlementQuestionRef wire representation, rejecting invalid required structure without replacing the receiver on failure.
 func (r *SettlementQuestionRef) UnmarshalJSON(data []byte) error {
 	var active Optional[QuestionID]
 	if err := decodeDomainObject(data, optionalField("active", &active)); err != nil {
@@ -68,6 +73,7 @@ func (r *SettlementQuestionRef) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// MarshalJSON emits the SettlementQuestionRef wire representation.
 func (r SettlementQuestionRef) MarshalJSON() ([]byte, error) {
 	if len(r.raw) == 0 {
 		return nil, modelError("", "missing settlement question reference")
@@ -77,11 +83,15 @@ func (r SettlementQuestionRef) MarshalJSON() ([]byte, error) {
 
 // SettlementQuestion is question metadata attached to a settlement report.
 type SettlementQuestion struct {
-	Reference   SettlementQuestionRef `json:"question"`
-	Name        string                `json:"name"`
-	Description string                `json:"description"`
+	// Reference retains the native question reference, including opaque future variants.
+	Reference SettlementQuestionRef `json:"question"`
+	// Name retains the attached question name.
+	Name string `json:"name"`
+	// Description retains the attached raw description.
+	Description string `json:"description"`
 }
 
+// UnmarshalJSON decodes the SettlementQuestion wire representation, rejecting invalid required structure without replacing the receiver on failure.
 func (q *SettlementQuestion) UnmarshalJSON(data []byte) error {
 	var next SettlementQuestion
 	if err := decodeDomainObject(data,
@@ -98,12 +108,17 @@ func (q *SettlementQuestion) UnmarshalJSON(data []byte) error {
 // SettledOutcome is a settlement report from the API. Decode nullable
 // responses into *SettledOutcome to represent a missing report as nil.
 type SettledOutcome struct {
-	Spec           Outcome                      `json:"spec"`
-	SettleFraction SettlementFraction           `json:"settleFraction"`
-	Details        string                       `json:"details"`
-	Question       Optional[SettlementQuestion] `json:"question,omitzero"`
+	// Spec retains the historical outcome definition supplied by the report.
+	Spec Outcome `json:"spec"`
+	// SettleFraction is the reported side-zero fraction in [0,1]; side one is its complement.
+	SettleFraction SettlementFraction `json:"settleFraction"`
+	// Details retains opaque report details; it is not authenticated payout authority.
+	Details string `json:"details"`
+	// Question preserves optional attached question information.
+	Question Optional[SettlementQuestion] `json:"question,omitzero"`
 }
 
+// UnmarshalJSON decodes the SettledOutcome wire representation, rejecting invalid required structure without replacing the receiver on failure.
 func (s *SettledOutcome) UnmarshalJSON(data []byte) error {
 	var next SettledOutcome
 	if err := decodeDomainObject(data,

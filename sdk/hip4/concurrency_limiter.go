@@ -8,6 +8,7 @@ import (
 )
 
 var (
+	// ErrInvalidConcurrencyLimit identifies an invalid concurrent-attempt limit.
 	ErrInvalidConcurrencyLimit = errors.New(
 		"invalid concurrency limit",
 	)

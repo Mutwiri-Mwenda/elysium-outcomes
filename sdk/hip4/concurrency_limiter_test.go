@@ -306,7 +306,7 @@ func TestConcurrencyLimiterExpiredDeadline(t *testing.T) {
 }
 
 func TestConcurrencyLimiterBlockingAdmission(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		limiter := newTestConcurrencyLimiter(t, 1)
 
 		first, err := limiter.Acquire(
@@ -366,7 +366,7 @@ func TestConcurrencyLimiterBlockingAdmission(t *testing.T) {
 func TestConcurrencyLimiterCancellationWhileWaiting(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		limiter := newTestConcurrencyLimiter(t, 1)
 
 		first, err := limiter.Acquire(
@@ -421,7 +421,7 @@ func TestConcurrencyLimiterCancellationWhileWaiting(
 func TestConcurrencyLimiterDeadlineWhileWaiting(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		limiter := newTestConcurrencyLimiter(t, 1)
 
 		first, err := limiter.Acquire(

@@ -1,6 +1,8 @@
 
 # Elysium Outcomes
 
+For the integrated Track A/B application, see [local setup, API boundaries and operational limits](docs/backend/application-baseline.md). The integration branch is a read-only review baseline; financial execution and repository license selection remain outside this checkpoint.
+
 Fully onchain predictions mirroring Hyperliquid's HIP-4 outcomes, on Elysium.
 
 ## Overview
@@ -48,6 +50,13 @@ The project is experimental and is not intended for real-money trading.
 - [ ] Milestone 7: End-to-end testnet
 - [ ] Milestone 8: Production readiness
 
+## HIP-4 Go SDK
+
+See the [SDK interface inventory](docs/sdk/hip4-interface.md) and the
+[pre-v1 developer release proposal](docs/sdk/hip4-developer-release.md).
+Run the read-only example with `go run ./examples/hip4-market-data` from
+the repository root. It serves historical captures over localhost.
+
 ## HIP-4 SDK resilience
 
 Each logical read uses the earlier of the caller deadline and the configured operation timeout. Request preparation, retry delays, admission, and HTTP all share that interval. The initial attempt can use any remaining operation time. A retry must preserve `MinAttemptBudget` at both admission and dispatch. While waiting for a retry, the controller rejects when the later of cooldown expiry and the request's own token availability falls beyond the admission cutoff. Queue position and permit release are variable, so neither is used to predict a deadline miss.
@@ -56,7 +65,7 @@ The controller debits weight under its mutex after reserving a concurrency permi
 
 The package-internal read path validates and serializes a request once, resolves its fixed endpoint weight, and acquires admission for each HTTP attempt. Complete responses are decoded under the permit. If body processing fails, the SDK preserves eligible HTTP metadata alongside the transport cause. The SDK observes 429 feedback before releasing the permit, including on the final attempt. Retry eligibility checks terminal cancellation, size, validation, and observation errors first, then the transport cause, then the HTTP status table. Retry scheduling and shared cooldown consume the same normalized duplicate `Retry-After` target.
 
-Default clients share one process-local limiter. Clients given the same explicit limiter share its tokens, queue, concurrency, and cooldown, including across distinct HTTP connection pools. This scope provides no coordination across processes or hosts. Cooldown affects admissions after observation at attempt completion. Attempts already admitted can still complete. The read pipeline is currently package-internal ahead of endpoint domain models.
+Default clients share one process-local limiter. Clients given the same explicit limiter share its tokens, queue, concurrency, and cooldown, including across distinct HTTP connection pools. This scope provides no coordination across processes or hosts. Cooldown affects admissions after observation at attempt completion. Attempts already admitted can still complete. The package-internal pipeline serves the public read methods.
 
 Resilience verification uses deterministic virtual-time admission tests from 10 to 500 workers, including a 500-caller overload against a full 16-position queue. The weighted tests inspect recorded post-acquisition timestamps against the token-bucket envelope. Local HTTP workloads use two clients and a shared eight-permit limiter, with reproducible fault schedules that cover transient failures, permanent failures, and complete or interrupted congestion responses. The loopback benchmark includes client and server setup, and its latency and throughput describe that fixture. On an Apple M1 Pro with Go 1.24.4, the 50-read mixed benchmark at `GOMAXPROCS=4` had a median of 704 reads/s and 1,183 HTTP attempts/s across three runs. It used about 1.26 MB and 14.3 thousand allocations per 50-read workload at the median.
 

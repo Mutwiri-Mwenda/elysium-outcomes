@@ -1,0 +1,34 @@
+const baseURL = process.env.BASE_URL || "http://127.0.0.1:3000";
+import { chromium, expect } from "@playwright/test";
+const b = await chromium.launch({ channel: "chrome" });
+const p = await b.newPage();
+await p.goto(baseURL + "/markets");
+await p.getByText("322 market definitions").waitFor();
+await p.getByLabel("Search markets").fill("62958");
+await p.getByRole("link", { name: /#62958/ }).waitFor();
+await p.getByLabel("Card view").click();
+await p.getByRole("link", { name: /#62958/ }).click();
+await p.getByText("0.548685", { exact: true }).waitFor();
+await p.getByRole("button", { name: "template:No Side 1" }).click();
+await p.getByText("0.452995", { exact: true }).waitFor();
+await p.getByText("Load historical example").click();
+await p.getByText("Reported fraction 1.0").waitFor();
+await p.getByLabel("Source network").selectOption("testnet");
+await p.goto(baseURL + "/markets");
+await p.getByText("723 market definitions").waitFor();
+await p.getByRole("button", { name: "Sports", exact: true }).click();
+await p.getByLabel("Grouped questions").check();
+await p.locator(".market-row").first().click();
+await p.getByText("Load historical example").click();
+await p.getByText("Reported fraction 0.0").waitFor();
+await p.getByLabel("Outcome ID").fill("17209");
+await p.getByRole("button", { name: "Look up", exact: true }).click();
+await p.getByText("No report returned. Lifecycle remains unknown.").waitFor();
+await p.goto(baseURL + "/portfolio");
+await p.getByLabel("Public account address").fill("bad");
+await p.getByRole("button", { name: "View balances" }).click();
+await p.getByText("Enter a 20-byte address starting with 0x.").waitFor();
+console.log(
+  "Search, card view, both sides, both networks, grouped question, present/absent settlement, invalid address passed.",
+);
+await b.close();

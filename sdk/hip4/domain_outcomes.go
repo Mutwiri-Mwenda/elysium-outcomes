@@ -2,9 +2,11 @@ package hip4
 
 // OutcomeSide is the label at its index in an outcome's side specifications.
 type OutcomeSide struct {
+	// Name is the original reported side label; never assume positional Yes/No aliases.
 	Name string `json:"name"`
 }
 
+// UnmarshalJSON decodes the OutcomeSide wire representation, rejecting invalid required structure without replacing the receiver on failure.
 func (s *OutcomeSide) UnmarshalJSON(data []byte) error {
 	var next OutcomeSide
 	if err := decodeDomainObject(data, requiredField("name", &next.Name)); err != nil {
@@ -17,12 +19,19 @@ func (s *OutcomeSide) UnmarshalJSON(data []byte) error {
 // Outcome describes a reported outcome definition. Text is kept in its
 // original wire form, including template names, placeholders, and descriptions.
 type Outcome struct {
-	ID               OutcomeID         `json:"outcome"`
-	Name             string            `json:"name"`
-	Description      string            `json:"description"`
-	SideSpecs        []OutcomeSide     `json:"sideSpecs"`
-	QuoteToken       Optional[Coin]    `json:"quoteToken,omitzero"`
-	Venue            Optional[Venue]   `json:"venue,omitzero"`
+	// ID is the unencoded network-local outcome index.
+	ID OutcomeID `json:"outcome"`
+	// Name retains the original metadata name, including template prefixes.
+	Name string `json:"name"`
+	// Description retains the complete raw description.
+	Description string `json:"description"`
+	// SideSpecs contains the two positional side definitions in wire order.
+	SideSpecs []OutcomeSide `json:"sideSpecs"`
+	// QuoteToken preserves optional quote-asset identity, including explicit null.
+	QuoteToken Optional[Coin] `json:"quoteToken,omitzero"`
+	// Venue preserves optional deployer venue identity.
+	Venue Optional[Venue] `json:"venue,omitzero"`
+	// DeployerFeeScale preserves an optional exact fee-scale observation; it is not an application fee approval.
 	DeployerFeeScale Optional[Decimal] `json:"deployerFeeScale,omitzero"`
 }
 
@@ -47,6 +56,7 @@ func (o Outcome) Validate() error {
 	return nil
 }
 
+// UnmarshalJSON decodes the Outcome wire representation, rejecting invalid required structure without replacing the receiver on failure.
 func (o *Outcome) UnmarshalJSON(data []byte) error {
 	var next Outcome
 	if err := decodeDomainObject(data,
@@ -70,11 +80,17 @@ func (o *Outcome) UnmarshalJSON(data []byte) error {
 // Question describes a group of reported outcome references. Even a valid
 // historical reference may have no matching definition in the snapshot.
 type Question struct {
-	ID                   QuestionID            `json:"question"`
-	Name                 string                `json:"name"`
-	Description          string                `json:"description"`
-	FallbackOutcome      Optional[OutcomeID]   `json:"fallbackOutcome,omitzero"`
-	NamedOutcomes        Optional[[]OutcomeID] `json:"namedOutcomes,omitzero"`
+	// ID is the network-local question index.
+	ID QuestionID `json:"question"`
+	// Name retains the reported question name.
+	Name string `json:"name"`
+	// Description retains the complete reported question description.
+	Description string `json:"description"`
+	// FallbackOutcome preserves the optional fallback reference even when its definition is absent.
+	FallbackOutcome Optional[OutcomeID] `json:"fallbackOutcome,omitzero"`
+	// NamedOutcomes preserves optional named references and their wire order.
+	NamedOutcomes Optional[[]OutcomeID] `json:"namedOutcomes,omitzero"`
+	// SettledNamedOutcomes preserves optional historical named references; current metadata may lack their definitions.
 	SettledNamedOutcomes Optional[[]OutcomeID] `json:"settledNamedOutcomes,omitzero"`
 }
 
@@ -89,6 +105,7 @@ func (q Question) Validate() error {
 	return nil
 }
 
+// UnmarshalJSON decodes the Question wire representation, rejecting invalid required structure without replacing the receiver on failure.
 func (q *Question) UnmarshalJSON(data []byte) error {
 	var next Question
 	if err := decodeDomainObject(data,
@@ -110,12 +127,17 @@ func (q *Question) UnmarshalJSON(data []byte) error {
 
 // OutcomeMetadata is a single outcomeMeta snapshot.
 type OutcomeMetadata struct {
-	Outcomes  []Outcome            `json:"outcomes"`
+	// Outcomes holds the observed outcome definitions.
+	Outcomes []Outcome `json:"outcomes"`
+	// Questions preserves optional grouped-question metadata.
 	Questions Optional[[]Question] `json:"questions,omitzero"`
+	// Deployers preserves optional deployer metadata.
 	Deployers Optional[[]Deployer] `json:"deployers,omitzero"`
-	FeeScale  Optional[Decimal]    `json:"feeScale,omitzero"`
+	// FeeScale preserves the optional snapshot-level exact fee-scale observation.
+	FeeScale Optional[Decimal] `json:"feeScale,omitzero"`
 }
 
+// UnmarshalJSON decodes the OutcomeMetadata wire representation, rejecting invalid required structure without replacing the receiver on failure.
 func (m *OutcomeMetadata) UnmarshalJSON(data []byte) error {
 	var next OutcomeMetadata
 	if err := decodeDomainObject(data,

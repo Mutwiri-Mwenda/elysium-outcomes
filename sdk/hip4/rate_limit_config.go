@@ -3,20 +3,30 @@ package hip4
 import "time"
 
 const (
+	// ProtocolRESTWeightPerMinute is the documented aggregate REST weight allowance used to validate local budgets.
 	ProtocolRESTWeightPerMinute = 1200
 
+	// DefaultWeightPerMinute is the conservative sustained refill allowance for the default shared scope.
 	DefaultWeightPerMinute = 960
-	DefaultBurstWeight     = 40
+	// DefaultBurstWeight is the default immediate token capacity; sustained allowance plus burst stays below the protocol allowance.
+	DefaultBurstWeight = 40
 
+	// DefaultMaxConcurrentAttempts bounds simultaneously admitted HTTP attempts in the default scope.
 	DefaultMaxConcurrentAttempts = 20
-	DefaultMaxQueuedAttempts     = 100
+	// DefaultMaxQueuedAttempts bounds callers waiting for admission in the default scope.
+	DefaultMaxQueuedAttempts = 100
 
+	// DefaultMinSharedCooldown is the minimum shared pause after an upstream throttle.
 	DefaultMinSharedCooldown = time.Second
+	// DefaultMaxSharedCooldown is the conservative fallback pause for malformed throttle metadata.
 	DefaultMaxSharedCooldown = time.Minute
 
+	// MaxAllowedConcurrentAttempts bounds the configurable local attempt capacity.
 	MaxAllowedConcurrentAttempts = 1000
-	MaxAllowedQueuedAttempts     = 10000
-	MaxAllowedSharedCooldown     = 5 * time.Minute
+	// MaxAllowedQueuedAttempts bounds the configurable local waiter capacity.
+	MaxAllowedQueuedAttempts = 10000
+	// MaxAllowedSharedCooldown bounds configured shared-cooldown policy values, not arbitrary upstream Retry-After durations.
+	MaxAllowedSharedCooldown = 5 * time.Minute
 )
 
 // RateLimitConfig defines the local SDK admission policy.
@@ -25,13 +35,19 @@ const (
 // admission controller. They do not independently
 // enforce an IP-wide or distributed rate limit.
 type RateLimitConfig struct {
+	// WeightPerMinute sets sustained refill units per minute for this shared local scope.
 	WeightPerMinute int
-	BurstWeight     int
+	// BurstWeight sets immediate token capacity; burst plus sustained allowance may not exceed the protocol allowance.
+	BurstWeight int
 
+	// MaxConcurrentAttempts bounds admitted physical HTTP attempts, including retries.
 	MaxConcurrentAttempts int
-	MaxQueuedAttempts     int
+	// MaxQueuedAttempts bounds admission waiters; zero disables waiting capacity.
+	MaxQueuedAttempts int
 
+	// MinSharedCooldown sets the minimum shared throttle pause.
 	MinSharedCooldown time.Duration
+	// MaxSharedCooldown sets the fallback pause for malformed throttle delay metadata.
 	MaxSharedCooldown time.Duration
 }
 

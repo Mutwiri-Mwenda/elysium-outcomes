@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-16",
+  "branch": "integration/track-a-track-b",
+  "baselineMain": "dc1451d506100c116bafd56a0a3c853401547113",
+  "trackA": "4a75a85d47c25461b5163aa7498d2256a602024a",
+  "trackB": "b08aa08df6ddbefcbe8c4068cebf5275774217af",
+  "merge": "41b68be7dc6fe821ec58265d7f2d3fe4da3d0a44",
+  "sdkDocumentationCommit": "4137409",
+  "sdkCommentsAdded": 301,
+  "sdkProductionFilesChecked": 42,
+  "sdkRuntimeTokensUnchanged": true,
+  "responsiveWidths": [
+    375,
+    390,
+    768,
+    1024,
+    1440,
+    1920
+  ],
+  "responsiveViews": 24,
+  "browserErrors": [],
+  "accessibilityPages": [
+    "/",
+    "/markets",
+    "/markets/62958",
+    "/portfolio"
+  ],
+  "reportedAxeViolations": 0,
+  "localVerification": "All commands in report completed successfully; see retained outputs.",
+  "financialExecution": "disabled",
+  "mainMerged": false,
+  "trackCModified": false,
+  "licenseSelected": false,
+  "outputNormalization": "Text stdout trailing whitespace normalized; screenshots and JSON retained.",
+  "implementationCommit": "4fecd8980385cc90915e38804c1a8e70946e32a9",
+  "pullRequest": "https://github.com/Mutwiri-Mwenda/elysium-outcomes/pull/3",
+  "remoteCI": {
+    "branchRun": 49831196471,
+    "pullRequestRun": 49831529039,
+    "conclusion": "success",
+    "jobs": [
+      "verify",
+      "frontend"
+    ]
+  }
+}

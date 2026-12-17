@@ -5,6 +5,7 @@ import (
 	"fmt"
 )
 
+// ErrRetryAttemptsExhausted identifies a read that reached its configured attempt limit.
 var ErrRetryAttemptsExhausted = errors.New(
 	"retry attempts exhausted",
 )
@@ -15,9 +16,12 @@ var ErrRetryAttemptsExhausted = errors.New(
 // LastError preserves the most recent operation failure.
 // Reason describes why further execution was stopped.
 type RetryError struct {
-	Attempts  int
+	// Attempts counts attempts made by the retry executor, including a final failure before HTTP dispatch.
+	Attempts int
+	// LastError retains the most recent operation failure.
 	LastError error
-	Reason    error
+	// Reason retains the reason no further attempt was made.
+	Reason error
 }
 
 // Error deliberately excludes underlying error details

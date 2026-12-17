@@ -5,35 +5,48 @@ package hip4
 type EndpointWeightSource string
 
 const (
+	// WeightSourceDocumented indicates an explicitly documented fixed or base weight.
 	WeightSourceDocumented EndpointWeightSource = "documented"
 
+	// WeightSourceGeneralRule indicates the general documented Info endpoint weighting rule.
 	WeightSourceGeneralRule EndpointWeightSource = "general_rule"
 )
 
 const (
+	// OperationOutcomeMeta names the outcomeMeta metadata read.
 	OperationOutcomeMeta = "outcomeMeta"
 
+	// OperationSettledOutcome names the settledOutcome historical settlement read.
 	OperationSettledOutcome = "settledOutcome"
 
+	// OperationL2Book names the l2Book snapshot read.
 	OperationL2Book = "l2Book"
 
+	// OperationRecentTrades names the response-dependent endpoint; its live use is intentionally rejected by fixed-weight admission.
 	OperationRecentTrades = "recentTrades"
 
+	// OperationSpotClearinghouseState names the native public-account spot balance read.
 	OperationSpotClearinghouseState = "spotClearinghouseState"
 
+	// OperationSpotMetaAndAssetCtxs names the combined spot metadata/context read.
 	OperationSpotMetaAndAssetCtxs = "spotMetaAndAssetCtxs"
 
+	// OperationOutcomeTemplates names the deployment-template metadata read.
 	OperationOutcomeTemplates = "outcomeTemplates"
 
+	// OperationOutcomeDeployerLimits names the deployer-limit metadata read.
 	OperationOutcomeDeployerLimits = "outcomeDeployerLimits"
 )
 
 // EndpointWeight describes the known cost model
 // for a supported information endpoint.
 type EndpointWeight struct {
-	BaseWeight        int
+	// BaseWeight is the base admission cost in weight units.
+	BaseWeight int
+	// ResponseDependent indicates that a fixed debit cannot safely cover the endpoint.
 	ResponseDependent bool
-	Source            EndpointWeightSource
+	// Source identifies the evidence category for this weight.
+	Source EndpointWeightSource
 }
 
 // LookupEndpointWeight returns the currently known

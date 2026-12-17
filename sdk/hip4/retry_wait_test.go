@@ -235,7 +235,7 @@ func TestNewOperationContextCancellationIsolation(t *testing.T) {
 }
 
 func TestNewOperationContextTimeout(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		budget := RetryBudget{
 			OperationTimeout: 50 * time.Millisecond,
 			MinAttemptBudget: 10 * time.Millisecond,
@@ -282,7 +282,7 @@ func TestWaitForRetryNegativeDelay(t *testing.T) {
 }
 
 func TestWaitForRetryZeroDelay(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		start := time.Now()
 
 		if err := waitForRetry(context.Background(), 0); err != nil {
@@ -333,7 +333,7 @@ func TestWaitForRetryAlreadyExpired(t *testing.T) {
 }
 
 func TestWaitForRetryCompletes(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		delay := 200 * time.Millisecond
 		start := time.Now()
 
@@ -356,7 +356,7 @@ func TestWaitForRetryCompletes(t *testing.T) {
 }
 
 func TestWaitForRetryInFlightCancellation(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		ctx, cancel := context.WithCancel(
 			context.Background(),
 		)
@@ -389,7 +389,7 @@ func TestWaitForRetryInFlightCancellation(t *testing.T) {
 }
 
 func TestWaitForRetryDeadlineInterruptsWaiting(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		ctx, cancel := context.WithTimeout(
 			context.Background(),
 			100*time.Millisecond,
@@ -411,7 +411,7 @@ func TestWaitForRetryDeadlineInterruptsWaiting(t *testing.T) {
 }
 
 func TestWaitForRetryConcurrentCancellation(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		ctx, cancel := context.WithCancel(
 			context.Background(),
 		)
@@ -457,7 +457,7 @@ func TestWaitForRetryConcurrentCancellation(t *testing.T) {
 }
 
 func TestWaitForRetryOperationBudgetIntegration(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		parent, cancelParent := context.WithTimeout(
 			context.Background(),
 			2*time.Second,

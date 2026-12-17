@@ -17,7 +17,7 @@ import (
 // Every successful admission must consume its assigned
 // weight while respecting the concurrency limit.
 func TestAdmissionContentionMixedWeights(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		config := DefaultRateLimitConfig()
 
 		controller := newTestAdmissionController(
@@ -162,7 +162,7 @@ func TestAdmissionContentionMixedWeights(t *testing.T) {
 // FT-007: saturate the queue, reject excess callers,
 // drain accepted work, and confirm subsequent recovery.
 func TestAdmissionContentionQueueRecovery(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		config := DefaultRateLimitConfig()
 
 		config.MaxConcurrentAttempts = 1
@@ -310,7 +310,7 @@ func TestAdmissionContentionQueueRecovery(t *testing.T) {
 func TestAdmissionContentionCooldownExtensions(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		config := DefaultRateLimitConfig()
 
 		controller := newTestAdmissionController(
@@ -506,7 +506,7 @@ func TestAdmissionContentionCooldownExtensions(
 func TestAdmissionContentionCancellationRecovery(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		config := DefaultRateLimitConfig()
 
 		config.MaxConcurrentAttempts = 1
@@ -711,7 +711,7 @@ func TestAdmissionContentionRetryClassification(
 func TestAdmissionContentionNoRetryAmplification(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		config := DefaultRateLimitConfig()
 
 		config.MaxConcurrentAttempts = 1

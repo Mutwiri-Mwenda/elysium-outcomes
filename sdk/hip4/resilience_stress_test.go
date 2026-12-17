@@ -21,7 +21,7 @@ import (
 func TestSDKStressVirtualWeightedAdmission(t *testing.T) {
 	for _, workers := range []int{10, 50, 100, 250, 500} {
 		t.Run(fmt.Sprint(workers), func(t *testing.T) {
-			synctest.Run(func() {
+			synctest.Test(t, func(t *testing.T) {
 				config := DefaultRateLimitConfig()
 				config.MaxQueuedAttempts = workers
 				config.MaxConcurrentAttempts = 4
@@ -88,7 +88,7 @@ func TestSDKStressVirtualWeightedAdmission(t *testing.T) {
 func TestSDKStressOverloadCancellationAndBlocking(t *testing.T) {
 	for _, blocked := range []bool{false, true} {
 		t.Run(fmt.Sprintf("blocked=%t", blocked), func(t *testing.T) {
-			synctest.Run(func() {
+			synctest.Test(t, func(t *testing.T) {
 				config := DefaultRateLimitConfig()
 				config.MaxConcurrentAttempts = 1
 				config.MaxQueuedAttempts = 16

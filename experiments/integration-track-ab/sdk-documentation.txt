@@ -1,0 +1,2 @@
+Public SDK declarations and fields documented across 42 production files.
+Production Go tokens match the verified SDK baseline; changes are documentation-only.

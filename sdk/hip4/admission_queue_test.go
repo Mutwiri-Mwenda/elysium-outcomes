@@ -163,7 +163,7 @@ func TestAdmissionQueueFIFO(t *testing.T) {
 func TestAdmissionQueueHeadNotificationPersistent(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		queue := newTestAdmissionQueue(t, 2)
 
 		first := enqueueTestWaiter(t, queue)
@@ -419,7 +419,7 @@ func TestAdmissionQueueCancelledHead(t *testing.T) {
 }
 
 func TestAdmissionQueueBlockingWait(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		queue := newTestAdmissionQueue(t, 2)
 
 		first := enqueueTestWaiter(t, queue)
@@ -458,7 +458,7 @@ func TestAdmissionQueueBlockingWait(t *testing.T) {
 func TestAdmissionQueueCancellationWhileWaiting(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		queue := newTestAdmissionQueue(t, 3)
 
 		first := enqueueTestWaiter(t, queue)
@@ -508,7 +508,7 @@ func TestAdmissionQueueCancellationWhileWaiting(
 func TestAdmissionQueueDeadlineWhileWaiting(
 	t *testing.T,
 ) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		queue := newTestAdmissionQueue(t, 2)
 
 		first := enqueueTestWaiter(t, queue)
@@ -543,7 +543,7 @@ func TestAdmissionQueueDeadlineWhileWaiting(
 }
 
 func TestAdmissionQueueExternalRemoval(t *testing.T) {
-	synctest.Run(func() {
+	synctest.Test(t, func(t *testing.T) {
 		queue := newTestAdmissionQueue(t, 2)
 
 		first := enqueueTestWaiter(t, queue)

@@ -1,0 +1,14 @@
+mainnet:62958 template:binaryPrice
+  side 0 "template:Yes" encoding=629580 coin=#629580 token=+629580 asset=100629580
+  side 1 "template:No" encoding=629581 coin=#629581 token=+629581 asset=100629581
+  template="binaryPrice" format=structured raw="perp:xyz:XYZ100|priceDescription:the Hyperliquid xyz:XYZ100 perp trade|seconds:90|threshold:26460|time:20261214-2100"
+  perp=xyz:XYZ100 threshold=26460 time=2026-12-14T21:00:00Z
+  no question reference in this snapshot
+testnet:17209 template:sportsContestDraw
+  side 0 "Yes" encoding=172090 coin=#172090 token=+172090 asset=100172090
+  side 1 "No" encoding=172091 coin=#172091 token=+172091 asset=100172091
+  template="sportsContestDraw" format=empty raw=""
+  template semantics left uninterpreted
+  question 1283 role=named template="sportsContestResult" fields=10
+  historical reference 17208 has no definition in this snapshot
+  historical reference 17210 has no definition in this snapshot

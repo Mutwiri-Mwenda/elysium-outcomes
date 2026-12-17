@@ -6,6 +6,7 @@ import (
 	"time"
 )
 
+// ErrNotRetryable identifies a failure excluded by the read retry policy.
 var ErrNotRetryable = errors.New(
 	"operation failure is not retryable",
 )

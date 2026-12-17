@@ -7,13 +7,17 @@ import (
 )
 
 const (
+	// DefaultOperationTimeout bounds the default logical read, including admission, requests, waits and retries.
 	DefaultOperationTimeout = 15 * time.Second
 
+	// DefaultMinAttemptBudget is the admission/dispatch reserve required for a retry attempt.
 	DefaultMinAttemptBudget = 250 * time.Millisecond
 
+	// MaxAllowedOperationTimeout bounds caller-configured logical read timeouts.
 	MaxAllowedOperationTimeout = 5 * time.Minute
 )
 
+// ErrRetryBudgetExhausted identifies a logical read without enough remaining time for the next attempt.
 var ErrRetryBudgetExhausted = errors.New(
 	"retry operation budget exhausted",
 )
@@ -28,7 +32,9 @@ var ErrRetryBudgetExhausted = errors.New(
 // context at admission and HTTP dispatch. The initial attempt uses the
 // operation deadline without this reserve.
 type RetryBudget struct {
+	// OperationTimeout bounds the entire logical read, including admission and waits.
 	OperationTimeout time.Duration
+	// MinAttemptBudget sets the remaining-time reserve checked at retry admission and dispatch.
 	MinAttemptBudget time.Duration
 }
 

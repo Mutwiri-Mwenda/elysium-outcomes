@@ -1,0 +1,4 @@
+> elysium-outcomes-web@0.1.0 verify:integration
+> node integration.mjs
+
+Featured filters before truncation, exact display aliases, original/unknown labels, network/cache isolation, failure handling, historical provenance and zero direct-provider/writes passed.

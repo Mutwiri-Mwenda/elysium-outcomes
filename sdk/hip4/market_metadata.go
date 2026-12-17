@@ -11,19 +11,25 @@ import (
 // OutcomeKey qualifies an outcome index with the configured source network.
 // It does not identify a particular historical version of a definition.
 type OutcomeKey struct {
-	Network Network   `json:"network"`
-	ID      OutcomeID `json:"outcome"`
+	// Network qualifies the outcome index with a source namespace.
+	Network Network `json:"network"`
+	// ID is the unencoded outcome index within Network.
+	ID OutcomeID `json:"outcome"`
 }
 
 // OutcomeSnapshot is the result of one successful outcomeMeta read.
 // Network is the client's configured network, including with a custom BaseURL.
 // RetrievedAt is a local observation time. Each read owns its own data.
 type OutcomeSnapshot struct {
-	Network     Network         `json:"network"`
-	BaseURL     string          `json:"baseURL"`
-	RetrievedAt time.Time       `json:"retrievedAt"`
-	Metadata    OutcomeMetadata `json:"metadata"`
-	raw         json.RawMessage
+	// Network is the configured source network, including with a custom origin.
+	Network Network `json:"network"`
+	// BaseURL is the configured HTTP source origin.
+	BaseURL string `json:"baseURL"`
+	// RetrievedAt is local successful retrieval time, not authoritative market time or historical capture time.
+	RetrievedAt time.Time `json:"retrievedAt"`
+	// Metadata contains this read's decoded metadata; RawJSON retains an independent captured copy.
+	Metadata OutcomeMetadata `json:"metadata"`
+	raw      json.RawMessage
 }
 
 type outcomeMetadataResponse struct {
@@ -87,16 +93,21 @@ func (s OutcomeSnapshot) FindQuestion(id QuestionID) (Question, bool) {
 type QuestionRole string
 
 const (
-	QuestionNamed        QuestionRole = "named"
-	QuestionFallback     QuestionRole = "fallback"
+	// QuestionNamed marks a reference from the named outcome list.
+	QuestionNamed QuestionRole = "named"
+	// QuestionFallback marks the question fallback reference.
+	QuestionFallback QuestionRole = "fallback"
+	// QuestionSettledNamed marks a reference from the settled named outcome list.
 	QuestionSettledNamed QuestionRole = "settledNamed"
 )
 
 // OutcomeQuestionLink is an observed reference from a question to the
 // outcome passed to QuestionLinks.
 type OutcomeQuestionLink struct {
+	// Question identifies the referencing question.
 	Question QuestionID
-	Role     QuestionRole
+	// Role identifies the list or fallback field containing the reference.
+	Role QuestionRole
 }
 
 // QuestionLinks scans all reported questions, including historical references
