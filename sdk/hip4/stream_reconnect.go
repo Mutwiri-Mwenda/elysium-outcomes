@@ -39,6 +39,39 @@ func (c *StreamClient) streamOrderBookWithRetry(
 	policy RetryPolicy,
 	onBook func(OrderBook) error,
 ) error {
+	if onBook == nil {
+		return fmt.Errorf("order book handler is required")
+	}
+
+	return runStreamWithRetry(
+		ctx,
+		policy,
+		func(ctx context.Context) error {
+			return c.streamOrderBookOnce(
+				ctx,
+				encoding,
+				onBook,
+			)
+		},
+	)
+}
+
+// runStreamWithRetry runs sequential sessions.
+// Each session must release its physical resources
+// before returning.
+func runStreamWithRetry(
+	ctx context.Context,
+	policy RetryPolicy,
+	session func(context.Context) error,
+) error {
+	if ctx == nil {
+		return fmt.Errorf("context is required")
+	}
+
+	if session == nil {
+		return fmt.Errorf("stream session is required")
+	}
+
 	if err := policy.Validate(); err != nil {
 		return fmt.Errorf(
 			"invalid stream retry policy: %w",
@@ -46,20 +79,12 @@ func (c *StreamClient) streamOrderBookWithRetry(
 		)
 	}
 
-	if onBook == nil {
-		return fmt.Errorf("order book handler is required")
-	}
-
 	for attempt := 1; ; attempt++ {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
 
-		err := c.streamOrderBookOnce(
-			ctx,
-			encoding,
-			onBook,
-		)
+		err := session(ctx)
 
 		if ctx.Err() != nil {
 			return ctx.Err()

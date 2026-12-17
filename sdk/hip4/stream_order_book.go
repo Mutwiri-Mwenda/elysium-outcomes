@@ -1,25 +1,17 @@
 package hip4
 
-import (
-	"encoding/json"
-)
+import "encoding/json"
 
-// decodeStreamOrderBook validates a reported order book
-// against the expected network and subscribed outcome.
-func (c *StreamClient) decodeStreamOrderBook(
+// decodeStreamBookPayload validates a native order book
+// snapshot without assuming a particular subscription.
+func (c *StreamClient) decodeStreamBookPayload(
 	envelope streamEnvelope,
-	encoding OutcomeEncoding,
 ) (OrderBook, error) {
 	if envelope.Channel != streamChannelL2Book {
 		return OrderBook{}, modelError(
 			"channel",
 			"expected l2Book channel",
 		)
-	}
-
-	coin, err := encoding.Coin()
-	if err != nil {
-		return OrderBook{}, err
 	}
 
 	if len(envelope.Data) == 0 ||
@@ -39,14 +31,33 @@ func (c *StreamClient) decodeStreamOrderBook(
 		return OrderBook{}, modelAt("data", err)
 	}
 
+	book.Network = c.network
+
+	return book, nil
+}
+
+// decodeStreamOrderBook retains the single-market
+// subscription validation used by existing sessions.
+func (c *StreamClient) decodeStreamOrderBook(
+	envelope streamEnvelope,
+	encoding OutcomeEncoding,
+) (OrderBook, error) {
+	coin, err := encoding.Coin()
+	if err != nil {
+		return OrderBook{}, err
+	}
+
+	book, err := c.decodeStreamBookPayload(envelope)
+	if err != nil {
+		return OrderBook{}, err
+	}
+
 	if book.Coin != coin {
 		return OrderBook{}, modelError(
 			"data.coin",
 			"does not match subscribed coin",
 		)
 	}
-
-	book.Network = c.network
 
 	return book, nil
 }
