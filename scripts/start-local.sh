@@ -31,7 +31,7 @@ go build -o .local/outcomes-api ./cmd/outcomes-api
 (cd frontend && npm ci --ignore-scripts && OUTCOMES_API_URL=http://127.0.0.1:8080 npm run build)
 check_ports
 api_args=(-addr 127.0.0.1:8080 -mode "$mode")
-if [ -n "$approval_file" ]; then api_args+=(-testnet-plan "$approval_file"); fi
+if [ -n "$approval_file" ]; then api_args+=(-read-only=false -testnet-plan "$approval_file"); fi
 .local/outcomes-api "${api_args[@]}" > .local/backend.log 2>&1 &
 backend_pid=$!
 (cd frontend && exec node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000) > .local/frontend.log 2>&1 &

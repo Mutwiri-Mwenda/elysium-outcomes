@@ -51,7 +51,14 @@ func run() error {
 	root := flag.String("fixtures", "experiments/hip4", "capture directory")
 	planPath := flag.String("testnet-plan", "", "local bounded testnet approval file; default is unapproved")
 	journalDir := flag.String("testnet-journal", ".local/testnet-journal", "private durable native testnet journal")
+	readOnly := flag.Bool("read-only", true, "disable all financial execution")
 	flag.Parse()
+	if *readOnly && *planPath != "" {
+		return fmt.Errorf("testnet plan forbidden in read-only mode")
+	}
+	if !*readOnly && *addr != "127.0.0.1:8080" {
+		return fmt.Errorf("execution requires fixed loopback address")
+	}
 	if *mode != "fixture" && *mode != "upstream" {
 		return fmt.Errorf("invalid mode")
 	}
@@ -108,30 +115,32 @@ func run() error {
 		defer client.CloseIdleConnections()
 		a.clients[network] = client
 	}
-	plan, err := hyperliquid.LoadTestnetPlan(*planPath)
-	if err != nil {
-		return err
-	}
-	if plan.Approved && *addr != "127.0.0.1:8080" {
-		return fmt.Errorf("approved testnet session requires the fixed loopback application")
-	}
-	nativeClient, err := hip4.NewClient(hip4.Config{Network: hip4.Testnet})
-	if err != nil {
-		return err
-	}
-	defer nativeClient.CloseIdleConnections()
-	journal, err := execution.OpenTestnetJournal(*journalDir)
-	if err != nil {
-		return err
-	}
-	defer journal.Close()
-	session, err := hyperliquid.NewTestnetSession(plan, journal, &hyperliquid.TestnetSourceClient{Client: nativeClient})
-	if err != nil {
-		return err
-	}
-	a.testnet, err = newTestnetAPI(session)
-	if err != nil {
-		return err
+	if !*readOnly {
+		plan, err := hyperliquid.LoadTestnetPlan(*planPath)
+		if err != nil {
+			return err
+		}
+		if plan.Approved && *addr != "127.0.0.1:8080" {
+			return fmt.Errorf("approved testnet session requires the fixed loopback application")
+		}
+		nativeClient, err := hip4.NewClient(hip4.Config{Network: hip4.Testnet})
+		if err != nil {
+			return err
+		}
+		defer nativeClient.CloseIdleConnections()
+		journal, err := execution.OpenTestnetJournal(*journalDir)
+		if err != nil {
+			return err
+		}
+		defer journal.Close()
+		session, err := hyperliquid.NewTestnetSession(plan, journal, &hyperliquid.TestnetSourceClient{Client: nativeClient})
+		if err != nil {
+			return err
+		}
+		a.testnet, err = newTestnetAPI(session)
+		if err != nil {
+			return err
+		}
 	}
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stderr, nil)))
 	app := newApplication(a)
