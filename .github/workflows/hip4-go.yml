@@ -61,7 +61,8 @@ jobs:
         working-directory: frontend
       - run: OUTCOMES_API_URL=http://127.0.0.1:8183 npm run build
         working-directory: frontend
-      - run: npx playwright install --with-deps chrome
+      - name: Use system Chrome on the hosted runner
+        run: npx playwright install chrome
         working-directory: frontend
       - name: Application regressions
         shell: bash
