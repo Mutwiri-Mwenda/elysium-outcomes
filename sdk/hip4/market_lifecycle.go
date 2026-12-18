@@ -7,6 +7,7 @@ import (
 	"sync"
 )
 
+// ErrMarketStreamAlreadyRunning rejects restarting a single-lifecycle stream.
 var ErrMarketStreamAlreadyRunning = errors.New(
 	"market stream has already started",
 )

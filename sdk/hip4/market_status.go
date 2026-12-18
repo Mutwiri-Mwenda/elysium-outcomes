@@ -9,10 +9,15 @@ import (
 type MarketWorkerState string
 
 const (
-	MarketWorkerIdle    MarketWorkerState = "idle"
+	// MarketWorkerIdle means the supervisor has not started.
+	MarketWorkerIdle MarketWorkerState = "idle"
+	// MarketWorkerWaiting means the supervisor is waiting for consumer interest.
 	MarketWorkerWaiting MarketWorkerState = "waiting"
+	// MarketWorkerRunning means the worker is active, independently of connection health.
 	MarketWorkerRunning MarketWorkerState = "running"
-	MarketWorkerFailed  MarketWorkerState = "failed"
+	// MarketWorkerFailed means bounded retries ended or a terminal protocol failure occurred.
+	MarketWorkerFailed MarketWorkerState = "failed"
+	// MarketWorkerStopped means the supervisor has terminated.
 	MarketWorkerStopped MarketWorkerState = "stopped"
 )
 
@@ -21,10 +26,18 @@ const (
 // Running does not imply connection health or
 // observation freshness.
 type MarketNetworkStatus struct {
-	Network   Network
-	State     MarketWorkerState
+	// Connected means a physical WebSocket has completed its handshake; it does not imply a fresh book.
+	Connected bool
+	// ConnectionGeneration identifies the latest attempted physical session.
+	ConnectionGeneration uint64
+	// Network identifies the source network.
+	Network Network
+	// State describes the worker lifecycle, independently of book freshness.
+	State MarketWorkerState
+	// ChangedAt records the latest worker lifecycle transition.
 	ChangedAt time.Time
-	Err       error
+	// Err contains a terminal worker error, if any.
+	Err error
 }
 
 // Status returns the current network worker status.
@@ -56,6 +69,7 @@ func (s *MarketStream) Status(
 		}, nil
 	}
 
+	status.Connected, status.ConnectionGeneration = s.store.connection(network)
 	return status, nil
 }
 

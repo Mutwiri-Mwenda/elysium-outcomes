@@ -8,6 +8,7 @@ import (
 	"time"
 )
 
+// ErrMarketStreamClosed rejects use of a closed market stream.
 var ErrMarketStreamClosed = errors.New(
 	"market stream is closed",
 )
@@ -16,8 +17,10 @@ var ErrMarketStreamClosed = errors.New(
 //
 // Zero values select the default storage limits.
 type MarketStreamConfig struct {
+	// SnapshotCapacity bounds distinct interested books across both networks (default and maximum 200).
 	SnapshotCapacity int
-	SnapshotMaxAge   time.Duration
+	// SnapshotMaxAge bounds source and receipt age (default and maximum 15 seconds).
+	SnapshotMaxAge time.Duration
 }
 
 // MarketObservation represents the latest accepted
@@ -26,10 +29,16 @@ type MarketStreamConfig struct {
 // Fresh indicates freshness at the time of retrieval.
 // It does not guarantee that a price remains executable.
 type MarketObservation struct {
-	Book       OrderBook
+	// Book contains a defensive copy of the accepted order book.
+	Book OrderBook
+	// ReceivedAt records the first receipt of the accepted observation; identical replays do not refresh it.
 	ReceivedAt time.Time
+	// Generation identifies the physical connection that supplied this observation.
 	Generation uint64
-	Fresh      bool
+	// InterestGeneration identifies this consumer-interest lifecycle, not an upstream protocol field.
+	InterestGeneration uint64
+	// Fresh reports freshness at retrieval time; it does not guarantee execution.
+	Fresh bool
 }
 
 // MarketStream owns shared market streaming resources.
@@ -110,6 +119,8 @@ func NewMarketStream(
 		return nil, err
 	}
 
+	registry.store = store
+	registry.capacity = cfg.SnapshotCapacity
 	return &MarketStream{
 		statuses:      make(map[Network]MarketNetworkStatus),
 		subscriptions: make(map[*MarketSubscription]struct{}),

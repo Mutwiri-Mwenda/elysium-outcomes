@@ -224,7 +224,7 @@ func TestMarketSubscriptionLatest(t *testing.T) {
 	)
 
 	_, err = stream.store.put(
-		key, generation, book,
+		key, generation, book, subscription.generation,
 	)
 	if err != nil {
 		t.Fatal(err)

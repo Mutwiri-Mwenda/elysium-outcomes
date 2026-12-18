@@ -12,9 +12,10 @@ func (s *MarketStream) latestObservation(
 	}
 
 	return MarketObservation{
-		Book:       snapshot.Book,
-		ReceivedAt: snapshot.ReceivedAt,
-		Generation: snapshot.Generation,
-		Fresh:      fresh,
+		Book:               snapshot.Book,
+		ReceivedAt:         snapshot.ReceivedAt,
+		Generation:         snapshot.Generation,
+		InterestGeneration: snapshot.InterestGeneration,
+		Fresh:              fresh,
 	}, true
 }

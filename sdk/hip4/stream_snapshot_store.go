@@ -17,18 +17,22 @@ const (
 )
 
 var (
+	// ErrSnapshotCapacity indicates that storage capacity cannot admit another observation.
 	ErrSnapshotCapacity = errors.New(
 		"snapshot store capacity exceeded",
 	)
 
+	// ErrSnapshotOutOfOrder rejects a source timestamp older than the stored observation.
 	ErrSnapshotOutOfOrder = errors.New(
 		"out-of-order market snapshot",
 	)
 
+	// ErrSnapshotInactiveSession rejects publication from an obsolete physical connection.
 	ErrSnapshotInactiveSession = errors.New(
 		"snapshot belongs to an inactive session",
 	)
 
+	// ErrSnapshotSize rejects an oversized snapshot.
 	ErrSnapshotSize = errors.New(
 		"snapshot exceeds size limit",
 	)
@@ -37,13 +41,15 @@ var (
 const defaultSnapshotMaxBytes = 16 << 20
 
 type streamSnapshot struct {
-	sizeBytes  int
-	Book       OrderBook
-	ReceivedAt time.Time
-	Generation uint64
+	InterestGeneration uint64
+	sizeBytes          int
+	Book               OrderBook
+	ReceivedAt         time.Time
+	Generation         uint64
 }
 
 type streamSnapshotSession struct {
+	connected  bool
 	generation uint64
 	active     bool
 }
@@ -129,6 +135,7 @@ func (s *streamSnapshotStore) beginSession(
 
 	session.generation++
 	session.active = true
+	session.connected = false
 
 	s.sessions[network] = session
 
@@ -150,6 +157,7 @@ func (s *streamSnapshotStore) endSession(
 	}
 
 	session.active = false
+	session.connected = false
 	s.sessions[network] = session
 
 	s.notifier.publishNetwork(network)
@@ -261,6 +269,7 @@ func (s *streamSnapshotStore) put(
 	key streamSubscriptionKey,
 	generation uint64,
 	book OrderBook,
+	interest ...uint64,
 ) (bool, error) {
 	if err := validateStreamSnapshot(
 		key,
@@ -336,11 +345,16 @@ func (s *streamSnapshotStore) put(
 	s.totalBytes -= previousBytes
 	s.totalBytes += sizeBytes
 
+	interestGeneration := uint64(0)
+	if len(interest) > 0 {
+		interestGeneration = interest[0]
+	}
 	s.entries[key] = streamSnapshot{
-		sizeBytes:  sizeBytes,
-		Book:       cloneStreamOrderBook(book),
-		ReceivedAt: now,
-		Generation: generation,
+		InterestGeneration: interestGeneration,
+		sizeBytes:          sizeBytes,
+		Book:               cloneStreamOrderBook(book),
+		ReceivedAt:         now,
+		Generation:         generation,
 	}
 
 	s.notifier.publish(key)
@@ -450,4 +464,21 @@ func (s *streamSnapshotStore) bytesUsed() int {
 	defer s.mu.RUnlock()
 
 	return s.totalBytes
+}
+
+func (s *streamSnapshotStore) markConnected(network Network, generation uint64) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	session := s.sessions[network]
+	if session.active && session.generation == generation {
+		session.connected = true
+		s.sessions[network] = session
+		s.notifier.publishNetwork(network)
+	}
+}
+func (s *streamSnapshotStore) connection(network Network) (bool, uint64) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	session := s.sessions[network]
+	return session.active && session.connected, session.generation
 }

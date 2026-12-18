@@ -13,8 +13,9 @@ import (
 type MarketSubscription struct {
 	mu sync.Mutex
 
-	stream *MarketStream
-	key    streamSubscriptionKey
+	stream     *MarketStream
+	key        streamSubscriptionKey
+	generation uint64
 
 	updates <-chan struct{}
 
@@ -79,6 +80,7 @@ func (s *MarketStream) Subscribe(
 	subscription := &MarketSubscription{
 		stream:           s,
 		key:              key,
+		generation:       s.registry.interestGeneration(key),
 		updates:          updates,
 		releaseReference: releaseReference,
 		releaseWatcher:   releaseWatcher,
@@ -130,7 +132,7 @@ func (s *MarketSubscription) Latest() (
 		return MarketObservation{}, false
 	}
 
-	return s.stream.latestObservation(s.key)
+	return s.stream.registry.latest(s.key, s.generation)
 }
 
 // Close releases consumer-owned resources.

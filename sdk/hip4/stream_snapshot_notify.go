@@ -9,6 +9,7 @@ import (
 
 const defaultSnapshotMaxWatchers = 1000
 
+// ErrSnapshotWatcherCapacity bounds coalesced notification consumers.
 var ErrSnapshotWatcherCapacity = errors.New(
 	"snapshot watcher capacity exceeded",
 )

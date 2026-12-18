@@ -22,10 +22,17 @@ type streamIncomingMessage struct {
 
 // streamDynamicOnce owns one physical connection.
 // Desired subscriptions may change throughout its lifetime.
-func (c *StreamClient) streamDynamicOnce(
+func (c *StreamClient) streamDynamicOnce(ctx context.Context, registry *streamRegistry, onBook func(OutcomeEncoding, OrderBook) error) error {
+	if onBook == nil {
+		return fmt.Errorf("order book handler is required")
+	}
+	return c.streamDynamicOnceInterested(ctx, registry, func(e OutcomeEncoding, _ uint64, b OrderBook) error { return onBook(e, b) })
+}
+func (c *StreamClient) streamDynamicOnceInterested(
 	ctx context.Context,
 	registry *streamRegistry,
-	onBook func(OutcomeEncoding, OrderBook) error,
+	onBook func(OutcomeEncoding, uint64, OrderBook) error,
+	connected ...func(),
 ) error {
 	if ctx == nil {
 		return fmt.Errorf("context is required")
@@ -59,6 +66,9 @@ func (c *StreamClient) streamDynamicOnce(
 	}
 
 	defer managed.Close()
+	for _, notify := range connected {
+		notify()
+	}
 
 	incoming := make(
 		chan streamIncomingMessage,
@@ -153,7 +163,7 @@ func (c *StreamClient) streamDynamicOnce(
 				return message.err
 			}
 
-			if err := c.handleDynamicMessage(
+			if err := c.handleDynamicMessageInterested(
 				sessionCtx,
 				registry,
 				state,
@@ -237,8 +247,8 @@ func (c *StreamClient) reconcileDynamic(
 	registry *streamRegistry,
 	state *streamSubscriptionState,
 ) error {
-	operation, exists, err := state.nextOperation(
-		registry.desired(c.network),
+	operation, exists, err := state.nextInterestOperation(
+		registry.desiredInterests(c.network),
 	)
 	if err != nil {
 		return err
@@ -262,6 +272,7 @@ func (c *StreamClient) reconcileDynamic(
 			ctx,
 			operation.encoding,
 			deadline,
+			operation.generation,
 		)
 
 		// Another session may have acquired capacity
@@ -301,12 +312,15 @@ func (c *StreamClient) reconcileDynamic(
 	return nil
 }
 
-func (c *StreamClient) handleDynamicMessage(
+func (c *StreamClient) handleDynamicMessage(ctx context.Context, registry *streamRegistry, state *streamSubscriptionState, envelope streamEnvelope, onBook func(OutcomeEncoding, OrderBook) error) error {
+	return c.handleDynamicMessageInterested(ctx, registry, state, envelope, func(e OutcomeEncoding, _ uint64, b OrderBook) error { return onBook(e, b) })
+}
+func (c *StreamClient) handleDynamicMessageInterested(
 	ctx context.Context,
 	registry *streamRegistry,
 	state *streamSubscriptionState,
 	envelope streamEnvelope,
-	onBook func(OutcomeEncoding, OrderBook) error,
+	onBook func(OutcomeEncoding, uint64, OrderBook) error,
 ) error {
 	switch envelope.Channel {
 	case streamChannelAck:
@@ -317,6 +331,15 @@ func (c *StreamClient) handleDynamicMessage(
 				"decode dynamic acknowledgement",
 				err,
 			)
+		}
+
+		if entry := state.entries[ack.Subscription.Coin]; entry != nil {
+			current := registry.interestGeneration(streamSubscriptionKey{Network: c.network, Encoding: entry.encoding})
+			if current != 0 && current != entry.interestGeneration {
+				return ErrStreamInterestChanged
+			}
+		} else if _, retired := state.retired[ack.Subscription.Coin]; retired {
+			return nil
 		}
 
 		if err := state.acknowledge(
@@ -358,7 +381,8 @@ func (c *StreamClient) handleDynamicMessage(
 			Encoding: encoding,
 		}
 
-		if registry.referenceCount(key) == 0 {
+		interest := state.entries[book.Coin].interestGeneration
+		if registry.interestGeneration(key) != interest {
 			return nil
 		}
 
@@ -366,7 +390,7 @@ func (c *StreamClient) handleDynamicMessage(
 			return err
 		}
 
-		if err := onBook(encoding, book); err != nil {
+		if err := onBook(encoding, interest, book); err != nil {
 			return newStreamFailure(
 				streamFailureConsumer,
 				"deliver dynamic order book",

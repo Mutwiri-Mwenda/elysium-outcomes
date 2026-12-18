@@ -6,23 +6,36 @@ import (
 )
 
 const (
+	// MainnetWSURL is the official mainnet public WebSocket endpoint.
 	MainnetWSURL = "wss://api.hyperliquid.xyz/ws"
+	// TestnetWSURL is the official testnet public WebSocket endpoint.
 	TestnetWSURL = "wss://api.hyperliquid-testnet.xyz/ws"
 
+	// DefaultStreamConnectTimeout bounds a WebSocket handshake.
 	DefaultStreamConnectTimeout = 10 * time.Second
-	DefaultStreamReadTimeout    = 45 * time.Second
-	DefaultStreamWriteTimeout   = 5 * time.Second
+	// DefaultStreamReadTimeout bounds waiting for the next upstream message.
+	DefaultStreamReadTimeout = 45 * time.Second
+	// DefaultStreamWriteTimeout bounds an upstream WebSocket write.
+	DefaultStreamWriteTimeout = 5 * time.Second
+	// DefaultStreamMaxMessageSize bounds an upstream message to one MiB.
 	DefaultStreamMaxMessageSize = 1 << 20
 )
 
+// StreamConfig configures a public, read-only WebSocket client; zero limits select defaults.
 type StreamConfig struct {
-	Network        Network
+	// Network identifies the source network.
+	Network Network
+	// ConnectTimeout bounds the connection handshake.
 	ConnectTimeout time.Duration
-	ReadTimeout    time.Duration
-	WriteTimeout   time.Duration
+	// ReadTimeout bounds an upstream read.
+	ReadTimeout time.Duration
+	// WriteTimeout bounds an upstream write.
+	WriteTimeout time.Duration
+	// MaxMessageSize bounds an upstream message in bytes.
 	MaxMessageSize int64
 }
 
+// StreamClient reads public market data using process-shared admission; it never signs or submits orders.
 type StreamClient struct {
 	network        Network
 	endpoint       string
@@ -33,6 +46,7 @@ type StreamClient struct {
 	admission      *streamAdmission
 }
 
+// NewStreamClient validates configuration without opening a connection.
 func NewStreamClient(cfg StreamConfig) (*StreamClient, error) {
 	var endpoint string
 
@@ -89,10 +103,12 @@ func NewStreamClient(cfg StreamConfig) (*StreamClient, error) {
 	}, nil
 }
 
+// Network identifies the source network.
 func (c *StreamClient) Network() Network {
 	return c.network
 }
 
+// Endpoint returns the official WebSocket endpoint.
 func (c *StreamClient) Endpoint() string {
 	return c.endpoint
 }

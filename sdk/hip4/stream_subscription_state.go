@@ -15,25 +15,29 @@ const (
 	streamUnsubscribePending
 )
 
+// ErrStreamInvalidTransition rejects an invalid physical subscription state transition.
 var ErrStreamInvalidTransition = errors.New(
 	"invalid stream subscription transition",
 )
 
+// ErrStreamAcknowledgementTimeout indicates that the expected subscription acknowledgement expired.
 var ErrStreamAcknowledgementTimeout = errors.New(
 	"stream acknowledgement timeout",
 )
 
 type streamPhysicalSubscription struct {
-	encoding OutcomeEncoding
-	phase    streamSubscriptionPhase
-	deadline time.Time
-	release  func()
+	encoding           OutcomeEncoding
+	interestGeneration uint64
+	phase              streamSubscriptionPhase
+	deadline           time.Time
+	release            func()
 }
 
 type streamSubscriptionState struct {
 	admission *streamAdmission
 	entries   map[Coin]*streamPhysicalSubscription
 	closed    bool
+	retired   map[Coin]OutcomeEncoding
 }
 
 func newStreamSubscriptionState(
@@ -45,6 +49,7 @@ func newStreamSubscriptionState(
 
 	return &streamSubscriptionState{
 		admission: admission,
+		retired:   make(map[Coin]OutcomeEncoding),
 		entries: make(
 			map[Coin]*streamPhysicalSubscription,
 		),
@@ -55,6 +60,7 @@ func (s *streamSubscriptionState) beginSubscribe(
 	ctx context.Context,
 	encoding OutcomeEncoding,
 	deadline time.Time,
+	interest ...uint64,
 ) ([]byte, error) {
 	if s.closed {
 		return nil, ErrStreamInvalidTransition
@@ -73,6 +79,9 @@ func (s *streamSubscriptionState) beginSubscribe(
 		return nil, err
 	}
 
+	if _, retired := s.retired[coin]; retired {
+		return nil, ErrStreamInterestChanged
+	}
 	if _, exists := s.entries[coin]; exists {
 		return nil, ErrStreamInvalidTransition
 	}
@@ -90,11 +99,16 @@ func (s *streamSubscriptionState) beginSubscribe(
 		return nil, err
 	}
 
+	generation := uint64(0)
+	if len(interest) > 0 {
+		generation = interest[0]
+	}
 	s.entries[coin] = &streamPhysicalSubscription{
-		encoding: encoding,
-		phase:    streamSubscribePending,
-		deadline: deadline,
-		release:  release,
+		interestGeneration: generation,
+		encoding:           encoding,
+		phase:              streamSubscribePending,
+		deadline:           deadline,
+		release:            release,
 	}
 
 	return request, nil
@@ -181,6 +195,7 @@ func (s *streamSubscriptionState) acknowledge(
 		}
 
 		delete(s.entries, coin)
+		s.retired[coin] = entry.encoding
 		entry.release()
 
 	default:
@@ -216,6 +231,9 @@ func (s *streamSubscriptionState) route(
 	entry, exists := s.entries[coin]
 
 	if !exists {
+		if encoding, retired := s.retired[coin]; retired {
+			return encoding, false, nil
+		}
 		return 0, false,
 			ErrStreamUnexpectedSubscription
 	}

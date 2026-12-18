@@ -6,8 +6,9 @@ import (
 )
 
 type streamSubscriptionOperation struct {
-	method   string
-	encoding OutcomeEncoding
+	method     string
+	encoding   OutcomeEncoding
+	generation uint64
 }
 
 // nextOperation compares desired subscriptions with
@@ -18,6 +19,13 @@ type streamSubscriptionOperation struct {
 func (s *streamSubscriptionState) nextOperation(
 	desired []OutcomeEncoding,
 ) (streamSubscriptionOperation, bool, error) {
+	interests := make([]streamInterest, 0, len(desired))
+	for _, encoding := range desired {
+		interests = append(interests, streamInterest{encoding: encoding})
+	}
+	return s.nextInterestOperation(interests)
+}
+func (s *streamSubscriptionState) nextInterestOperation(desired []streamInterest) (streamSubscriptionOperation, bool, error) {
 	var operation streamSubscriptionOperation
 
 	if s.closed {
@@ -28,17 +36,29 @@ func (s *streamSubscriptionState) nextOperation(
 		return operation, false, ErrStreamDesiredCapacity
 	}
 
-	wanted := make(map[Coin]OutcomeEncoding, len(desired))
+	wanted := make(map[Coin]streamInterest, len(desired))
 
-	for _, encoding := range desired {
-		coin, err := encoding.Coin()
+	for _, interest := range desired {
+		coin, err := interest.encoding.Coin()
 		if err != nil {
 			return operation, false, err
 		}
 
-		wanted[coin] = encoding
+		wanted[coin] = interest
 	}
 
+	// Acknowledgements carry no local epoch. Reusing a coin on this connection cannot attribute delayed messages safely.
+	for coin, interest := range wanted {
+		if entry := s.entries[coin]; entry != nil && entry.interestGeneration != interest.generation {
+			return operation, false, ErrStreamInterestChanged
+		}
+		if _, retired := s.retired[coin]; retired {
+			return operation, false, ErrStreamInterestChanged
+		}
+	}
+	if len(s.retired) >= defaultStreamMaxDesiredSubscriptions {
+		return operation, false, ErrStreamInterestChanged
+	}
 	// Prioritize removing subscriptions that no
 	// longer have interested consumers.
 	removals := make([]OutcomeEncoding, 0)
@@ -77,9 +97,9 @@ func (s *streamSubscriptionState) nextOperation(
 
 	additions := make([]OutcomeEncoding, 0)
 
-	for coin, encoding := range wanted {
+	for coin, interest := range wanted {
 		if _, exists := s.entries[coin]; !exists {
-			additions = append(additions, encoding)
+			additions = append(additions, interest.encoding)
 		}
 	}
 
@@ -89,8 +109,9 @@ func (s *streamSubscriptionState) nextOperation(
 
 	if len(additions) > 0 {
 		return streamSubscriptionOperation{
-			method:   streamMethodSubscribe,
-			encoding: additions[0],
+			method:     streamMethodSubscribe,
+			encoding:   additions[0],
+			generation: wanted[mustStreamCoin(additions[0])].generation,
 		}, true, nil
 	}
 
@@ -110,3 +131,5 @@ func (o streamSubscriptionOperation) validate() error {
 	_, err := o.encoding.Coin()
 	return err
 }
+
+func mustStreamCoin(encoding OutcomeEncoding) Coin { coin, _ := encoding.Coin(); return coin }

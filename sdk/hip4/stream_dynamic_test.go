@@ -43,7 +43,6 @@ func TestStreamDynamicLifecycle(t *testing.T) {
 			expected := []string{
 				streamMethodSubscribe,
 				streamMethodUnsubscribe,
-				streamMethodSubscribe,
 			}
 
 			for _, method := range expected {
@@ -182,7 +181,7 @@ func TestStreamDynamicLifecycle(t *testing.T) {
 		<-ctx.Done()
 	}()
 
-	stop := errors.New("dynamic lifecycle verified")
+	stop := ErrStreamInterestChanged
 	received := 0
 
 	err = client.streamDynamicOnce(
@@ -228,16 +227,16 @@ func TestStreamDynamicLifecycle(t *testing.T) {
 		t.Fatalf("unexpected session result: %v", err)
 	}
 
-	if received != 2 {
-		t.Fatalf("expected two snapshots, got %d", received)
+	if received != 1 {
+		t.Fatalf("expected one snapshot before conservative reconnect, got %d", received)
 	}
 
 	if connections.Load() != 1 {
 		t.Fatal("dynamic lifecycle opened extra connections")
 	}
 
-	if operations.Load() != 3 {
-		t.Fatal("expected exactly three subscription operations")
+	if operations.Load() != 2 {
+		t.Fatal("expected subscribe and unsubscribe before reconnect")
 	}
 
 	if client.admission.connections.InFlight() != 0 {

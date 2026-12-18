@@ -144,11 +144,9 @@ func TestStreamReconcileLifecycle(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	expectOperation(
-		desired,
-		streamMethodSubscribe,
-		encoding,
-	)
+	if _, _, err := state.nextOperation(desired); !errors.Is(err, ErrStreamInterestChanged) {
+		t.Fatalf("same-connection reuse must reconnect: %v", err)
+	}
 
 	if admission.subscriptions.InFlight() != 0 {
 		t.Fatal("unsubscribe ACK leaked permit")

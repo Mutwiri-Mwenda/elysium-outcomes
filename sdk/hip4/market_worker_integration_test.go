@@ -48,6 +48,7 @@ func newMarketIntegrationStream(
 		t.Fatal(err)
 	}
 
+	registry.store = stream.store
 	stream.registry = registry
 
 	stream.store.now = func() time.Time {

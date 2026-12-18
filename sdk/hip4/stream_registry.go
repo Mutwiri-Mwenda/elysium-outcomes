@@ -13,10 +13,12 @@ const (
 	defaultStreamMaxDesiredSubscriptions = 200
 )
 
+// ErrStreamReferenceCapacity bounds total consumer references.
 var ErrStreamReferenceCapacity = errors.New(
 	"stream reference capacity exhausted",
 )
 
+// ErrStreamDesiredCapacity bounds distinct interested books.
 var ErrStreamDesiredCapacity = errors.New(
 	"desired stream subscription capacity exhausted",
 )
@@ -28,6 +30,7 @@ type streamSubscriptionKey struct {
 
 type streamRegistryEntry struct {
 	references int
+	generation uint64
 }
 
 // streamRegistry tracks consumer interest independently
@@ -38,6 +41,9 @@ type streamRegistry struct {
 	entries    map[streamSubscriptionKey]*streamRegistryEntry
 	references int
 	changed    chan struct{}
+	generation uint64
+	capacity   int
+	store      *streamSnapshotStore
 }
 
 func newStreamRegistry(
@@ -51,7 +57,8 @@ func newStreamRegistry(
 		entries: make(
 			map[streamSubscriptionKey]*streamRegistryEntry,
 		),
-		changed: make(chan struct{}, 1),
+		changed:  make(chan struct{}, 1),
+		capacity: defaultStreamMaxDesiredSubscriptions,
 	}, nil
 }
 
@@ -101,11 +108,15 @@ func (r *streamRegistry) acquire(
 	entry, exists := r.entries[key]
 
 	if !exists {
-		if len(r.entries) >= defaultStreamMaxDesiredSubscriptions {
+		if len(r.entries) >= r.capacity {
 			return nil, ErrStreamDesiredCapacity
 		}
 
-		entry = &streamRegistryEntry{}
+		if r.generation == ^uint64(0) {
+			return nil, ErrStreamInterestGenerationExhausted
+		}
+		r.generation++
+		entry = &streamRegistryEntry{generation: r.generation}
 		r.entries[key] = entry
 	}
 
@@ -141,6 +152,9 @@ func (r *streamRegistry) release(
 
 	if entry.references == 0 {
 		delete(r.entries, key)
+		if r.store != nil {
+			r.store.remove(key)
+		}
 		r.notifyChanged()
 	}
 }

@@ -65,6 +65,15 @@ func (c *StreamClient) streamSnapshotSession(
 		return err
 	}
 
+	registry.mu.Lock()
+	if registry.store == nil {
+		registry.store = store
+	}
+	if registry.store != store {
+		registry.mu.Unlock()
+		return fmt.Errorf("registry already owns another snapshot store")
+	}
+	registry.mu.Unlock()
 	generation, err := store.beginSession(c.network)
 	if err != nil {
 		return err
@@ -72,11 +81,12 @@ func (c *StreamClient) streamSnapshotSession(
 
 	defer store.endSession(c.network, generation)
 
-	return c.streamDynamicOnce(
+	return c.streamDynamicOnceInterested(
 		ctx,
 		registry,
 		func(
 			encoding OutcomeEncoding,
+			interest uint64,
 			book OrderBook,
 		) error {
 			key := streamSubscriptionKey{
@@ -84,15 +94,10 @@ func (c *StreamClient) streamSnapshotSession(
 				Encoding: encoding,
 			}
 
-			if registry.referenceCount(key) == 0 {
+			_, err := registry.publish(key, interest, generation, book)
+			if errors.Is(err, ErrStreamInterestChanged) || errors.Is(err, ErrSnapshotCapacity) {
 				return nil
 			}
-
-			_, err := store.put(
-				key,
-				generation,
-				book,
-			)
 
 			if errors.Is(err, ErrSnapshotOutOfOrder) ||
 				errors.Is(err, ErrSnapshotExpired) {
@@ -101,5 +106,6 @@ func (c *StreamClient) streamSnapshotSession(
 
 			return err
 		},
+		func() { store.markConnected(c.network, generation) },
 	)
 }

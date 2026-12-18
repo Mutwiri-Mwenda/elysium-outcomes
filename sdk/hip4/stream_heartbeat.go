@@ -8,6 +8,7 @@ import (
 	"github.com/coder/websocket"
 )
 
+// DefaultStreamHeartbeatInterval paces application heartbeat writes.
 const DefaultStreamHeartbeatInterval = 20 * time.Second
 
 // runHeartbeat sends periodic application-level

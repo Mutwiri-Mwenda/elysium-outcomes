@@ -8,14 +8,17 @@ import (
 const defaultSnapshotFutureTolerance = 2 * time.Second
 
 var (
+	// ErrSnapshotFutureTimestamp rejects invalid or excessively future source time.
 	ErrSnapshotFutureTimestamp = errors.New(
 		"snapshot timestamp is too far in the future",
 	)
 
+	// ErrSnapshotExpired rejects an expired source observation.
 	ErrSnapshotExpired = errors.New(
 		"upstream snapshot has expired",
 	)
 
+	// ErrSnapshotTimestampConflict rejects different content at an identical source timestamp.
 	ErrSnapshotTimestampConflict = errors.New(
 		"conflicting snapshots share a timestamp",
 	)

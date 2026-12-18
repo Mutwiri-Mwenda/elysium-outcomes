@@ -125,23 +125,12 @@ func TestStreamSubscriptionStateLifecycle(t *testing.T) {
 		t.Fatal("permit not released after unsubscribe ACK")
 	}
 
-	_, _, err = state.route(coin)
-
-	if !errors.Is(err, ErrStreamUnexpectedSubscription) {
-		t.Fatalf("expected unknown subscription: %v", err)
+	_, deliver, err = state.route(coin)
+	if err != nil || deliver {
+		t.Fatalf("retired coin must discard delayed books: %v", err)
 	}
-
-	// Resubscribe after acknowledgement.
-	if _, err := state.beginSubscribe(
-		ctx,
-		encoding,
-		deadline,
-	); err != nil {
-		t.Fatal(err)
-	}
-
-	if admission.subscriptions.InFlight() != 1 {
-		t.Fatal("resubscribe did not reserve permit")
+	if _, err := state.beginSubscribe(ctx, encoding, deadline); !errors.Is(err, ErrStreamInterestChanged) {
+		t.Fatalf("retired coin reused: %v", err)
 	}
 
 	state.releaseAfterConnectionClosed()

@@ -75,22 +75,42 @@ func (s *MarketStream) runNetworkWorker(
 		)
 	}
 
-	return runMarketWorker(
-		ctx,
-		network,
-		s.registry,
-		func(ctx context.Context) error {
-			s.setWorkerStatus(
-				network,
-				MarketWorkerRunning,
-				nil,
-			)
-
-			return client.streamSnapshots(
-				ctx,
-				s.registry,
-				s.store,
-			)
-		},
-	)
+	for {
+		s.setWorkerStatus(network, MarketWorkerWaiting, nil)
+		err := runMarketWorker(ctx, network, s.registry, func(ctx context.Context) error {
+			session, cancel := context.WithCancel(ctx)
+			done := make(chan struct{})
+			go func() {
+				defer close(done)
+				ticker := time.NewTicker(marketWorkerInterestInterval)
+				defer ticker.Stop()
+				for {
+					select {
+					case <-session.Done():
+						return
+					case <-ticker.C:
+						if len(s.registry.desired(network)) == 0 {
+							cancel()
+							return
+						}
+					}
+				}
+			}()
+			s.setWorkerStatus(network, MarketWorkerRunning, nil)
+			err := client.streamSnapshots(session, s.registry, s.store)
+			idle := ctx.Err() == nil && session.Err() != nil
+			cancel()
+			<-done
+			if idle {
+				return nil
+			}
+			return err
+		})
+		if err != nil || ctx.Err() != nil {
+			if ctx.Err() != nil {
+				return ctx.Err()
+			}
+			return err
+		}
+	}
 }

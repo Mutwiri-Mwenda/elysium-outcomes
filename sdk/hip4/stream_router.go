@@ -2,6 +2,7 @@ package hip4
 
 import "errors"
 
+// ErrStreamUnexpectedSubscription rejects data outside the physical subscription set.
 var ErrStreamUnexpectedSubscription = errors.New(
 	"received data for an unexpected subscription",
 )

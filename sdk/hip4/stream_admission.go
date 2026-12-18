@@ -18,18 +18,22 @@ const (
 )
 
 var (
+	// ErrStreamConnectionCapacity indicates that the process connection limit is occupied.
 	ErrStreamConnectionCapacity = errors.New(
 		"stream connection capacity exhausted",
 	)
 
+	// ErrStreamConnectionRate indicates that the process connection-attempt budget is exhausted.
 	ErrStreamConnectionRate = errors.New(
 		"stream connection rate exhausted",
 	)
 
+	// ErrStreamSubscriptionCapacity indicates that physical subscription capacity is occupied.
 	ErrStreamSubscriptionCapacity = errors.New(
 		"stream subscription capacity exhausted",
 	)
 
+	// ErrStreamMessageRate indicates that the upstream message budget is exhausted.
 	ErrStreamMessageRate = errors.New(
 		"stream message rate exhausted",
 	)
