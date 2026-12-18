@@ -11,7 +11,14 @@ import {
   Provenance,
 } from "@/components/shell";
 import { useWallet } from "@/components/wallet";
-import { read, balanceSchema, sampleAddress } from "@/lib/api";
+import { outcomeIdentity } from "@/lib/semantics";
+import {
+  read,
+  marketSchema,
+  displaySide,
+  balanceSchema,
+  sampleAddress,
+} from "@/lib/api";
 export default function Portfolio() {
   const { network } = useNetwork();
   const wallet = useWallet();
@@ -29,6 +36,18 @@ export default function Portfolio() {
       ),
     enabled: !!submitted,
   });
+  const metadata = useQuery({
+    queryKey: ["markets", network],
+    queryFn: ({ signal }) =>
+      read(`/api/markets?network=${network}`, z.array(marketSchema), signal),
+    enabled: !!query.data?.data.some((b) => b.outcome !== undefined),
+  });
+  const outcomeLabel = (outcome: string, side?: string) => {
+    const m = metadata.data?.data.find((m) => m.id === outcome);
+    return m && (side === "0" || side === "1")
+      ? displaySide(m, m.sides[Number(side)])
+      : `Side ${side ?? "unavailable"}`;
+  };
   const rows =
     query.data?.data.filter(
       (b) =>
@@ -136,7 +155,12 @@ export default function Portfolio() {
             ))}
           </div>
           {query.data && <Provenance {...query.data} />}
-          <div className="table-scroll portfolio-table">
+          <div
+            className="table-scroll portfolio-table"
+            tabIndex={0}
+            role="region"
+            aria-label="Account balances"
+          >
             <table>
               <thead>
                 <tr>
@@ -166,8 +190,13 @@ export default function Portfolio() {
                     <td>{b.entryNotional}</td>
                     <td>
                       {b.outcome ? (
-                        <Link href={`/markets/${b.outcome}`}>
-                          #{b.outcome} · Side {b.side}
+                        <Link
+                          data-outcome={outcomeIdentity(
+                            outcomeLabel(b.outcome, b.side),
+                          )}
+                          href={`/markets/${b.outcome}?network=${network}&side=${b.side ?? 0}`}
+                        >
+                          #{b.outcome} · {outcomeLabel(b.outcome, b.side)}
                           <ArrowUpRight size={12} />
                         </Link>
                       ) : (
@@ -186,7 +215,8 @@ export default function Portfolio() {
           )}
           <p className="bottom-note">
             Reported totals and holds describe Hyperliquid account observations.
-            Spendability depends on account context.
+            Spendability depends on account context. Portfolio P&L is
+            unavailable; balances and entry notional are not P&L.
           </p>
           <div className="panel">
             <h2>Historical settlement</h2>

@@ -1,7 +1,7 @@
 name: HIP-4 Go verification
 on:
   push:
-    branches: [main, track-a/hip4-market-data, track-b/frontend, integration/**, track-c/**, track-d/**, track-ef/**]
+    branches: [main, track-a/hip4-market-data, track-b/frontend, integration/**, track-c/**, track-d/**, track-ef/**, track-ghi/**]
   pull_request:
 permissions:
   contents: read
@@ -87,6 +87,9 @@ jobs:
           npm run verify:testnet
           npm run verify:stream
           npm run verify:terminal
+          npm run verify:ghi
+          npm run verify:semantics
+          ARTIFACT_DIR="$GITHUB_WORKSPACE/integration-browser/typography" npm run verify:typography
           npm run verify:interactions
           npm run verify:browser
           npm run verify:accessibility
@@ -135,6 +138,7 @@ jobs:
           done
           HIP4_SSE_BROWSER=1 ARTIFACT_DIR="$GITHUB_WORKSPACE/realtime-browser" go test ./cmd/outcomes-api -run '^TestMarketSSEBrowserHarness$' -count=1 -timeout 120s -v
           HIP4_TERMINAL_BROWSER=1 ARTIFACT_DIR="$GITHUB_WORKSPACE/terminal-browser" go test ./cmd/outcomes-api -run '^TestTerminalBrowserHarness$' -count=1 -timeout 120s -v
+          HIP4_INTELLIGENCE_BROWSER=1 ARTIFACT_DIR="$GITHUB_WORKSPACE/ghi-browser" go test ./cmd/outcomes-api -run '^TestIntelligenceBrowserHarness$' -count=1 -timeout 210s -v
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -142,3 +146,4 @@ jobs:
           path: |
             realtime-browser
             terminal-browser
+            ghi-browser

@@ -1,4 +1,5 @@
 "use client";
+import { outcomeIdentity } from "@/lib/semantics";
 import Link from "next/link";
 import { useMarketStream } from "@/lib/use-market-stream";
 import { ProbabilityChart } from "@/components/probability-chart";
@@ -32,8 +33,15 @@ import {
 } from "@/lib/api";
 export default function Detail() {
   const { id } = useParams<{ id: string }>();
-  const { network } = useNetwork();
+  const { network, setNetwork } = useNetwork();
   const [side, setSide] = useState(0);
+  useEffect(() => {
+    const q = new URLSearchParams(location.search);
+    if (q.get("side") === "0" || q.get("side") === "1")
+      setSide(Number(q.get("side")));
+    if (q.get("network") === "mainnet" || q.get("network") === "testnet")
+      setNetwork(q.get("network")!);
+  }, [id, setNetwork]);
   const [direction, setDirection] = useState("buy");
   const [priceRequest, setPriceRequest] = useState<{
     price: string;
@@ -198,6 +206,7 @@ export default function Detail() {
                   {market.sides.map((label, i) => (
                     <button
                       key={i}
+                      data-outcome={outcomeIdentity(displaySide(market, label))}
                       aria-pressed={side === i}
                       onClick={() => setSide(i)}
                     >
@@ -295,7 +304,12 @@ export default function Detail() {
                             {String(label)}
                             <span>{b.coin}</span>
                           </h3>
-                          <div className="table-scroll">
+                          <div
+                            className="table-scroll"
+                            tabIndex={0}
+                            role="region"
+                            aria-label="Order book levels"
+                          >
                             <table>
                               <thead>
                                 <tr>
@@ -568,6 +582,7 @@ export default function Detail() {
                   {market.sides.map((label, i) => (
                     <button
                       key={i}
+                      data-outcome={outcomeIdentity(displaySide(market, label))}
                       aria-pressed={side === i}
                       onClick={() => setSide(i)}
                     >

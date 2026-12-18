@@ -1,9 +1,10 @@
-import "@fontsource/instrument-sans/400.css";
-import "@fontsource/instrument-sans/500.css";
-import "@fontsource/instrument-sans/600.css";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import type { Metadata } from "next";
 import "./globals.css";
+import "./typography.css";
 import { Providers, Header, Footer } from "@/components/shell";
 export const metadata: Metadata = {
   title: "Kataret — The future is a market.",

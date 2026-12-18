@@ -16,7 +16,12 @@ export function QuoteActivity({ book, mode }: { book?: Book; mode?: string }) {
         <span className="eyebrow">NOT EXECUTED TRADES</span>
       </div>
       {rows.length ? (
-        <div className="table-scroll">
+        <div
+          className="table-scroll"
+          tabIndex={0}
+          role="region"
+          aria-label="Quote activity"
+        >
           <table>
             <thead>
               <tr>

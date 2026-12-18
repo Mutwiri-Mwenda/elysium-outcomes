@@ -1,4 +1,5 @@
 "use client";
+import { outcomeIdentity } from "@/lib/semantics";
 import Link from "next/link";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -49,7 +50,11 @@ export function HistoricalPreview() {
       <h2>{displayMarketTitle(market)}</h2>
       <div className="preview-outcomes">
         {market.sides.map((side, i) => (
-          <span key={i} title={`Protocol label: ${side}`}>
+          <span
+            key={i}
+            data-outcome={outcomeIdentity(displaySide(market, side))}
+            title={`Protocol label: ${side}`}
+          >
             {displaySide(market, side)}
             {i === 0 && <ArrowUpRight size={16} />}
           </span>
@@ -130,7 +135,11 @@ export function FeaturedMarkets() {
               </div>
               <div className="side-labels">
                 {m.sides.map((s, i) => (
-                  <span key={i} title={`Protocol label: ${s}`}>
+                  <span
+                    key={i}
+                    data-outcome={outcomeIdentity(displaySide(m, s))}
+                    title={`Protocol label: ${s}`}
+                  >
                     {displaySide(m, s)}
                   </span>
                 ))}

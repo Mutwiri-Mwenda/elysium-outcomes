@@ -38,11 +38,19 @@ try {
   await update("0.40");
   await expect(page.getByTestId("market-stream-status")).toContainText("live");
   const before = await chart.locator("svg path").first().getAttribute("d");
+  const seriesBefore = await chart
+    .locator("svg path")
+    .first()
+    .getAttribute("stroke");
   await update("0.50");
   await expect(page.locator(".book-metrics")).toContainText("0.50");
   await expect
     .poll(() => chart.locator("svg path").first().getAttribute("d"))
     .not.toBe(before);
+  await expect(chart.locator("svg path").first()).toHaveAttribute(
+    "stroke",
+    seriesBefore,
+  );
   await page
     .getByRole("button", { name: "Use ask price 0.60", exact: true })
     .click();

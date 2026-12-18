@@ -8,6 +8,21 @@ export const marketSchema = z.object({
   quote: z.string().nullable().optional(),
   groups: z.array(z.string()),
   category: z.string(),
+  status: z
+    .enum(["unknown", "reported-settled", "observed-active"])
+    .default("unknown"),
+  questions: z
+    .array(
+      z.object({ id: z.string(), name: z.string(), description: z.string() }),
+    )
+    .default([]),
+  catalyst: z
+    .object({
+      time: z.string().datetime(),
+      kind: z.string(),
+      evidence: z.string(),
+    })
+    .optional(),
 });
 export type Market = z.infer<typeof marketSchema>;
 export const bookSchema = z
