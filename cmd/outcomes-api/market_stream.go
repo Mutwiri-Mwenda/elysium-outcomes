@@ -108,13 +108,6 @@ func (a api) serveMarketStream(w http.ResponseWriter, r *http.Request, network h
 		}
 		return controller.Flush()
 	}
-	if err := send(); err != nil || sub == nil {
-		return
-	}
-	// Notifications coalesce in the SDK. Every write has a deadline; slow clients
-	// cannot create a growing queue or block upstream readers.
-	ticker := time.NewTicker(time.Second)
-	defer ticker.Stop()
 	update := func() {
 		status, e := service.stream.Status(network)
 		event.State = "connecting"
@@ -135,7 +128,7 @@ func (a api) serveMarketStream(w http.ResponseWriter, r *http.Request, network h
 		}
 		if observation, ok := sub.Latest(); ok {
 			event.Data = bookData(observation.Book)
-			received := observation.ReceivedAt
+			received := observation.ReceivedAt.UTC()
 			event.ReceivedAt = &received
 			event.InterestGeneration = strconv.FormatUint(observation.InterestGeneration, 10)
 			event.Fresh = observation.Fresh && status.Connected
@@ -147,6 +140,17 @@ func (a api) serveMarketStream(w http.ResponseWriter, r *http.Request, network h
 			}
 		}
 	}
+	if sub != nil {
+		update()
+	}
+	if err := send(); err != nil || sub == nil || event.State == "failed" || event.State == "unavailable" {
+		return
+	}
+	// Notifications coalesce in the SDK. Every write has a deadline; slow clients
+	// cannot create a growing queue or block upstream readers.
+	ticker := time.NewTicker(time.Second)
+	defer ticker.Stop()
+
 	for {
 		select {
 		case <-ctx.Done():

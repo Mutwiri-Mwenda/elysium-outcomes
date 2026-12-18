@@ -25,22 +25,28 @@ type application struct {
 
 func newApplication(a api) *application {
 	root, stop := context.WithCancel(context.Background())
+	streamDone := make(chan struct{})
 	service := &marketStreamService{root: root, slots: make(chan struct{}, 16)}
 	if !a.fixture {
 		stream, err := hip4.NewMarketStream(hip4.MarketStreamConfig{})
 		if err == nil {
 			service.stream = sharedMarketFeed{stream}
 			go func() {
+				defer close(streamDone)
 				defer stream.Close()
 				if err := stream.Run(root); err != nil && root.Err() == nil {
 					slog.Error("market_stream_stopped", "error", err)
 				}
 			}()
+		} else {
+			close(streamDone)
 		}
+	} else {
+		close(streamDone)
 	}
 	a.marketStream = service
 	ops := newOperations(slog.Default())
-	return &application{ready: &ops.ready, active: ops.active, ingress: ops.limiter, handler: ops.handler(root, a), stopWorkers: stop}
+	return &application{ready: &ops.ready, active: ops.active, ingress: ops.limiter, handler: ops.handler(root, a), stopWorkers: func() { stop(); <-streamDone }}
 }
 func apiError(w http.ResponseWriter, status int, message string) {
 	jsonError(w, status, message)

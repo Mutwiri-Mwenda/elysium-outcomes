@@ -36,6 +36,10 @@ func TestMarketSSEBrowserHarness(t *testing.T) {
 			return
 		}
 		file := "mainnet-outcome-meta.json"
+		if request.Type != "outcomeMeta" && request.Type != "l2Book" {
+			http.Error(w, "capture unavailable", 404)
+			return
+		}
 		if request.Type == "l2Book" {
 			file = "orderbook-629580.json"
 		}
@@ -43,6 +47,15 @@ func TestMarketSSEBrowserHarness(t *testing.T) {
 		if err != nil {
 			http.Error(w, "fixture unavailable", 404)
 			return
+		}
+		if request.Type == "l2Book" {
+			var raw map[string]json.RawMessage
+			if json.Unmarshal(data, &raw) != nil {
+				http.Error(w, "invalid capture", 500)
+				return
+			}
+			raw["coin"], _ = json.Marshal(request.Coin)
+			data, _ = json.Marshal(raw)
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.Write(data)

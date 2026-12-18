@@ -19,6 +19,7 @@ import (
 )
 
 type controlledMarketFeed struct {
+	state       hip4.MarketWorkerState
 	mu          sync.Mutex
 	observation hip4.MarketObservation
 	has         bool
@@ -42,6 +43,7 @@ func (s *controlledMarketSubscription) Latest() (hip4.MarketObservation, bool) {
 	observation := s.feed.observation
 	observation.Book.Network = s.network
 	observation.Book.Coin, _ = s.encoding.Coin()
+	observation.Fresh = observation.Fresh && time.Since(observation.ReceivedAt) <= 15*time.Second
 	return observation, s.feed.has
 }
 func (s *controlledMarketSubscription) Close() {
@@ -61,7 +63,15 @@ func (f *controlledMarketFeed) Subscribe(_ context.Context, network hip4.Network
 func (f *controlledMarketFeed) Status(n hip4.Network) (hip4.MarketNetworkStatus, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	return hip4.MarketNetworkStatus{Network: n, State: hip4.MarketWorkerRunning, Connected: f.connected, ConnectionGeneration: 1}, nil
+	state := f.state
+	if state == "" {
+		state = hip4.MarketWorkerRunning
+	}
+	generation := uint64(0)
+	if f.has || f.connected {
+		generation = 1
+	}
+	return hip4.MarketNetworkStatus{Network: n, State: state, Connected: f.connected, ConnectionGeneration: generation}, nil
 }
 func (f *controlledMarketFeed) publish(book hip4.OrderBook, connected bool) {
 	f.mu.Lock()
@@ -191,5 +201,64 @@ func TestMarketSSEAdmissionAndBookShapes(t *testing.T) {
 	book.Levels[1] = nil
 	if bookData(book)["bookState"] != "empty" {
 		t.Fatal("empty book hidden")
+	}
+}
+
+type stalledStreamWriter struct {
+	header   http.Header
+	deadline time.Time
+}
+
+func (w *stalledStreamWriter) Header() http.Header       { return w.header }
+func (w *stalledStreamWriter) WriteHeader(int)           {}
+func (w *stalledStreamWriter) Write([]byte) (int, error) { return 0, io.ErrClosedPipe }
+func (w *stalledStreamWriter) SetWriteDeadline(deadline time.Time) error {
+	w.deadline = deadline
+	return nil
+}
+func (w *stalledStreamWriter) Flush() {}
+func TestMarketSSEStalledWriterReleasesResources(t *testing.T) {
+	feed := &controlledMarketFeed{}
+	service := &marketStreamService{root: context.Background(), stream: feed, slots: make(chan struct{}, 1)}
+	writer := &stalledStreamWriter{header: make(http.Header)}
+	api{marketStream: service}.serveMarketStream(writer, httptest.NewRequest("GET", "/api/markets/11074/book/1/stream", nil), hip4.Testnet)
+	if writer.deadline.IsZero() || time.Until(writer.deadline) > 5*time.Second {
+		t.Fatal("SSE write not bounded")
+	}
+	if feed.closed.Load() != 1 || len(service.slots) != 0 {
+		t.Fatal("stalled writer retained resources")
+	}
+}
+func TestMarketSSEInitialStaleAndTerminalState(t *testing.T) {
+	for _, state := range []hip4.MarketWorkerState{hip4.MarketWorkerRunning, hip4.MarketWorkerFailed} {
+		t.Run(string(state), func(t *testing.T) {
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			feed := &controlledMarketFeed{state: state}
+			feed.publish(controlledBook("0.40"), state != hip4.MarketWorkerFailed)
+			feed.mu.Lock()
+			feed.observation.ReceivedAt = time.Now().Add(-time.Minute)
+			feed.mu.Unlock()
+			service := &marketStreamService{root: ctx, stream: feed, slots: make(chan struct{}, 1)}
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				api{marketStream: service}.serveMarketStream(w, r, hip4.Testnet)
+			}))
+			defer server.Close()
+			response, err := http.Get(server.URL + "/api/markets/11074/book/1/stream")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer response.Body.Close()
+			event := readMarketEvent(t, bufio.NewReader(response.Body))
+			expected := "stale"
+			if state == hip4.MarketWorkerFailed {
+				expected = "failed"
+			}
+			if event.State != expected || event.Fresh || event.Data == nil {
+				t.Fatalf("cached observation misrepresented %+v", event)
+			}
+			cancel()
+			response.Body.Close()
+		})
 	}
 }
