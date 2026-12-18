@@ -215,7 +215,9 @@ func (c *Client) NativeUserFills(ctx context.Context, owner Address) ([]NativeFi
 	return *rows, nil
 }
 
-// NativeAccountRole reads the native owner role through the client's shared admission budget.
+// NativeAccountRole reads the native owner role through shared admission.
+// The documented cost is 60 units, requiring a rebalanced limiter whose burst
+// admits 60; the default 40-unit burst fails closed.
 func (c *Client) NativeAccountRole(ctx context.Context, owner Address) (string, error) {
 	if err := owner.Validate(); err != nil {
 		return "", err

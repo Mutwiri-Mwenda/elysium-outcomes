@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log/slog"
 	"net"
@@ -14,6 +15,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Mutwiri-Mwenda/elysium-outcomes/internal/markethistory"
 	"github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4"
 )
 
@@ -70,10 +72,48 @@ func TestMarketSSEBrowserHarness(t *testing.T) {
 		defer client.CloseIdleConnections()
 		clients[network] = client
 	}
-	service := &marketStreamService{root: root, stream: feed, slots: make(chan struct{}, 16)}
+	var history *markethistory.Store
+	terminal := os.Getenv("HIP4_TERMINAL_BROWSER") == "1"
+	if terminal {
+		clock := time.Now().Add(-10 * time.Minute)
+		liveClock := false
+		var err error
+		history, err = markethistory.Open(t.TempDir(), "controlled_test", func() time.Time {
+			if liveClock {
+				return time.Now()
+			}
+			return clock
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer history.Close()
+		for i := 0; i < 60; i++ {
+			for _, network := range []hip4.Network{hip4.Mainnet, hip4.Testnet} {
+				for _, encoding := range []hip4.OutcomeEncoding{629580, 629581, 629590} {
+					book := controlledBook(hip4.Decimal(fmt.Sprintf("0.%02d", 30+i%15)))
+					book.Network = network
+					book.Coin, _ = encoding.Coin()
+					book.Time = uint64(clock.UnixMilli())
+					book.Levels[1] = []hip4.BookLevel{{Price: "0.50", Quantity: "3", OrderCount: 1}, {Price: "0.60", Quantity: "2", OrderCount: 1}}
+					if err := history.Record(network, encoding, hip4.MarketObservation{Book: book, ReceivedAt: clock, Fresh: true, Generation: 1, InterestGeneration: 1}); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			clock = clock.Add(10 * time.Second)
+		}
+		liveClock = true
+	}
+	service := &marketStreamService{root: root, history: history, stream: feed, slots: make(chan struct{}, 16)}
 	ops := newOperations(slog.New(slog.NewTextHandler(io.Discard, nil)))
-	handler := ops.handler(root, api{clients: clients, marketStream: service})
-	listener, err := net.Listen("tcp", "127.0.0.1:8080")
+	handler := ops.handler(root, api{clients: clients, marketStream: service, history: history})
+	listener, err := net.Listen("tcp", func() string {
+		if addr := os.Getenv("HIP4_SSE_API_ADDR"); addr != "" {
+			return addr
+		}
+		return "127.0.0.1:8080"
+	}())
 	if err != nil {
 		t.Fatal("test requires a free API port; no process stopped: ", err)
 	}
@@ -84,7 +124,20 @@ func TestMarketSSEBrowserHarness(t *testing.T) {
 				http.Error(w, "invalid controlled price", 400)
 				return
 			}
-			feed.publish(controlledBook(hip4.Decimal(price)), r.URL.Query().Get("connected") != "false")
+			book := controlledBook(hip4.Decimal(price))
+			if terminal {
+				book.Levels[0] = []hip4.BookLevel{{Price: hip4.Decimal(price), Quantity: "3", OrderCount: 1}, {Price: "0.30", Quantity: "10", OrderCount: 1}}
+				book.Levels[1] = []hip4.BookLevel{{Price: "0.50", Quantity: "3", OrderCount: 1}, {Price: "0.60", Quantity: "2", OrderCount: 1}}
+				switch r.URL.Query().Get("shape") {
+				case "empty":
+					book.Levels = [2][]hip4.BookLevel{}
+				case "one-sided":
+					book.Levels[1] = nil
+				case "crossed":
+					book.Levels[0][0].Price = "0.80"
+				}
+			}
+			feed.publish(book, r.URL.Query().Get("connected") != "false")
 			w.Write([]byte("ok"))
 			return
 		}
@@ -95,7 +148,11 @@ func TestMarketSSEBrowserHarness(t *testing.T) {
 	defer func() { cancel(); server.Close() }()
 	ctx, stop := context.WithTimeout(context.Background(), 100*time.Second)
 	defer stop()
-	command := exec.CommandContext(ctx, "node", "realtime-network.mjs")
+	script := "realtime-network.mjs"
+	if terminal {
+		script = "terminal-network.mjs"
+	}
+	command := exec.CommandContext(ctx, "node", script)
 	command.Dir = "../../frontend"
 	command.Env = os.Environ()
 	output, err := command.CombinedOutput()
@@ -104,4 +161,12 @@ func TestMarketSSEBrowserHarness(t *testing.T) {
 		t.Fatal(err)
 	}
 	cancel()
+}
+
+func TestTerminalBrowserHarness(t *testing.T) {
+	if os.Getenv("HIP4_TERMINAL_BROWSER") != "1" {
+		t.Skip("built terminal browser integration disabled")
+	}
+	t.Setenv("HIP4_SSE_BROWSER", "1")
+	TestMarketSSEBrowserHarness(t)
 }

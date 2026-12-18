@@ -26,7 +26,7 @@ type application struct {
 func newApplication(a api) *application {
 	root, stop := context.WithCancel(context.Background())
 	streamDone := make(chan struct{})
-	service := &marketStreamService{root: root, slots: make(chan struct{}, 16)}
+	service := &marketStreamService{history: a.history, root: root, slots: make(chan struct{}, 16)}
 	if !a.fixture {
 		stream, err := hip4.NewMarketStream(hip4.MarketStreamConfig{})
 		if err == nil {
@@ -46,6 +46,7 @@ func newApplication(a api) *application {
 	}
 	a.marketStream = service
 	ops := newOperations(slog.Default())
+	a.nativeHistoryCache = ops.cache
 	return &application{ready: &ops.ready, active: ops.active, ingress: ops.limiter, handler: ops.handler(root, a), stopWorkers: func() { stop(); <-streamDone }}
 }
 func apiError(w http.ResponseWriter, status int, message string) {

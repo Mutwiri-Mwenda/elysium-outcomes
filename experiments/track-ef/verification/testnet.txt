@@ -1,0 +1,20 @@
+
+> kataret-web@0.1.0 verify:testnet
+> node --experimental-strip-types --test testnet-signing.test.mjs && node testnet.mjs
+
+(node:26268) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26268) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/kataret-track-ef/frontend/src/lib/testnet.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/kataret-track-ef/frontend/package.json.
+✔ canonical native testnet signing and cancellation retain exact client identity (9.430917ms)
+✔ approval, network, owner, domain, expiry, action and schema cannot be altered (1.187083ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95.7345
+Closed approval gate plus MOCKED native wallet signing/order/cancel/reconciliation, Phantom refusal, immutable client identity and racing fills passed. No real signatures or exchange requests.

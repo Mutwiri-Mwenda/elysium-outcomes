@@ -1,0 +1,57 @@
+{
+  "capturedAt": "2026-12-18T07:13:09.560325+00:00",
+  "boundedReadOnlyResearch": true,
+  "results": [
+    {
+      "network": "testnet",
+      "request": {
+        "type": "candleSnapshot",
+        "req": {
+          "coin": "#110740",
+          "interval": "1h",
+          "startTime": 1797491588660,
+          "endTime": 1797577988660
+        }
+      },
+      "status": 200,
+      "bytes": 2,
+      "responseFile": "experiments/track-ef/testnet-candle-probe.json",
+      "responsePreview": "[]",
+      "reservedResearchWeight": 104
+    },
+    {
+      "network": "mainnet",
+      "request": {
+        "type": "candleSnapshot",
+        "req": {
+          "coin": "#629580",
+          "interval": "1h",
+          "startTime": 1797491588660,
+          "endTime": 1797577988660
+        }
+      },
+      "status": 500,
+      "bytes": 4,
+      "responseFile": "experiments/track-ef/mainnet-candle-probe.json",
+      "responsePreview": "null",
+      "reservedResearchWeight": 104
+    },
+    {
+      "network": "mainnet",
+      "identityEvidence": "current outcomeMeta via existing shared application API; outcome 67577 with reported template time 20261218-0800",
+      "request": {
+        "type": "candleSnapshot",
+        "req": {
+          "coin": "#675770",
+          "interval": "1h",
+          "startTime": 1797492807885,
+          "endTime": 1797579207885
+        }
+      },
+      "status": 200,
+      "bytes": 127,
+      "responseFile": "experiments/track-ef/current-mainnet-candle-probe.json",
+      "reservedResearchWeight": 104
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+
+> kataret-web@0.1.0 verify:native
+> node native-preparation.mjs
+
+Exact offline drafts, immutable network/side preview, invalid input and zero signatures/writes passed.
