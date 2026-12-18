@@ -1209,6 +1209,9 @@ export function SignalCard({
     >
       <div className="signal-meta">
         <span className="signal-type">{labels[s.type] || s.type}</span>
+        {s.source === "controlled_test" && (
+          <span className="signal-type">Controlled test scenario</span>
+        )}
         <span>{s.market.category}</span>
         <time dateTime={s.createdAt}>
           {new Date(s.createdAt).toUTCString()}
