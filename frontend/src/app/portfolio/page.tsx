@@ -155,7 +155,12 @@ export default function Portfolio() {
             ))}
           </div>
           {query.data && <Provenance {...query.data} />}
-          <div className="table-scroll portfolio-table">
+          <div
+            className="table-scroll portfolio-table"
+            tabIndex={0}
+            role="region"
+            aria-label="Account balances"
+          >
             <table>
               <thead>
                 <tr>

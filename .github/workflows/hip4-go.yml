@@ -89,6 +89,7 @@ jobs:
           npm run verify:terminal
           npm run verify:ghi
           npm run verify:semantics
+          ARTIFACT_DIR="$GITHUB_WORKSPACE/integration-browser/typography" npm run verify:typography
           npm run verify:interactions
           npm run verify:browser
           npm run verify:accessibility

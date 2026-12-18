@@ -1,0 +1,2284 @@
+[
+  {
+    "name": "landing",
+    "width": 1440,
+    "metrics": {
+      "body": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "14px",
+        "weight": "400",
+        "lineHeight": "21px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "heading": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "110.88px",
+        "weight": "400",
+        "lineHeight": "109.771px",
+        "spacing": "-7.2072px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": null,
+      "outcome": null,
+      "overflow": false,
+      "tiny": [
+        {
+          "text": "Your curiosity. A world of outcomes.",
+          "class": "hero-caption",
+          "size": "12px"
+        },
+        {
+          "text": "THE OUTCOME IS OPEN.",
+          "class": "visual-label",
+          "size": "9px"
+        },
+        {
+          "text": "HISTORICAL MARKET",
+          "class": "",
+          "size": "9px"
+        },
+        {
+          "text": "View market ↗",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "EXPLORE WHAT’S POSSIBLE ↗",
+          "class": "visual-coordinate",
+          "size": "9px"
+        },
+        {
+          "text": "DISCOVER A DIFFERENT PERSPECTIVE",
+          "class": "eyebrow",
+          "size": "10px"
+        },
+        {
+          "text": "All markets",
+          "class": "selected",
+          "size": "12px"
+        },
+        {
+          "text": "Crypto",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "Sports",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "Other",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "MARKET / QUESTION",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "OUTCOMES",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "SOURCE",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Other · #62958",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "Yes",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "No",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "Market",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Sports · #11491 · Grouped question",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "Yes",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "No",
+          "class": "",
+          "size": "12px"
+        }
+      ]
+    }
+  },
+  {
+    "name": "markets",
+    "width": 1440,
+    "metrics": {
+      "body": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "14px",
+        "weight": "400",
+        "lineHeight": "21px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "heading": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "36px",
+        "weight": "400",
+        "lineHeight": "41.4px",
+        "spacing": "-1.44px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": null,
+      "outcome": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "11px",
+        "weight": "400",
+        "lineHeight": "16.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "overflow": false,
+      "tiny": [
+        {
+          "text": "KATARET MARKETS",
+          "class": "eyebrow",
+          "size": "10px"
+        },
+        {
+          "text": "Overview",
+          "class": "selected",
+          "size": "12px"
+        },
+        {
+          "text": "Table",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "Catalysts",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "Activity",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "Signals",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "✧ Ask Kataret ↗",
+          "class": "ask-entry",
+          "size": "12px"
+        },
+        {
+          "text": "bounded observed side-zero books; not the who",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Scanner coverage & limits",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "4 rotating shared subscriptions from at most ",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Selected IDs: 66060, 66061, 66062, 66063, 114",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Last scan: Not observed · 64 scanner points p",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "▦ Cards",
+          "class": "",
+          "size": "11px"
+        },
+        {
+          "text": "☷ Table",
+          "class": "",
+          "size": "11px"
+        },
+        {
+          "text": "322",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "159",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "91",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "32",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "4",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "36",
+          "class": "",
+          "size": "10px"
+        }
+      ]
+    }
+  },
+  {
+    "name": "table",
+    "width": 1440,
+    "metrics": {
+      "body": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "14px",
+        "weight": "400",
+        "lineHeight": "21px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "heading": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "36px",
+        "weight": "400",
+        "lineHeight": "41.4px",
+        "spacing": "-1.44px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "11px",
+        "weight": "400",
+        "lineHeight": "16.5px",
+        "spacing": "normal",
+        "numeric": "tabular-nums"
+      },
+      "outcome": null,
+      "overflow": false,
+      "tiny": [
+        {
+          "text": "KATARET MARKETS",
+          "class": "eyebrow",
+          "size": "10px"
+        },
+        {
+          "text": "Overview",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "Table",
+          "class": "selected",
+          "size": "12px"
+        },
+        {
+          "text": "Catalysts",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "Activity",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "Signals",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "✧ Ask Kataret ↗",
+          "class": "ask-entry",
+          "size": "12px"
+        },
+        {
+          "text": "bounded observed side-zero books; not the who",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Scanner coverage & limits",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "4 rotating shared subscriptions from at most ",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Selected IDs: 66060, 66061, 66062, 66063, 114",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Last scan: Not observed · 64 scanner points p",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "▦ Cards",
+          "class": "",
+          "size": "11px"
+        },
+        {
+          "text": "☷ Table",
+          "class": "",
+          "size": "11px"
+        },
+        {
+          "text": "322",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "159",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "91",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "32",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "4",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "36",
+          "class": "",
+          "size": "10px"
+        }
+      ]
+    }
+  },
+  {
+    "name": "terminal",
+    "width": 1440,
+    "metrics": {
+      "body": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "14px",
+        "weight": "400",
+        "lineHeight": "21px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "heading": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "32px",
+        "weight": "400",
+        "lineHeight": "38.4px",
+        "spacing": "-1.28px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "12px",
+        "weight": "400",
+        "lineHeight": "18px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "table": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "10px",
+        "weight": "400",
+        "lineHeight": "15px",
+        "spacing": "normal",
+        "numeric": "tabular-nums"
+      },
+      "outcome": null,
+      "overflow": false,
+      "tiny": [
+        {
+          "text": "Other / OUTCOME 62958",
+          "class": "eyebrow",
+          "size": "10px"
+        },
+        {
+          "text": "template:binaryPrice",
+          "class": "",
+          "size": "11px"
+        },
+        {
+          "text": "Historical definition",
+          "class": "outline-tag",
+          "size": "9px"
+        },
+        {
+          "text": "mainnet",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Market status: Definition observed",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Resolution deadline: Not reported",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "24h volume: Unavailable",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Open interest: Unavailable",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "INDICATIVE PROBABILITY",
+          "class": "eyebrow",
+          "size": "7px"
+        },
+        {
+          "text": "15M",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "1H",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "4H",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "1D",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "7D",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "30D",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "ALL",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Quote midpoint",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Native traded prices",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "No observations in this window",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Historical fixture",
+          "class": "outline-tag",
+          "size": "9px"
+        }
+      ]
+    }
+  },
+  {
+    "name": "signals",
+    "width": 1440,
+    "metrics": {
+      "body": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "14px",
+        "weight": "400",
+        "lineHeight": "21px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "heading": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "36px",
+        "weight": "400",
+        "lineHeight": "41.4px",
+        "spacing": "-1.44px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": null,
+      "outcome": null,
+      "overflow": false,
+      "tiny": [
+        {
+          "text": "KATARET MARKETS",
+          "class": "eyebrow",
+          "size": "10px"
+        },
+        {
+          "text": "Overview",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "Table",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "Catalysts",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "Activity",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "Signals",
+          "class": "selected",
+          "size": "12px"
+        },
+        {
+          "text": "✧ Ask Kataret ↗",
+          "class": "ask-entry",
+          "size": "12px"
+        },
+        {
+          "text": "bounded observed side-zero books; not the who",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Scanner coverage & limits",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "4 rotating shared subscriptions from at most ",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Selected IDs: 66060, 66061, 66062, 66063, 114",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Last scan: Not observed · 64 scanner points p",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Read-only research",
+          "class": "outline-tag",
+          "size": "9px"
+        },
+        {
+          "text": "Scan markets",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Audit liquidity",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Compare related outcomes",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Investigate probability movements",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Analyse upcoming catalysts",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Estimate execution costs",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Inspect concentrated levels",
+          "class": "",
+          "size": "10px"
+        }
+      ]
+    }
+  },
+  {
+    "name": "liquidity",
+    "width": 1440,
+    "metrics": {
+      "body": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "14px",
+        "weight": "400",
+        "lineHeight": "21px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "heading": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "36px",
+        "weight": "400",
+        "lineHeight": "41.4px",
+        "spacing": "-1.44px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "11px",
+        "weight": "400",
+        "lineHeight": "16.5px",
+        "spacing": "normal",
+        "numeric": "tabular-nums"
+      },
+      "outcome": null,
+      "overflow": false,
+      "tiny": [
+        {
+          "text": "OBSERVED EXECUTION CONDITIONS",
+          "class": "eyebrow",
+          "size": "10px"
+        },
+        {
+          "text": "bounded observed side-zero books; not the who",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Scanner coverage & limits",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "4 rotating shared subscriptions from at most ",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Selected IDs: 66060, 66061, 66062, 66063, 114",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Last scan: Not observed · 64 scanner points p",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "OBSERVED MARKETS",
+          "class": "",
+          "size": "9px"
+        },
+        {
+          "text": "FRESH BOOKS",
+          "class": "",
+          "size": "9px"
+        },
+        {
+          "text": "TWO-SIDED BOOKS",
+          "class": "",
+          "size": "9px"
+        },
+        {
+          "text": "COMPLETE QUALITY SCORES",
+          "class": "",
+          "size": "9px"
+        },
+        {
+          "text": "0 comparable fresh side-zero books. Counts, n",
+          "class": "micro",
+          "size": "11px"
+        },
+        {
+          "text": "below 100 bps",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "0",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "100–500 bps",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "0",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "500–1000 bps",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "0",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "1000 and above bps",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "0",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "0 comparable fresh side-zero books. Counts, n",
+          "class": "micro",
+          "size": "11px"
+        }
+      ]
+    }
+  },
+  {
+    "name": "portfolio",
+    "width": 1440,
+    "metrics": {
+      "body": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "14px",
+        "weight": "400",
+        "lineHeight": "21px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "heading": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "55px",
+        "weight": "400",
+        "lineHeight": "82.5px",
+        "spacing": "-2.5px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": null,
+      "outcome": null,
+      "overflow": false,
+      "tiny": [
+        {
+          "text": "YOUR PUBLIC ACCOUNT OBSERVATIONS",
+          "class": "eyebrow",
+          "size": "10px"
+        },
+        {
+          "text": "Public account address",
+          "class": "",
+          "size": "11px"
+        },
+        {
+          "text": "Public lookup · Native Hyperliquid balances",
+          "class": "small-note",
+          "size": "10px"
+        },
+        {
+          "text": "Look up a public account to inspect ordinary ",
+          "class": "",
+          "size": "12px"
+        }
+      ]
+    }
+  },
+  {
+    "name": "testnet",
+    "width": 1440,
+    "metrics": {
+      "body": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "14px",
+        "weight": "400",
+        "lineHeight": "21px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "heading": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "55px",
+        "weight": "400",
+        "lineHeight": "82.5px",
+        "spacing": "-2.5px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": null,
+      "outcome": null,
+      "overflow": false,
+      "tiny": [
+        {
+          "text": "BOUNDED NATIVE TESTNET SESSION",
+          "class": "eyebrow",
+          "size": "10px"
+        },
+        {
+          "text": "0x688cba22ff1d23caf9d885f1b14ac19adef2af52",
+          "class": "native-order-data",
+          "size": "11px"
+        },
+        {
+          "text": "Use testnet",
+          "class": "button secondary",
+          "size": "12px"
+        },
+        {
+          "text": "Check testnet account",
+          "class": "button secondary",
+          "size": "12px"
+        },
+        {
+          "text": "Prepare bounded testnet order",
+          "class": "button primary",
+          "size": "12px"
+        },
+        {
+          "text": "Connect wallet shares your account only. Any ",
+          "class": "small-note",
+          "size": "10px"
+        },
+        {
+          "text": "Sign order",
+          "class": "button secondary",
+          "size": "12px"
+        },
+        {
+          "text": "Submit signed order",
+          "class": "button primary",
+          "size": "12px"
+        },
+        {
+          "text": "Signatures stay in page memory and are cleare",
+          "class": "small-note",
+          "size": "10px"
+        },
+        {
+          "text": "Protocol status ↗",
+          "class": "text-link",
+          "size": "11px"
+        }
+      ]
+    }
+  },
+  {
+    "name": "protocol",
+    "width": 1440,
+    "metrics": {
+      "body": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "14px",
+        "weight": "400",
+        "lineHeight": "21px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "heading": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "55px",
+        "weight": "400",
+        "lineHeight": "82.5px",
+        "spacing": "-2.5px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "10px",
+        "weight": "400",
+        "lineHeight": "15px",
+        "spacing": "normal",
+        "numeric": "tabular-nums"
+      },
+      "outcome": null,
+      "overflow": false,
+      "tiny": [
+        {
+          "text": "TRANSPARENCY",
+          "class": "eyebrow",
+          "size": "10px"
+        },
+        {
+          "text": "Review native testnet session ↗",
+          "class": "text-link",
+          "size": "11px"
+        },
+        {
+          "text": "Operation",
+          "class": "",
+          "size": "8px"
+        },
+        {
+          "text": "Application",
+          "class": "",
+          "size": "8px"
+        },
+        {
+          "text": "Elysium",
+          "class": "",
+          "size": "8px"
+        },
+        {
+          "text": "Hyperliquid",
+          "class": "",
+          "size": "8px"
+        },
+        {
+          "text": "marketDiscovery",
+          "class": "",
+          "size": "8px"
+        },
+        {
+          "text": "Available · hyperliquid",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Unverified",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Partially verified",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "marketMetadata",
+          "class": "",
+          "size": "8px"
+        },
+        {
+          "text": "Available · hyperliquid",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Unverified",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Partially verified",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "groupedQuestions",
+          "class": "",
+          "size": "8px"
+        },
+        {
+          "text": "Available · hyperliquid",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Unverified",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Partially verified",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "orderBooks",
+          "class": "",
+          "size": "8px"
+        },
+        {
+          "text": "Available · hyperliquid",
+          "class": "",
+          "size": "10px"
+        }
+      ]
+    }
+  },
+  {
+    "name": "landing",
+    "width": 390,
+    "metrics": {
+      "body": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "14px",
+        "weight": "400",
+        "lineHeight": "21px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "heading": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "80px",
+        "weight": "400",
+        "lineHeight": "80px",
+        "spacing": "-5.2px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "13px",
+        "weight": "400",
+        "lineHeight": "19.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": null,
+      "outcome": null,
+      "overflow": false,
+      "tiny": [
+        {
+          "text": "Your curiosity. A world of outcomes.",
+          "class": "hero-caption",
+          "size": "12px"
+        },
+        {
+          "text": "THE OUTCOME IS OPEN.",
+          "class": "visual-label",
+          "size": "7px"
+        },
+        {
+          "text": "HISTORICAL MARKET",
+          "class": "",
+          "size": "7px"
+        },
+        {
+          "text": "No",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "View market ↗",
+          "class": "",
+          "size": "8px"
+        },
+        {
+          "text": "EXPLORE WHAT’S POSSIBLE ↗",
+          "class": "visual-coordinate",
+          "size": "7px"
+        },
+        {
+          "text": "DISCOVER A DIFFERENT PERSPECTIVE",
+          "class": "eyebrow",
+          "size": "10px"
+        },
+        {
+          "text": "All markets",
+          "class": "selected",
+          "size": "11px"
+        },
+        {
+          "text": "Crypto",
+          "class": "",
+          "size": "11px"
+        },
+        {
+          "text": "Sports",
+          "class": "",
+          "size": "11px"
+        },
+        {
+          "text": "Other",
+          "class": "",
+          "size": "11px"
+        },
+        {
+          "text": "Other · #62958",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Yes",
+          "class": "",
+          "size": "11px"
+        },
+        {
+          "text": "No",
+          "class": "",
+          "size": "11px"
+        },
+        {
+          "text": "Sports · #11491 · Grouped question",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Yes",
+          "class": "",
+          "size": "11px"
+        },
+        {
+          "text": "No",
+          "class": "",
+          "size": "11px"
+        },
+        {
+          "text": "Sports · #11492 · Grouped question",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Yes",
+          "class": "",
+          "size": "11px"
+        },
+        {
+          "text": "No",
+          "class": "",
+          "size": "11px"
+        }
+      ]
+    }
+  },
+  {
+    "name": "markets",
+    "width": 390,
+    "metrics": {
+      "body": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "14px",
+        "weight": "400",
+        "lineHeight": "21px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "heading": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "25px",
+        "weight": "400",
+        "lineHeight": "28.75px",
+        "spacing": "-1px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "13px",
+        "weight": "400",
+        "lineHeight": "19.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": null,
+      "outcome": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "11px",
+        "weight": "400",
+        "lineHeight": "16.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "overflow": false,
+      "tiny": [
+        {
+          "text": "KATARET MARKETS",
+          "class": "eyebrow",
+          "size": "10px"
+        },
+        {
+          "text": "Overview",
+          "class": "selected",
+          "size": "12px"
+        },
+        {
+          "text": "Table",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "Catalysts",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "Activity",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "Signals",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "✧ Ask Kataret ↗",
+          "class": "ask-entry",
+          "size": "12px"
+        },
+        {
+          "text": "bounded observed side-zero books; not the who",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Scanner coverage & limits",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "4 rotating shared subscriptions from at most ",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Selected IDs: 66060, 66061, 66062, 66063, 114",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Last scan: Not observed · 64 scanner points p",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "▦ Cards",
+          "class": "",
+          "size": "11px"
+        },
+        {
+          "text": "☷ Table",
+          "class": "",
+          "size": "11px"
+        },
+        {
+          "text": "322",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "159",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "91",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "32",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "4",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "36",
+          "class": "",
+          "size": "10px"
+        }
+      ]
+    }
+  },
+  {
+    "name": "table",
+    "width": 390,
+    "metrics": {
+      "body": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "14px",
+        "weight": "400",
+        "lineHeight": "21px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "heading": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "25px",
+        "weight": "400",
+        "lineHeight": "28.75px",
+        "spacing": "-1px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "13px",
+        "weight": "400",
+        "lineHeight": "19.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "11px",
+        "weight": "400",
+        "lineHeight": "16.5px",
+        "spacing": "normal",
+        "numeric": "tabular-nums"
+      },
+      "outcome": null,
+      "overflow": false,
+      "tiny": [
+        {
+          "text": "KATARET MARKETS",
+          "class": "eyebrow",
+          "size": "10px"
+        },
+        {
+          "text": "Overview",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "Table",
+          "class": "selected",
+          "size": "12px"
+        },
+        {
+          "text": "Catalysts",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "Activity",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "Signals",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "✧ Ask Kataret ↗",
+          "class": "ask-entry",
+          "size": "12px"
+        },
+        {
+          "text": "bounded observed side-zero books; not the who",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Scanner coverage & limits",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "4 rotating shared subscriptions from at most ",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Selected IDs: 66060, 66061, 66062, 66063, 114",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Last scan: Not observed · 64 scanner points p",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "▦ Cards",
+          "class": "",
+          "size": "11px"
+        },
+        {
+          "text": "☷ Table",
+          "class": "",
+          "size": "11px"
+        },
+        {
+          "text": "322",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "159",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "91",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "32",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "4",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "36",
+          "class": "",
+          "size": "10px"
+        }
+      ]
+    }
+  },
+  {
+    "name": "terminal",
+    "width": 390,
+    "metrics": {
+      "body": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "14px",
+        "weight": "400",
+        "lineHeight": "21px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "heading": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "23px",
+        "weight": "400",
+        "lineHeight": "27.6px",
+        "spacing": "-0.92px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "13px",
+        "weight": "400",
+        "lineHeight": "19.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "12px",
+        "weight": "400",
+        "lineHeight": "18px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "table": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "10px",
+        "weight": "400",
+        "lineHeight": "15px",
+        "spacing": "normal",
+        "numeric": "tabular-nums"
+      },
+      "outcome": null,
+      "overflow": false,
+      "tiny": [
+        {
+          "text": "Prepare an order ↗",
+          "class": "terminal-quicktrade",
+          "size": "12px"
+        },
+        {
+          "text": "Other / OUTCOME 62958",
+          "class": "eyebrow",
+          "size": "7px"
+        },
+        {
+          "text": "template:binaryPrice",
+          "class": "",
+          "size": "11px"
+        },
+        {
+          "text": "mainnet",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Market status: Definition observed",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Resolution deadline: Not reported",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "24h volume: Unavailable",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Open interest: Unavailable",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "INDICATIVE PROBABILITY",
+          "class": "eyebrow",
+          "size": "6px"
+        },
+        {
+          "text": "15M",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "1H",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "4H",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "1D",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "7D",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "30D",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "ALL",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Quote midpoint",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Native traded prices",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "No observations in this window",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Historical fixture",
+          "class": "outline-tag",
+          "size": "9px"
+        }
+      ]
+    }
+  },
+  {
+    "name": "signals",
+    "width": 390,
+    "metrics": {
+      "body": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "14px",
+        "weight": "400",
+        "lineHeight": "21px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "heading": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "25px",
+        "weight": "400",
+        "lineHeight": "28.75px",
+        "spacing": "-1px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "13px",
+        "weight": "400",
+        "lineHeight": "19.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": null,
+      "outcome": null,
+      "overflow": false,
+      "tiny": [
+        {
+          "text": "KATARET MARKETS",
+          "class": "eyebrow",
+          "size": "10px"
+        },
+        {
+          "text": "Overview",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "Table",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "Catalysts",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "Activity",
+          "class": "",
+          "size": "12px"
+        },
+        {
+          "text": "Signals",
+          "class": "selected",
+          "size": "12px"
+        },
+        {
+          "text": "✧ Ask Kataret ↗",
+          "class": "ask-entry",
+          "size": "12px"
+        },
+        {
+          "text": "bounded observed side-zero books; not the who",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Scanner coverage & limits",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "4 rotating shared subscriptions from at most ",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Selected IDs: 66060, 66061, 66062, 66063, 114",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Last scan: Not observed · 64 scanner points p",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Read-only research",
+          "class": "outline-tag",
+          "size": "9px"
+        },
+        {
+          "text": "Scan markets",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Audit liquidity",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Compare related outcomes",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Investigate probability movements",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Analyse upcoming catalysts",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Estimate execution costs",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Inspect concentrated levels",
+          "class": "",
+          "size": "10px"
+        }
+      ]
+    }
+  },
+  {
+    "name": "liquidity",
+    "width": 390,
+    "metrics": {
+      "body": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "14px",
+        "weight": "400",
+        "lineHeight": "21px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "heading": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "25px",
+        "weight": "400",
+        "lineHeight": "28.75px",
+        "spacing": "-1px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "13px",
+        "weight": "400",
+        "lineHeight": "19.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "11px",
+        "weight": "400",
+        "lineHeight": "16.5px",
+        "spacing": "normal",
+        "numeric": "tabular-nums"
+      },
+      "outcome": null,
+      "overflow": false,
+      "tiny": [
+        {
+          "text": "OBSERVED EXECUTION CONDITIONS",
+          "class": "eyebrow",
+          "size": "10px"
+        },
+        {
+          "text": "bounded observed side-zero books; not the who",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Scanner coverage & limits",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "4 rotating shared subscriptions from at most ",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Selected IDs: 66060, 66061, 66062, 66063, 114",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Last scan: Not observed · 64 scanner points p",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "OBSERVED MARKETS",
+          "class": "",
+          "size": "9px"
+        },
+        {
+          "text": "FRESH BOOKS",
+          "class": "",
+          "size": "9px"
+        },
+        {
+          "text": "TWO-SIDED BOOKS",
+          "class": "",
+          "size": "9px"
+        },
+        {
+          "text": "COMPLETE QUALITY SCORES",
+          "class": "",
+          "size": "9px"
+        },
+        {
+          "text": "0 comparable fresh side-zero books. Counts, n",
+          "class": "micro",
+          "size": "11px"
+        },
+        {
+          "text": "below 100 bps",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "0",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "100–500 bps",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "0",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "500–1000 bps",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "0",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "1000 and above bps",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "0",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "0 comparable fresh side-zero books. Counts, n",
+          "class": "micro",
+          "size": "11px"
+        }
+      ]
+    }
+  },
+  {
+    "name": "portfolio",
+    "width": 390,
+    "metrics": {
+      "body": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "14px",
+        "weight": "400",
+        "lineHeight": "21px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "heading": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "44px",
+        "weight": "400",
+        "lineHeight": "66px",
+        "spacing": "-2.5px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "13px",
+        "weight": "400",
+        "lineHeight": "19.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": null,
+      "outcome": null,
+      "overflow": false,
+      "tiny": [
+        {
+          "text": "YOUR PUBLIC ACCOUNT OBSERVATIONS",
+          "class": "eyebrow",
+          "size": "8px"
+        },
+        {
+          "text": "A closer look at what’s held on Hyperliquid.",
+          "class": "",
+          "size": "11px"
+        },
+        {
+          "text": "Public account address",
+          "class": "",
+          "size": "11px"
+        },
+        {
+          "text": "Public lookup · Native Hyperliquid balances",
+          "class": "small-note",
+          "size": "8px"
+        },
+        {
+          "text": "Look up a public account to inspect ordinary ",
+          "class": "",
+          "size": "12px"
+        }
+      ]
+    }
+  },
+  {
+    "name": "testnet",
+    "width": 390,
+    "metrics": {
+      "body": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "14px",
+        "weight": "400",
+        "lineHeight": "21px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "heading": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "44px",
+        "weight": "400",
+        "lineHeight": "66px",
+        "spacing": "-2.5px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "13px",
+        "weight": "400",
+        "lineHeight": "19.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": null,
+      "outcome": null,
+      "overflow": false,
+      "tiny": [
+        {
+          "text": "BOUNDED NATIVE TESTNET SESSION",
+          "class": "eyebrow",
+          "size": "8px"
+        },
+        {
+          "text": "Live Hyperliquid testnet preflight, one bound",
+          "class": "",
+          "size": "11px"
+        },
+        {
+          "text": "0x688cba22ff1d23caf9d885f1b14ac19adef2af52",
+          "class": "native-order-data",
+          "size": "11px"
+        },
+        {
+          "text": "Use testnet",
+          "class": "button secondary",
+          "size": "12px"
+        },
+        {
+          "text": "Check testnet account",
+          "class": "button secondary",
+          "size": "12px"
+        },
+        {
+          "text": "Prepare bounded testnet order",
+          "class": "button primary",
+          "size": "12px"
+        },
+        {
+          "text": "Connect wallet shares your account only. Any ",
+          "class": "small-note",
+          "size": "10px"
+        },
+        {
+          "text": "Sign order",
+          "class": "button secondary",
+          "size": "12px"
+        },
+        {
+          "text": "Submit signed order",
+          "class": "button primary",
+          "size": "12px"
+        },
+        {
+          "text": "Signatures stay in page memory and are cleare",
+          "class": "small-note",
+          "size": "10px"
+        },
+        {
+          "text": "Protocol status ↗",
+          "class": "text-link",
+          "size": "11px"
+        }
+      ]
+    }
+  },
+  {
+    "name": "protocol",
+    "width": 390,
+    "metrics": {
+      "body": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "14px",
+        "weight": "400",
+        "lineHeight": "21px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "heading": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "44px",
+        "weight": "400",
+        "lineHeight": "66px",
+        "spacing": "-2.5px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "13px",
+        "weight": "400",
+        "lineHeight": "19.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": {
+        "family": "\"Instrument Sans\", Arial, sans-serif",
+        "size": "10px",
+        "weight": "400",
+        "lineHeight": "15px",
+        "spacing": "normal",
+        "numeric": "tabular-nums"
+      },
+      "outcome": null,
+      "overflow": false,
+      "tiny": [
+        {
+          "text": "TRANSPARENCY",
+          "class": "eyebrow",
+          "size": "8px"
+        },
+        {
+          "text": "Trading availability, data sources and integr",
+          "class": "",
+          "size": "11px"
+        },
+        {
+          "text": "Review native testnet session ↗",
+          "class": "text-link",
+          "size": "11px"
+        },
+        {
+          "text": "Operation",
+          "class": "",
+          "size": "8px"
+        },
+        {
+          "text": "Application",
+          "class": "",
+          "size": "8px"
+        },
+        {
+          "text": "Elysium",
+          "class": "",
+          "size": "8px"
+        },
+        {
+          "text": "Hyperliquid",
+          "class": "",
+          "size": "8px"
+        },
+        {
+          "text": "marketDiscovery",
+          "class": "",
+          "size": "8px"
+        },
+        {
+          "text": "Available · hyperliquid",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Unverified",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Partially verified",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "marketMetadata",
+          "class": "",
+          "size": "8px"
+        },
+        {
+          "text": "Available · hyperliquid",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Unverified",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Partially verified",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "groupedQuestions",
+          "class": "",
+          "size": "8px"
+        },
+        {
+          "text": "Available · hyperliquid",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Unverified",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "Partially verified",
+          "class": "",
+          "size": "10px"
+        },
+        {
+          "text": "orderBooks",
+          "class": "",
+          "size": "8px"
+        }
+      ]
+    }
+  }
+]

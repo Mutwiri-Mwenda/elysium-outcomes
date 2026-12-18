@@ -304,7 +304,12 @@ export default function Detail() {
                             {String(label)}
                             <span>{b.coin}</span>
                           </h3>
-                          <div className="table-scroll">
+                          <div
+                            className="table-scroll"
+                            tabIndex={0}
+                            role="region"
+                            aria-label="Order book levels"
+                          >
                             <table>
                               <thead>
                                 <tr>
