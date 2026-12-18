@@ -55,9 +55,6 @@ func isRetryableStreamFailure(
 	ctx context.Context,
 	err error,
 ) bool {
-	if errors.Is(err, ErrStreamInterestChanged) {
-		return ctx.Err() == nil
-	}
 	if err == nil || ctx.Err() != nil {
 		return false
 	}

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 )
 
@@ -161,4 +162,23 @@ func TestStreamInterestCapacityReclaimedAcrossMarkets(t *testing.T) {
 			t.Fatal("retained market history")
 		}
 	}
+}
+
+func TestStreamInterestRecyclePreservesFailureBudget(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		policy := defaultStreamRetryPolicy()
+		stop := errors.New("verified lifecycle recycles")
+		attempts := 0
+		started := time.Now()
+		err := runStreamWithRetry(context.Background(), policy, func(context.Context) error {
+			attempts++
+			if attempts <= 10 {
+				return ErrStreamInterestChanged
+			}
+			return stop
+		})
+		if !errors.Is(err, stop) || attempts != 11 || time.Since(started) != 60*time.Second {
+			t.Fatalf("healthy churn consumed failure allowance or bypassed pacing: %v attempts=%d elapsed=%s", err, attempts, time.Since(started))
+		}
+	})
 }

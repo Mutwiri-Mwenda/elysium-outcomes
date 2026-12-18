@@ -58,7 +58,7 @@ func TestMarketInterestReacquireReconnect(t *testing.T) {
 	defer server.Close()
 	stream, client := newMarketIntegrationStream(t, server.URL)
 	defer stream.Close()
-	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	done := make(chan error, 1)
 	go func() { done <- stream.Run(ctx) }()

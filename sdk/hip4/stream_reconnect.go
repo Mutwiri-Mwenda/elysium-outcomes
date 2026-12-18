@@ -2,6 +2,7 @@ package hip4
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 )
@@ -79,7 +80,7 @@ func runStreamWithRetry(
 		)
 	}
 
-	for attempt := 1; ; attempt++ {
+	for attempt := 1; ; {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
@@ -94,6 +95,15 @@ func runStreamWithRetry(
 			return nil
 		}
 
+		// A deliberate epoch recycle is healthy lifecycle work, not a failed
+		// transport attempt. Pace two network workers to the shared 20/min budget
+		// without consuming the finite transient-failure retry allowance.
+		if errors.Is(err, ErrStreamInterestChanged) {
+			if err := waitStreamBackoff(ctx, max(6*time.Second, policy.InitialBackoff)); err != nil {
+				return err
+			}
+			continue
+		}
 		if !isRetryableStreamFailure(ctx, err) {
 			return err
 		}
@@ -120,6 +130,7 @@ func runStreamWithRetry(
 		if err := waitStreamBackoff(ctx, delay); err != nil {
 			return err
 		}
+		attempt++
 	}
 }
 

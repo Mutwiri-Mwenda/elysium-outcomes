@@ -59,69 +59,71 @@ func TestStreamDynamicLive(t *testing.T) {
 
 	phase := 0
 
-	err = client.streamDynamicOnce(
-		ctx,
-		registry,
-		func(encoding OutcomeEncoding, book OrderBook) error {
-			t.Logf(
-				"phase=%d coin=%s time=%d bids=%d asks=%d connections=%d subscriptions=%d",
-				phase,
-				book.Coin,
-				book.Time,
-				len(book.Levels[0]),
-				len(book.Levels[1]),
-				client.admission.connections.InFlight(),
-				client.admission.subscriptions.InFlight(),
-			)
+	err = runStreamWithRetry(ctx, defaultStreamRetryPolicy(), func(ctx context.Context) error {
+		return client.streamDynamicOnce(
+			ctx,
+			registry,
+			func(encoding OutcomeEncoding, book OrderBook) error {
+				t.Logf(
+					"phase=%d coin=%s time=%d bids=%d asks=%d connections=%d subscriptions=%d",
+					phase,
+					book.Coin,
+					book.Time,
+					len(book.Levels[0]),
+					len(book.Levels[1]),
+					client.admission.connections.InFlight(),
+					client.admission.subscriptions.InFlight(),
+				)
 
-			if client.admission.connections.InFlight() != 1 {
-				return errors.New("unexpected connection count")
-			}
-
-			switch phase {
-			case 0:
-				if encoding != yes.Encoding {
-					return errors.New("unexpected initial market")
+				if client.admission.connections.InFlight() != 1 {
+					return errors.New("unexpected connection count")
 				}
 
-				releaseNo, err = registry.acquire(ctx, no)
-				if err != nil {
-					return err
-				}
-
-				phase = 1
-				t.Log("Added NO subscription")
-
-			case 1:
-				if encoding == no.Encoding {
-					releaseNo()
-					phase = 2
-					t.Log("Removed NO subscription")
-				}
-
-			case 2:
-				if encoding == yes.Encoding &&
-					client.admission.subscriptions.InFlight() == 1 {
+				switch phase {
+				case 0:
+					if encoding != yes.Encoding {
+						return errors.New("unexpected initial market")
+					}
 
 					releaseNo, err = registry.acquire(ctx, no)
 					if err != nil {
 						return err
 					}
 
-					phase = 3
-					t.Log("Restored NO subscription")
+					phase = 1
+					t.Log("Added NO subscription")
+
+				case 1:
+					if encoding == no.Encoding {
+						releaseNo()
+						phase = 2
+						t.Log("Removed NO subscription")
+					}
+
+				case 2:
+					if encoding == yes.Encoding &&
+						client.admission.subscriptions.InFlight() == 1 {
+
+						releaseNo, err = registry.acquire(ctx, no)
+						if err != nil {
+							return err
+						}
+
+						phase = 3
+						t.Log("Restored NO subscription")
+					}
+
+				case 3:
+					if encoding == no.Encoding {
+						phase = 4
+						return stop
+					}
 				}
 
-			case 3:
-				if encoding == no.Encoding {
-					phase = 4
-					return stop
-				}
-			}
-
-			return nil
-		},
-	)
+				return nil
+			},
+		)
+	})
 
 	if !errors.Is(err, stop) {
 		t.Fatalf("live session failed at phase %d: %v", phase, err)
