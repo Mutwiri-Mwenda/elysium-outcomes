@@ -262,3 +262,29 @@ func TestMarketSSEInitialStaleAndTerminalState(t *testing.T) {
 		})
 	}
 }
+
+func TestMarketSSEConnectionGenerationFence(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	feed := &controlledMarketFeed{}
+	feed.publish(controlledBook("0.40"), true)
+	feed.mu.Lock()
+	feed.observation.Generation = 2
+	feed.mu.Unlock()
+	service := &marketStreamService{root: ctx, stream: feed, slots: make(chan struct{}, 1)}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		api{marketStream: service}.serveMarketStream(w, r, hip4.Testnet)
+	}))
+	defer server.Close()
+	response, err := http.Get(server.URL + "/api/markets/11074/book/1/stream")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer response.Body.Close()
+	event := readMarketEvent(t, bufio.NewReader(response.Body))
+	if event.Fresh || event.State != "stale" {
+		t.Fatal("mixed status and observation generations marked live")
+	}
+	cancel()
+	response.Body.Close()
+}

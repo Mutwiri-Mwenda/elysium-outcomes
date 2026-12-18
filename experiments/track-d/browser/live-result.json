@@ -1,0 +1,49 @@
+{
+  "verified": true,
+  "source": "actual Hyperliquid testnet public observations",
+  "network": "testnet",
+  "outcome": "11074",
+  "side": "0",
+  "coin": "#110740",
+  "observations": [
+    {
+      "time": "1797576304126",
+      "receivedAt": "2026-12-18T06:45:04.679604Z",
+      "bestBid": "0.53",
+      "bestAsk": null,
+      "bidDepth": "82",
+      "connectionGeneration": "2",
+      "interestGeneration": "2"
+    },
+    {
+      "time": "1797576304126",
+      "receivedAt": "2026-12-18T06:45:04.679604Z",
+      "bestBid": "0.53",
+      "bestAsk": null,
+      "bidDepth": "82",
+      "connectionGeneration": "2",
+      "interestGeneration": "2"
+    },
+    {
+      "time": "1797576305148",
+      "receivedAt": "2026-12-18T06:45:05.458188Z",
+      "bestBid": "0.53",
+      "bestAsk": null,
+      "bidDepth": "82",
+      "connectionGeneration": "2",
+      "interestGeneration": "2"
+    }
+  ],
+  "distinctSourceTimestamps": [
+    "1797576304126",
+    "1797576305148"
+  ],
+  "distinctPrices": [
+    "[\"0.53\",null]"
+  ],
+  "twoTabsSharedIdentity": true,
+  "remainingTabUpdatedAfterOtherClosed": true,
+  "pageErrors": [],
+  "financialApiWrites": [],
+  "actualPriceMovementObserved": false
+}

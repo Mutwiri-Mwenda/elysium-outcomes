@@ -131,7 +131,7 @@ func (a api) serveMarketStream(w http.ResponseWriter, r *http.Request, network h
 			received := observation.ReceivedAt.UTC()
 			event.ReceivedAt = &received
 			event.InterestGeneration = strconv.FormatUint(observation.InterestGeneration, 10)
-			event.Fresh = observation.Fresh && status.Connected
+			event.Fresh = observation.Fresh && status.Connected && observation.Generation == status.ConnectionGeneration
 			event.Provenance["sourceTimestamp"] = strconv.FormatUint(observation.Book.Time, 10)
 			if event.Fresh {
 				event.State = "live"

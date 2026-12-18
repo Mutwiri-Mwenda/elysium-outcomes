@@ -25,6 +25,15 @@ try {
       }
     };
   });
+  let releaseREST;
+  const heldREST = new Promise((resolve) => {
+    releaseREST = resolve;
+  });
+  await page.route("**/api/markets/62958/book/0?*", async (route) => {
+    const response = await route.fetch();
+    await heldREST;
+    await route.fulfill({ response });
+  });
   await page.goto(baseURL + "/markets/62958");
   await expect.poll(() => page.evaluate(() => window.__streams.length)).toBe(1);
   const emit = async (price, override = {}) =>
@@ -77,8 +86,14 @@ try {
   await emit("0.40");
   await expect(page.getByTestId("market-stream-status")).toContainText("live");
   await expect(page.locator(".book-metrics")).toContainText("0.40");
-  // A delayed REST refetch must not replace an already accepted stream book.
-  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  // Hold the actual initial REST response until the newer stream is visible.
+  const restArrived = page.waitForResponse(
+    (r) =>
+      r.url().includes("/api/markets/62958/book/0?") &&
+      !r.url().includes("/stream"),
+  );
+  releaseREST();
+  await restArrived;
   await expect(page.locator(".book-metrics")).toContainText("0.40");
   await page.evaluate(() => window.__streams[0].onerror());
   await expect(page.getByTestId("market-stream-status")).toContainText(
@@ -99,6 +114,7 @@ try {
   await expect(page.locator(".book-metrics")).toContainText("0.50");
   // An invalid event must fail closed and retain the last accepted values.
   await emit("0.99", { network: "testnet" });
+  await emit("0.99"); // A callback queued after closing the failed source is ignored.
   await expect(page.getByTestId("market-stream-status")).toContainText(
     "failed",
   );
