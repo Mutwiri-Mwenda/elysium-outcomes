@@ -9,14 +9,16 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Mutwiri-Mwenda/elysium-outcomes/internal/markethistory"
 	"github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4"
 )
 
 // One service per application, never one upstream stream per browser.
 type marketStreamService struct {
-	stream marketFeed
-	slots  chan struct{}
-	root   context.Context
+	history *markethistory.Store
+	stream  marketFeed
+	slots   chan struct{}
+	root    context.Context
 }
 
 type marketStreamEvent struct {
@@ -127,6 +129,10 @@ func (a api) serveMarketStream(w http.ResponseWriter, r *http.Request, network h
 			event.State = "connected"
 		}
 		if observation, ok := sub.Latest(); ok {
+			if service.history != nil && observation.Fresh && status.Connected && observation.Generation == status.ConnectionGeneration {
+				// Storage failures never terminate the independently useful live feed.
+				_ = service.history.Record(network, encoding, observation)
+			}
 			event.Data = bookData(observation.Book)
 			received := observation.ReceivedAt.UTC()
 			event.ReceivedAt = &received

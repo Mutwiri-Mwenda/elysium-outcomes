@@ -257,6 +257,10 @@ func (o *operations) handler(root context.Context, a api) http.Handler {
 			w.Write(buffer.body)
 			return
 		}
+		if strings.HasSuffix(r.URL.Path, "/history") {
+			a.serveHistory(w, r)
+			return
+		}
 		if len(r.URL.RawQuery) > 64 || len(r.URL.Path) > 256 {
 			resultCode = 400
 			jsonError(w, 400, "Invalid query or path")
