@@ -43,10 +43,12 @@ try {
     path: artifacts + "/native-mainnet-desktop.png",
     fullPage: true,
   });
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 390, height: 1200 });
+  await chart.scrollIntoViewIfNeeded();
   await page.screenshot({
     path: artifacts + "/native-mainnet-mobile.png",
-    fullPage: true,
+    fullPage: false,
+    animations: "disabled",
   });
   await chart
     .getByRole("button", { name: "Quote midpoint", exact: true })
