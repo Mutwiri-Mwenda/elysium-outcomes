@@ -186,7 +186,7 @@ func (o *operations) handler(root context.Context, a api) http.Handler {
 			o.durationMicros.Add(uint64(time.Since(started).Microseconds()))
 			o.log.Info("application_request", "request_id", hex.EncodeToString(id[:]), "status", resultCode, "duration_ms", time.Since(started).Milliseconds())
 		}()
-		if r.Method != "GET" && !(a.testnet != nil && strings.HasPrefix(r.URL.Path, "/api/testnet/") && r.Method == "POST") {
+		if r.Method != "GET" && !(r.URL.Path == "/api/research" && r.Method == "POST") && !(a.testnet != nil && strings.HasPrefix(r.URL.Path, "/api/testnet/") && r.Method == "POST") {
 			resultCode = 405
 			w.Header().Set("Allow", "GET")
 			jsonError(w, 405, "GET required")
@@ -255,6 +255,10 @@ func (o *operations) handler(root context.Context, a api) http.Handler {
 			}
 			w.WriteHeader(resultCode)
 			w.Write(buffer.body)
+			return
+		}
+		if r.URL.Path == "/api/intelligence" || r.URL.Path == "/api/research" {
+			a.serveIntelligence(w, r)
 			return
 		}
 		if strings.HasSuffix(r.URL.Path, "/history") {

@@ -45,9 +45,15 @@ func newApplication(a api) *application {
 		close(streamDone)
 	}
 	a.marketStream = service
+	intelligenceDone := make(chan struct{})
+	if a.intelligence != nil {
+		go func(scanAPI api) { defer close(intelligenceDone); scanAPI.intelligence.run(root, scanAPI) }(a)
+	} else {
+		close(intelligenceDone)
+	}
 	ops := newOperations(slog.Default())
 	a.nativeHistoryCache = ops.cache
-	return &application{ready: &ops.ready, active: ops.active, ingress: ops.limiter, handler: ops.handler(root, a), stopWorkers: func() { stop(); <-streamDone }}
+	return &application{ready: &ops.ready, active: ops.active, ingress: ops.limiter, handler: ops.handler(root, a), stopWorkers: func() { stop(); <-streamDone; <-intelligenceDone }}
 }
 func apiError(w http.ResponseWriter, status int, message string) {
 	jsonError(w, status, message)

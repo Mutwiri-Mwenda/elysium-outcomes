@@ -27,6 +27,9 @@ import (
 )
 
 type market struct {
+	Questions   []questionRef            `json:"questions"`
+	Status      string                   `json:"status"`
+	Catalyst    *catalyst                `json:"catalyst,omitempty"`
 	ID          string                   `json:"id"`
 	Name        string                   `json:"name"`
 	Description string                   `json:"description"`
@@ -36,6 +39,7 @@ type market struct {
 	Category    string                   `json:"category"`
 }
 type api struct {
+	intelligence       *intelligenceService
 	nativeHistoryCache *readCache
 	history            *markethistory.Store
 	marketStream       *marketStreamService
@@ -56,6 +60,7 @@ func run() error {
 	planPath := flag.String("testnet-plan", "", "local bounded testnet approval file; default is unapproved")
 	journalDir := flag.String("testnet-journal", ".local/testnet-journal", "private durable native testnet journal")
 	historyDir := flag.String("history-dir", ".local/market-history", "private bounded quote-history directory")
+	intelligenceDir := flag.String("intelligence-dir", ".local/intelligence", "private bounded signal ledger")
 	flag.Parse()
 	if *mode != "fixture" && *mode != "upstream" {
 		return fmt.Errorf("invalid mode")
@@ -157,6 +162,19 @@ func run() error {
 		return err
 	}
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stderr, nil)))
+	a.intelligence = newIntelligence(a.fixture)
+	a.intelligence.thresholds, err = configuredThresholds()
+	if err != nil {
+		return err
+	}
+	if !a.fixture {
+		if err := a.intelligence.open(*intelligenceDir); err != nil {
+			a.intelligence.close()
+			return err
+		}
+		defer a.intelligence.close()
+	}
+	a.intelligence.provider = configuredResearchProvider()
 	app := newApplication(a)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -211,23 +229,7 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 			fail(err)
 			return
 		}
-		items := []market{}
-		for _, o := range snapshot.Metadata.Outcomes {
-			groups := []string{}
-			for _, link := range snapshot.QuestionLinks(o.ID) {
-				if q, ok := snapshot.FindQuestion(link.Question); ok {
-					groups = append(groups, q.Name+" · "+strconv.FormatUint(uint64(q.ID), 10))
-				}
-			}
-			category := "Other"
-			if strings.Contains(o.Description, "perp:") || strings.Contains(o.Description, "class:price") {
-				category = "Crypto"
-			}
-			if strings.Contains(o.Name, "sports") {
-				category = "Sports"
-			}
-			items = append(items, market{strconv.FormatUint(uint64(o.ID), 10), o.Name, o.Description, []string{o.SideSpecs[0].Name, o.SideSpecs[1].Name}, o.QuoteToken, groups, category})
-		}
+		items := catalogue(snapshot)
 		envelope["data"] = items
 	} else if len(parts) == 3 && parts[1] == "balances" {
 		address := hip4.Address(parts[2])
