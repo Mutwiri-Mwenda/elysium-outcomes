@@ -1,0 +1,16 @@
+{
+  "verified": true,
+  "source": "actual public Hyperliquid native candles",
+  "network": "mainnet",
+  "outcome": "53892",
+  "coin": "#538920",
+  "candles": 166,
+  "coverageStart": "1796997600000",
+  "coverageEnd": "1797591600000",
+  "viewports": [
+    1440,
+    390
+  ],
+  "pageErrors": [],
+  "financialWrites": []
+}
