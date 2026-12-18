@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-16",
+  "baseline": "adf862765158741abed2a4dc91cef0e1ddc703ae",
+  "mode": "offline_native / local fixtures only",
+  "publicWritesEnabled": false,
+  "transactionsSubmitted": 0,
+  "maintainerOwnerPlaceholder": "MAINTAINER_TESTNET_OWNER_ADDRESS",
+  "vectors": 8,
+  "nativeResponseFuzzExecutions": 292755,
+  "browserViews": 24,
+  "localChecks": "See textual command output; all final checks reported passing in delivery document. Remote CI is recorded after push.",
+  "normalization": "Text stdout trailing whitespace and carriage returns normalized; raw Elysium HTML and source manifests preserved.",
+  "implementationCommit": "83e9213ff3f80cb429cf80bd94b0e738675c30b5",
+  "remoteCI": {
+    "run": 49824043508,
+    "conclusion": "success",
+    "jobs": [
+      "verify",
+      "signing-vectors",
+      "frontend"
+    ]
+  }
+}

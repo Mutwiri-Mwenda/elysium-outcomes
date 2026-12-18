@@ -49,6 +49,32 @@ export const settlementSchema = z
     authentication: z.string(),
   })
   .nullable();
+export const capabilitySchema = z.object({
+  version: z.string(),
+  network: z.enum(["mainnet", "testnet"]),
+  evidenceDate: z.string(),
+  evidence: z.string(),
+  execution: z.literal("disabled"),
+  operations: z.array(
+    z.object({
+      operation: z.string(),
+      enabled: z.boolean(),
+      provider: z.enum(["hyperliquid", "elysium"]).nullable(),
+      elysiumStatus: z.string(),
+      hyperliquidStatus: z.string(),
+      blocker: z.string().optional(),
+    }),
+  ),
+});
+export const provenanceSchema = z.object({
+  provider: z.enum(["hyperliquid", "application"]),
+  kind: z.enum([
+    "http_observation",
+    "historical_fixture",
+    "application_policy",
+  ]),
+  sourceTimestamp: z.string().nullable(),
+});
 export async function read<T>(
   path: string,
   schema: z.ZodType<T>,
@@ -68,6 +94,7 @@ export async function read<T>(
       network: z.enum(["mainnet", "testnet"]),
       mode: z.enum(["fixture", "upstream"]),
       observedAt: z.string().nullable(),
+      provenance: provenanceSchema.optional(),
       data: schema,
     })
     .parse(await response.json());

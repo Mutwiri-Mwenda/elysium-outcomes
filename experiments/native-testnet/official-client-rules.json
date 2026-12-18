@@ -1,0 +1,17 @@
+{
+  "observedAt": "2026-12-17T08:26:48.880471+00:00",
+  "url": "https://app.hyperliquid-testnet.xyz/assets/config-B1B1SCNV.js",
+  "sha256": "8f2fccef388d3746c0aba140b082801469e2e8cbf0c8a4d6f9431eda57cbc600",
+  "findings": {
+    "sizeDecimals": 0,
+    "priceDecimals": 5,
+    "tick": "0.00001",
+    "lot": "1",
+    "minimumQuoteNotional": "1",
+    "buyMakerRate": "0",
+    "buyTakerRate": "0",
+    "builderFee": "0 (omitted)",
+    "sellFeeFormula": "spot rate * (deployerScale + max(1,deployerScale)) * outcome feeScale; no outcome maker rebate"
+  },
+  "scope": "Official testnet client policy, plus fresh network/market/account reads. Not an executed-order validation experiment."
+}

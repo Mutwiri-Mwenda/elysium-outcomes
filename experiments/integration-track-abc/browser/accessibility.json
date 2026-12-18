@@ -1,0 +1,18 @@
+[
+  {
+    "path": "/",
+    "violations": []
+  },
+  {
+    "path": "/markets",
+    "violations": []
+  },
+  {
+    "path": "/markets/62958",
+    "violations": []
+  },
+  {
+    "path": "/portfolio",
+    "violations": []
+  }
+]

@@ -1,0 +1,61 @@
+{
+  "recordedAt": "2026-12-16T13:33:47.290225+00:00",
+  "scope": "Approved nonfinancial Phase 3 implementation; all browser observations use historical fixtures",
+  "branch": "track-c/protocol-verification",
+  "researchBase": "0996a9f1073e978d216642da6b58596b27d8f783",
+  "checks": {
+    "goRaceAll": "passed",
+    "goVetAll": "passed",
+    "registryEntries": 38,
+    "registryAdversarialTests": 5,
+    "frontendTypecheck": "passed",
+    "frontendProductionBuild": "passed",
+    "existingInteractions": "passed",
+    "capabilityBrowser": "passed, including intentionally mismatched observation network"
+  },
+  "fuzz": {
+    "target": "FuzzLifecycleInvariants",
+    "durationSeconds": 5,
+    "executions": 569211,
+    "result": "passed",
+    "authority": "simulation only"
+  },
+  "responsive": {
+    "views": 24,
+    "errors": [],
+    "overflows": []
+  },
+  "accessibility": [
+    {
+      "path": "/",
+      "violationIds": []
+    },
+    {
+      "path": "/markets",
+      "violationIds": []
+    },
+    {
+      "path": "/markets/62958",
+      "violationIds": []
+    },
+    {
+      "path": "/portfolio",
+      "violationIds": []
+    }
+  ],
+  "financialSubmissionEnabled": false,
+  "walletRequestsObserved": 0,
+  "apiWritesObserved": 0,
+  "transactionsPerformed": false,
+  "deploymentsPerformed": false,
+  "limitations": [
+    "No native execution/signing/fee attribution verified",
+    "Journal is POSIX, local, single-process simulation only",
+    "Browser checks are fixture-backed",
+    "No Elysium HIP-4 callable ABI/address verified",
+    "No production or complete accessibility certification"
+  ],
+  "testCorrections": [
+    "Final browser test initially matched both the application alert and Next.js route announcer; narrowed the locator and reran successfully."
+  ]
+}
