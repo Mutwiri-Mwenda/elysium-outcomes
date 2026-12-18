@@ -1,10 +1,9 @@
 "use client";
-import * as Dialog from "@radix-ui/react-dialog";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { cva, type VariantProps } from "class-variance-authority";
 import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { X, Info } from "lucide-react";
+import { Info } from "lucide-react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 const styles = cva("button", {
   variants: {
@@ -39,35 +38,5 @@ export function Help({ children }: { children: ReactNode }) {
         </Tooltip.Portal>
       </Tooltip.Root>
     </Tooltip.Provider>
-  );
-}
-export function StatusDialog() {
-  return (
-    <Dialog.Root>
-      <Dialog.Trigger asChild>
-        <button className="status-trigger">
-          <span className="dot" /> Development status
-        </button>
-      </Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Overlay className="overlay" />
-        <Dialog.Content className="dialog">
-          <Dialog.Title>Built with clear boundaries.</Dialog.Title>
-          <Dialog.Description>
-            Explore historical Hyperliquid observations through the HIP-4 SDK.
-            Elysium execution remains subject to interoperability verification.
-          </Dialog.Description>
-          <ul>
-            <li>Market discovery and exact book analytics</li>
-            <li>Public account balance lookup</li>
-            <li>Unauthenticated settlement observations</li>
-          </ul>
-          <p>Trading, wallet signing and live recent trades are unavailable.</p>
-          <Dialog.Close className="dialog-close" aria-label="Close status">
-            <X />
-          </Dialog.Close>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
   );
 }

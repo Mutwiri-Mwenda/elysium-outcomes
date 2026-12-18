@@ -1,0 +1,21 @@
+{
+  "observedAt": "2026-12-16T14:11:00.404000+00:00",
+  "commit": "7896ccc784fb95a36df0e2cb3cd20f12adf05d39",
+  "workflow_runs": [],
+  "statuses": [],
+  "pullRequests": [
+    {
+      "number": 1,
+      "state": "open",
+      "draft": true,
+      "url": "https://github.com/Mutwiri-Mwenda/elysium-outcomes/pull/1"
+    },
+    {
+      "number": 2,
+      "state": "open",
+      "draft": false,
+      "url": "https://github.com/Mutwiri-Mwenda/elysium-outcomes/pull/2"
+    }
+  ],
+  "source": "GitHub connector search_prs, fetch_commit_workflow_runs, get_commit_combined_status; no Track C PR returned"
+}

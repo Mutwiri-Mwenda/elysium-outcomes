@@ -1,0 +1,3 @@
+# Audit evidence
+
+Collected for implementation SHA 7896ccc784fb95a36df0e2cb3cd20f12adf05d39 on 16 December 2026 UTC. Test output is retained as text; build/typecheck progress carriage returns and trailing whitespace were normalized. Origin HTML and JSON-RPC rawResponse fields remain unmodified. Derived documentation text strips markup/scripts and trailing whitespace. The master prompt is the user-supplied text. Web inspection records reviewer paraphrases rather than raw origin bytes. Empty Go build/vet logs mean no stdout/stderr; successful exit codes are recorded in the report. Restricted-network failure captures are separate from approved successful captures. Dependency-scan results are time-specific.

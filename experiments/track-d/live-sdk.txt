@@ -1,0 +1,43 @@
+=== RUN   TestStreamDynamicLive
+    stream_dynamic_live_test.go:67: phase=0 coin=#110740 time=1797575951171 bids=1 asks=0 connections=1 subscriptions=1
+    stream_dynamic_live_test.go:94: Added NO subscription
+    stream_dynamic_live_test.go:67: phase=1 coin=#110741 time=1797575951682 bids=0 asks=1 connections=1 subscriptions=2
+    stream_dynamic_live_test.go:100: Removed NO subscription
+    stream_dynamic_live_test.go:67: phase=2 coin=#110740 time=1797575952704 bids=1 asks=0 connections=1 subscriptions=1
+    stream_dynamic_live_test.go:113: Restored NO subscription
+    stream_dynamic_live_test.go:67: phase=3 coin=#110740 time=1797575959604 bids=1 asks=0 connections=1 subscriptions=2
+    stream_dynamic_live_test.go:67: phase=3 coin=#110741 time=1797575959604 bids=0 asks=1 connections=1 subscriptions=2
+    stream_dynamic_live_test.go:144: Live dynamic subscription lifecycle verified
+--- PASS: TestStreamDynamicLive (9.88s)
+=== RUN   TestLiveStreamOrderBook
+    stream_live_test.go:48: snapshot=1 network=testnet coin=#110741 time=1797575960629
+    stream_live_test.go:56: bid_levels=0 ask_levels=1
+    stream_live_test.go:69: best_bid=unavailable
+    stream_live_test.go:73: best_ask=0.47 quantity=82.0
+    stream_live_test.go:48: snapshot=2 network=testnet coin=#110741 time=1797575963236
+    stream_live_test.go:56: bid_levels=0 ask_levels=1
+    stream_live_test.go:69: best_bid=unavailable
+    stream_live_test.go:73: best_ask=0.47 quantity=82.0
+    stream_live_test.go:48: snapshot=3 network=testnet coin=#110741 time=1797575968449
+    stream_live_test.go:56: bid_levels=0 ask_levels=1
+    stream_live_test.go:69: best_bid=unavailable
+    stream_live_test.go:73: best_ask=0.47 quantity=82.0
+    stream_live_test.go:108: successfully received 3 live snapshots
+--- PASS: TestLiveStreamOrderBook (8.49s)
+=== RUN   TestLiveStreamMultiplex
+    stream_multiplex_live_test.go:43: network=testnet coin=#110740 timestamp=1797575969524 bids=1 asks=0 snapshots=1
+    stream_multiplex_live_test.go:54: coin=#110740 bid=0.53 quantity=82.0
+    stream_multiplex_live_test.go:43: network=testnet coin=#110741 timestamp=1797575969524 bids=0 asks=1 snapshots=1
+    stream_multiplex_live_test.go:63: coin=#110741 ask=0.47 quantity=82.0
+    stream_multiplex_live_test.go:43: network=testnet coin=#110740 timestamp=1797575973885 bids=1 asks=0 snapshots=2
+    stream_multiplex_live_test.go:54: coin=#110740 bid=0.53 quantity=82.0
+    stream_multiplex_live_test.go:43: network=testnet coin=#110741 timestamp=1797575973885 bids=0 asks=1 snapshots=2
+    stream_multiplex_live_test.go:63: coin=#110741 ask=0.47 quantity=82.0
+    stream_multiplex_live_test.go:43: network=testnet coin=#110740 timestamp=1797575979232 bids=1 asks=0 snapshots=3
+    stream_multiplex_live_test.go:54: coin=#110740 bid=0.53 quantity=82.0
+    stream_multiplex_live_test.go:43: network=testnet coin=#110741 timestamp=1797575979232 bids=0 asks=1 snapshots=3
+    stream_multiplex_live_test.go:63: coin=#110741 ask=0.47 quantity=82.0
+    stream_multiplex_live_test.go:88: live multiplex verified: side0=3 side1=3
+--- PASS: TestLiveStreamMultiplex (10.81s)
+PASS
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4	29.419s

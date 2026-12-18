@@ -1,0 +1,843 @@
+{
+  "schemaVersion": 1,
+  "scope": "Research capability inventory; does not alter application runtime routing",
+  "operations": [
+    {
+      "operation": "marketDiscovery",
+      "network": "testnet",
+      "enabled": true,
+      "selectedProvider": "hyperliquid",
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Unverified",
+      "hyperliquidStatus": "Experimentally verified",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Native HyperCore observation over HTTPS; configured source network",
+      "dependencies": [
+        "Existing audited hip4 SDK"
+      ],
+      "blocker": null,
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "marketMetadata",
+      "network": "testnet",
+      "enabled": true,
+      "selectedProvider": "hyperliquid",
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Unverified",
+      "hyperliquidStatus": "Experimentally verified",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Native HyperCore observation over HTTPS; configured source network",
+      "dependencies": [
+        "Existing audited hip4 SDK"
+      ],
+      "blocker": null,
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "groupedQuestions",
+      "network": "testnet",
+      "enabled": true,
+      "selectedProvider": "hyperliquid",
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Unverified",
+      "hyperliquidStatus": "Experimentally verified",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Native HyperCore observation over HTTPS; configured source network",
+      "dependencies": [
+        "Existing audited hip4 SDK"
+      ],
+      "blocker": null,
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "orderBooks",
+      "network": "testnet",
+      "enabled": true,
+      "selectedProvider": "hyperliquid",
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Officially documented but untested",
+      "hyperliquidStatus": "Experimentally verified",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Native HyperCore observation over HTTPS; configured source network",
+      "dependencies": [
+        "Existing audited hip4 SDK"
+      ],
+      "blocker": null,
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "prices",
+      "network": "testnet",
+      "enabled": true,
+      "selectedProvider": "hyperliquid",
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Officially documented but untested",
+      "hyperliquidStatus": "Experimentally verified",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Native HyperCore observation over HTTPS; configured source network",
+      "dependencies": [
+        "Existing audited hip4 SDK"
+      ],
+      "blocker": null,
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "liquidityAnalytics",
+      "network": "testnet",
+      "enabled": true,
+      "selectedProvider": "hyperliquid",
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Officially documented but untested",
+      "hyperliquidStatus": "Experimentally verified",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Native HyperCore observation over HTTPS; configured source network",
+      "dependencies": [
+        "Existing audited hip4 SDK"
+      ],
+      "blocker": null,
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "accountBalances",
+      "network": "testnet",
+      "enabled": true,
+      "selectedProvider": "hyperliquid",
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Officially documented but untested",
+      "hyperliquidStatus": "Partially verified",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Native HyperCore observation over HTTPS; configured source network",
+      "dependencies": [
+        "Existing audited hip4 SDK",
+        "Testnet account observations remain untested; existing mainnet captures and SDK contract tests verify representation"
+      ],
+      "blocker": null,
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "outcomeBalances",
+      "network": "testnet",
+      "enabled": true,
+      "selectedProvider": "hyperliquid",
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Officially documented but untested",
+      "hyperliquidStatus": "Partially verified",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Native HyperCore observation over HTTPS; configured source network",
+      "dependencies": [
+        "Existing audited hip4 SDK",
+        "Testnet account observations remain untested; existing mainnet captures and SDK contract tests verify representation"
+      ],
+      "blocker": null,
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "orderSubmission",
+      "network": "testnet",
+      "enabled": false,
+      "selectedProvider": null,
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Officially documented but untested",
+      "hyperliquidStatus": "Officially documented but untested",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Pending explicit authorization and per-network protocol verification",
+      "dependencies": [
+        "Approved architecture",
+        "Verified interface and units",
+        "Approved testnet transaction plan"
+      ],
+      "blocker": "No financial operation enabled by research evidence; see capability and transaction gates",
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "orderCancellation",
+      "network": "testnet",
+      "enabled": false,
+      "selectedProvider": null,
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Officially documented but untested",
+      "hyperliquidStatus": "Officially documented but untested",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Pending explicit authorization and per-network protocol verification",
+      "dependencies": [
+        "Approved architecture",
+        "Verified interface and units",
+        "Approved testnet transaction plan"
+      ],
+      "blocker": "No financial operation enabled by research evidence; see capability and transaction gates",
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "orderStatus",
+      "network": "testnet",
+      "enabled": false,
+      "selectedProvider": null,
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Unverified",
+      "hyperliquidStatus": "Officially documented but untested",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Pending explicit authorization and per-network protocol verification",
+      "dependencies": [
+        "Approved architecture",
+        "Verified interface and units",
+        "Approved testnet transaction plan"
+      ],
+      "blocker": "No financial operation enabled by research evidence; see capability and transaction gates",
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "executionReconciliation",
+      "network": "testnet",
+      "enabled": false,
+      "selectedProvider": null,
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Officially documented but untested",
+      "hyperliquidStatus": "Officially documented but untested",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Pending explicit authorization and per-network protocol verification",
+      "dependencies": [
+        "Approved architecture",
+        "Verified interface and units",
+        "Approved testnet transaction plan"
+      ],
+      "blocker": "No financial operation enabled by research evidence; see capability and transaction gates",
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "positionOwnership",
+      "network": "testnet",
+      "enabled": true,
+      "selectedProvider": "hyperliquid",
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Officially documented but untested",
+      "hyperliquidStatus": "Partially verified",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Native HyperCore observation over HTTPS; configured source network",
+      "dependencies": [
+        "Existing audited hip4 SDK",
+        "Testnet account observations remain untested; existing mainnet captures and SDK contract tests verify representation"
+      ],
+      "blocker": null,
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "settlementReporting",
+      "network": "testnet",
+      "enabled": true,
+      "selectedProvider": "hyperliquid",
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Unverified",
+      "hyperliquidStatus": "Experimentally verified",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Native HyperCore observation over HTTPS; configured source network",
+      "dependencies": [
+        "Existing audited hip4 SDK"
+      ],
+      "blocker": null,
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "settlementExecution",
+      "network": "testnet",
+      "enabled": false,
+      "selectedProvider": null,
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Unverified",
+      "hyperliquidStatus": "Officially documented but untested",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Pending explicit authorization and per-network protocol verification",
+      "dependencies": [
+        "Approved architecture",
+        "Verified interface and units",
+        "Approved testnet transaction plan"
+      ],
+      "blocker": "No financial operation enabled by research evidence; see capability and transaction gates",
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "assetBridging",
+      "network": "testnet",
+      "enabled": false,
+      "selectedProvider": null,
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Unverified",
+      "hyperliquidStatus": "Not required under the selected architecture",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Pending explicit authorization and per-network protocol verification",
+      "dependencies": [
+        "Approved architecture",
+        "Verified interface and units",
+        "Approved testnet transaction plan"
+      ],
+      "blocker": "No financial operation enabled by research evidence; see capability and transaction gates",
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "builderFees",
+      "network": "testnet",
+      "enabled": false,
+      "selectedProvider": null,
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Unverified",
+      "hyperliquidStatus": "Officially documented but untested",
+      "evidence": "reverification-2026-12-16.md#revenue-and-network-scope",
+      "observedOn": "2026-12-16",
+      "trust": "Pending explicit authorization and per-network protocol verification",
+      "dependencies": [
+        "Approved architecture",
+        "Verified interface and units",
+        "Approved testnet transaction plan"
+      ],
+      "blocker": "HIP-4 builder fees documented on a Testnet-only page; user cap, eligibility, charged fee and recipient attribution require approved transaction verification.",
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "ecosystemIncentives",
+      "network": "testnet",
+      "enabled": false,
+      "selectedProvider": null,
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Officially documented but untested",
+      "hyperliquidStatus": "Unverified",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Pending explicit authorization and per-network protocol verification",
+      "dependencies": [
+        "Approved architecture",
+        "Verified interface and units",
+        "Approved testnet transaction plan"
+      ],
+      "blocker": "No financial operation enabled by research evidence; see capability and transaction gates",
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "cryptographicStateVerification",
+      "network": "testnet",
+      "enabled": false,
+      "selectedProvider": null,
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Unverified",
+      "hyperliquidStatus": "Unverified",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Pending explicit authorization and per-network protocol verification",
+      "dependencies": [
+        "Approved architecture",
+        "Verified interface and units",
+        "Approved testnet transaction plan"
+      ],
+      "blocker": "No financial operation enabled by research evidence; see capability and transaction gates",
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "marketDiscovery",
+      "network": "mainnet",
+      "enabled": true,
+      "selectedProvider": "hyperliquid",
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Unverified",
+      "hyperliquidStatus": "Experimentally verified",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Native HyperCore observation over HTTPS; configured source network",
+      "dependencies": [
+        "Existing audited hip4 SDK"
+      ],
+      "blocker": null,
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "marketMetadata",
+      "network": "mainnet",
+      "enabled": true,
+      "selectedProvider": "hyperliquid",
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Unverified",
+      "hyperliquidStatus": "Experimentally verified",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Native HyperCore observation over HTTPS; configured source network",
+      "dependencies": [
+        "Existing audited hip4 SDK"
+      ],
+      "blocker": null,
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "groupedQuestions",
+      "network": "mainnet",
+      "enabled": true,
+      "selectedProvider": "hyperliquid",
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Unverified",
+      "hyperliquidStatus": "Experimentally verified",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Native HyperCore observation over HTTPS; configured source network",
+      "dependencies": [
+        "Existing audited hip4 SDK"
+      ],
+      "blocker": null,
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "orderBooks",
+      "network": "mainnet",
+      "enabled": true,
+      "selectedProvider": "hyperliquid",
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Officially documented but untested",
+      "hyperliquidStatus": "Experimentally verified",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Native HyperCore observation over HTTPS; configured source network",
+      "dependencies": [
+        "Existing audited hip4 SDK"
+      ],
+      "blocker": null,
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "prices",
+      "network": "mainnet",
+      "enabled": true,
+      "selectedProvider": "hyperliquid",
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Officially documented but untested",
+      "hyperliquidStatus": "Experimentally verified",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Native HyperCore observation over HTTPS; configured source network",
+      "dependencies": [
+        "Existing audited hip4 SDK"
+      ],
+      "blocker": null,
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "liquidityAnalytics",
+      "network": "mainnet",
+      "enabled": true,
+      "selectedProvider": "hyperliquid",
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Officially documented but untested",
+      "hyperliquidStatus": "Experimentally verified",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Native HyperCore observation over HTTPS; configured source network",
+      "dependencies": [
+        "Existing audited hip4 SDK"
+      ],
+      "blocker": null,
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "accountBalances",
+      "network": "mainnet",
+      "enabled": true,
+      "selectedProvider": "hyperliquid",
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Officially documented but untested",
+      "hyperliquidStatus": "Experimentally verified",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Native HyperCore observation over HTTPS; configured source network",
+      "dependencies": [
+        "Existing audited hip4 SDK"
+      ],
+      "blocker": null,
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "outcomeBalances",
+      "network": "mainnet",
+      "enabled": true,
+      "selectedProvider": "hyperliquid",
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Officially documented but untested",
+      "hyperliquidStatus": "Experimentally verified",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Native HyperCore observation over HTTPS; configured source network",
+      "dependencies": [
+        "Existing audited hip4 SDK"
+      ],
+      "blocker": null,
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "orderSubmission",
+      "network": "mainnet",
+      "enabled": false,
+      "selectedProvider": null,
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Officially documented but untested",
+      "hyperliquidStatus": "Officially documented but untested",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Pending explicit authorization and per-network protocol verification",
+      "dependencies": [
+        "Approved architecture",
+        "Verified interface and units",
+        "Approved testnet transaction plan"
+      ],
+      "blocker": "No financial operation enabled by research evidence; see capability and transaction gates",
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "orderCancellation",
+      "network": "mainnet",
+      "enabled": false,
+      "selectedProvider": null,
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Officially documented but untested",
+      "hyperliquidStatus": "Officially documented but untested",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Pending explicit authorization and per-network protocol verification",
+      "dependencies": [
+        "Approved architecture",
+        "Verified interface and units",
+        "Approved testnet transaction plan"
+      ],
+      "blocker": "No financial operation enabled by research evidence; see capability and transaction gates",
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "orderStatus",
+      "network": "mainnet",
+      "enabled": false,
+      "selectedProvider": null,
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Unverified",
+      "hyperliquidStatus": "Officially documented but untested",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Pending explicit authorization and per-network protocol verification",
+      "dependencies": [
+        "Approved architecture",
+        "Verified interface and units",
+        "Approved testnet transaction plan"
+      ],
+      "blocker": "No financial operation enabled by research evidence; see capability and transaction gates",
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "executionReconciliation",
+      "network": "mainnet",
+      "enabled": false,
+      "selectedProvider": null,
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Officially documented but untested",
+      "hyperliquidStatus": "Officially documented but untested",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Pending explicit authorization and per-network protocol verification",
+      "dependencies": [
+        "Approved architecture",
+        "Verified interface and units",
+        "Approved testnet transaction plan"
+      ],
+      "blocker": "No financial operation enabled by research evidence; see capability and transaction gates",
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "positionOwnership",
+      "network": "mainnet",
+      "enabled": true,
+      "selectedProvider": "hyperliquid",
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Officially documented but untested",
+      "hyperliquidStatus": "Experimentally verified",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Native HyperCore observation over HTTPS; configured source network",
+      "dependencies": [
+        "Existing audited hip4 SDK"
+      ],
+      "blocker": null,
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "settlementReporting",
+      "network": "mainnet",
+      "enabled": true,
+      "selectedProvider": "hyperliquid",
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Unverified",
+      "hyperliquidStatus": "Experimentally verified",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Native HyperCore observation over HTTPS; configured source network",
+      "dependencies": [
+        "Existing audited hip4 SDK"
+      ],
+      "blocker": null,
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "settlementExecution",
+      "network": "mainnet",
+      "enabled": false,
+      "selectedProvider": null,
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Unverified",
+      "hyperliquidStatus": "Officially documented but untested",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Pending explicit authorization and per-network protocol verification",
+      "dependencies": [
+        "Approved architecture",
+        "Verified interface and units",
+        "Approved testnet transaction plan"
+      ],
+      "blocker": "No financial operation enabled by research evidence; see capability and transaction gates",
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "assetBridging",
+      "network": "mainnet",
+      "enabled": false,
+      "selectedProvider": null,
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Unverified",
+      "hyperliquidStatus": "Not required under the selected architecture",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Pending explicit authorization and per-network protocol verification",
+      "dependencies": [
+        "Approved architecture",
+        "Verified interface and units",
+        "Approved testnet transaction plan"
+      ],
+      "blocker": "No financial operation enabled by research evidence; see capability and transaction gates",
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "builderFees",
+      "network": "mainnet",
+      "enabled": false,
+      "selectedProvider": null,
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Unverified",
+      "hyperliquidStatus": "Unverified",
+      "evidence": "reverification-2026-12-16.md#revenue-and-network-scope",
+      "observedOn": "2026-12-16",
+      "trust": "Pending explicit authorization and per-network protocol verification",
+      "dependencies": [
+        "Approved architecture",
+        "Verified interface and units",
+        "Approved testnet transaction plan"
+      ],
+      "blocker": "HIP-4-specific builder exception source is marked Testnet-only; mainnet compatibility and actual fee attribution require separate evidence.",
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "ecosystemIncentives",
+      "network": "mainnet",
+      "enabled": false,
+      "selectedProvider": null,
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Officially documented but untested",
+      "hyperliquidStatus": "Unverified",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Pending explicit authorization and per-network protocol verification",
+      "dependencies": [
+        "Approved architecture",
+        "Verified interface and units",
+        "Approved testnet transaction plan"
+      ],
+      "blocker": "No financial operation enabled by research evidence; see capability and transaction gates",
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    },
+    {
+      "operation": "cryptographicStateVerification",
+      "network": "mainnet",
+      "enabled": false,
+      "selectedProvider": null,
+      "candidates": [
+        "elysium",
+        "hyperliquid"
+      ],
+      "elysiumStatus": "Unverified",
+      "hyperliquidStatus": "Unverified",
+      "evidence": "capability-matrix.md",
+      "observedOn": "2026-12-16",
+      "trust": "Pending explicit authorization and per-network protocol verification",
+      "dependencies": [
+        "Approved architecture",
+        "Verified interface and units",
+        "Approved testnet transaction plan"
+      ],
+      "blocker": "No financial operation enabled by research evidence; see capability and transaction gates",
+      "migrationCondition": "Activated Elysium interface with matching owner/network/units, freshness and regression evidence",
+      "elysiumHIP4Verification": "Unverified"
+    }
+  ]
+}
