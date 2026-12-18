@@ -1,0 +1,6 @@
+=== RUN   TestIntelligenceBrowserHarness
+    intelligence_browser_test.go:202: GHI discovery, intelligence, research, signals and liquidity acceptance passed.
+
+--- PASS: TestIntelligenceBrowserHarness (36.87s)
+PASS
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/cmd/outcomes-api	37.082s

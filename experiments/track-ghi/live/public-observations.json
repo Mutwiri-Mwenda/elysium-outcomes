@@ -1,0 +1,1450 @@
+{
+  "data": {
+    "ai": "Deterministic research · optional AI unconfigured or unapproved",
+    "catalogueCount": 328,
+    "concurrentPerNetwork": 4,
+    "execution": "disabled",
+    "fresh": 1,
+    "historyError": "",
+    "historyPoints": 64,
+    "lastScan": "2026-12-18T17:26:08.447866+03:00",
+    "maxTrackedPerNetwork": 8,
+    "observed": 4,
+    "persistenceError": "",
+    "provider": "hyperliquid",
+    "retentionDays": 7,
+    "rotationSeconds": 120,
+    "rows": [
+      {
+        "market": {
+          "questions": [],
+          "status": "unknown",
+          "catalyst": {
+            "time": "2026-12-18T14:30:00Z",
+            "kind": "Reference price observation",
+            "evidence": "binaryPrice typed template; averaging-window end, not confirmed settlement"
+          },
+          "id": "77255",
+          "name": "template:binaryPrice",
+          "description": "perp:HYPE|priceDescription:HYPE-USDC perp mark|seconds:60|threshold:63.225|time:20261218-1430",
+          "sides": [
+            "template:Yes",
+            "template:No"
+          ],
+          "quote": "USDC",
+          "groups": [],
+          "category": "Crypto"
+        },
+        "encoding": "772550",
+        "side": "0",
+        "network": "mainnet",
+        "fresh": true,
+        "state": "fresh",
+        "latest": {
+          "time": "1797603963980",
+          "receivedAt": "2026-12-18T17:26:04.294629+03:00",
+          "metrics": {
+            "askDepth": "4000",
+            "askNotional": "3999",
+            "bestAsk": "0.99975",
+            "bestBid": "0.97043",
+            "bidDepth": "9264",
+            "bidNotional": "121.2595",
+            "bookState": "two-sided",
+            "concentration": "60.313630880579010856453558504221954161640530759951749095295536791314837153196622436670687575392038600723763570566948130277442702",
+            "imbalance": "39.686369119420989143546441495778045838359469240048250904704463208685162846803377563329312424607961399276236429433051869722557298",
+            "largestQuantity": "8000.0",
+            "midpoint": "0.98509",
+            "quality": "76.0317626523161177548074113132964490909276369780789839473987797383474945576054044206844191650218876843360561459907632939822745076",
+            "referenceFilled": "100.02500625156289072268067016754188547136784196049012253063265816454113528382095523880970242560640160040010002500625156289072268067",
+            "referenceUnfilled": "0",
+            "referenceVWAP": "0.99975",
+            "slippageBps": "0",
+            "spread": "0.02932",
+            "spreadBps": "297.6377792892020018475469246464790019186064217482666558385528225847384502938817772995360829974926148879797784973961769990559238",
+            "totalQuantity": "13264"
+          },
+          "book": {
+            "askDepth": "4000",
+            "askNotional": "3999",
+            "asks": [
+              {
+                "orders": "1",
+                "price": "0.99975",
+                "quantity": "4000.0"
+              }
+            ],
+            "bestAsk": "0.99975",
+            "bestBid": "0.97043",
+            "bidDepth": "9264",
+            "bidNotional": "121.2595",
+            "bids": [
+              {
+                "orders": "1",
+                "price": "0.97043",
+                "quantity": "64.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.95709",
+                "quantity": "25.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.897",
+                "quantity": "12.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.60061",
+                "quantity": "27.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.6006",
+                "quantity": "2.0"
+              },
+              {
+                "orders": "2",
+                "price": "0.02478",
+                "quantity": "82.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.0102",
+                "quantity": "99.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.0021",
+                "quantity": "953.0"
+              },
+              {
+                "orders": "2",
+                "price": "0.00025",
+                "quantity": "8000.0"
+              }
+            ],
+            "bookState": "two-sided",
+            "coin": "#772550",
+            "midpoint": "0.98509",
+            "relativeSpread": "0.029764",
+            "spread": "0.02932",
+            "time": "1797603963980"
+          }
+        },
+        "history": [
+          {
+            "time": "1797603945505",
+            "receivedAt": "2026-12-18T17:25:45.762938+03:00",
+            "metrics": {
+              "askDepth": "5516",
+              "askNotional": "5509.0989",
+              "bestAsk": "0.99",
+              "bestBid": "0.95302",
+              "bidDepth": "9713",
+              "bidNotional": "521.29551",
+              "bookState": "two-sided",
+              "concentration": "52.531354652308096395035786985356884890669118129883774377831768336725983321294897892179394576137632149189047212554993761901635038",
+              "imbalance": "27.559261934467135071245649747192855735767286098890275132969991463654868999934335806684614879506205266268303893886663602337645282",
+              "largestQuantity": "8000.0",
+              "midpoint": "0.97151",
+              "quality": "74.2679465248399216212409100443342699014659746262285749717846772021260388351182785043424764285157186216799309821886955379512187324",
+              "referenceFilled": "101.01010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101",
+              "referenceUnfilled": "0",
+              "referenceVWAP": "0.99",
+              "slippageBps": "0",
+              "spread": "0.03698",
+              "spreadBps": "380.6445636174614774937983139648588280100050436948667538162242282632191125155685479305411164064188737120564893825076427417113565",
+              "totalQuantity": "15229"
+            },
+            "book": null
+          },
+          {
+            "time": "1797603963980",
+            "receivedAt": "2026-12-18T17:26:04.294629+03:00",
+            "metrics": {
+              "askDepth": "4000",
+              "askNotional": "3999",
+              "bestAsk": "0.99975",
+              "bestBid": "0.97043",
+              "bidDepth": "9264",
+              "bidNotional": "121.2595",
+              "bookState": "two-sided",
+              "concentration": "60.313630880579010856453558504221954161640530759951749095295536791314837153196622436670687575392038600723763570566948130277442702",
+              "imbalance": "39.686369119420989143546441495778045838359469240048250904704463208685162846803377563329312424607961399276236429433051869722557298",
+              "largestQuantity": "8000.0",
+              "midpoint": "0.98509",
+              "quality": "76.0317626523161177548074113132964490909276369780789839473987797383474945576054044206844191650218876843360561459907632939822745076",
+              "referenceFilled": "100.02500625156289072268067016754188547136784196049012253063265816454113528382095523880970242560640160040010002500625156289072268067",
+              "referenceUnfilled": "0",
+              "referenceVWAP": "0.99975",
+              "slippageBps": "0",
+              "spread": "0.02932",
+              "spreadBps": "297.6377792892020018475469246464790019186064217482666558385528225847384502938817772995360829974926148879797784973961769990559238",
+              "totalQuantity": "13264"
+            },
+            "book": null
+          }
+        ],
+        "movement": "1.358"
+      },
+      {
+        "market": {
+          "questions": [],
+          "status": "unknown",
+          "catalyst": {
+            "time": "2026-12-18T14:30:00Z",
+            "kind": "Reference price observation",
+            "evidence": "binaryPrice typed template; averaging-window end, not confirmed settlement"
+          },
+          "id": "77256",
+          "name": "template:binaryPrice",
+          "description": "perp:BTC|priceDescription:BTC-USDC perp mark|seconds:60|threshold:44033|time:20261218-1430",
+          "sides": [
+            "template:Yes",
+            "template:No"
+          ],
+          "quote": "USDC",
+          "groups": [],
+          "category": "Crypto"
+        },
+        "encoding": "772560",
+        "side": "0",
+        "network": "mainnet",
+        "fresh": false,
+        "state": "stale",
+        "latest": {
+          "time": "1797603945505",
+          "receivedAt": "2026-12-18T17:25:45.767495+03:00",
+          "metrics": {
+            "askDepth": "5010",
+            "askNotional": "5007.9663",
+            "bestAsk": "0.99663",
+            "bestBid": "0.98129",
+            "bidDepth": "6552",
+            "bidNotional": "232.68847",
+            "bookState": "two-sided",
+            "concentration": "34.596090641757481404601280055353745026811970247362048088565992042899152395779276941705587268638643833246843106728939629821830133",
+            "imbalance": "13.336792942397509081473793461338868707836014530358069538142189932537623248572911261027503892060197197716658017644006227296315516",
+            "largestQuantity": "4000.0",
+            "midpoint": "0.98896",
+            "quality": "86.0198786548007700535205159102848048769709479735561333135928714013146863447572014400594453794380953916166005405476216947437818614",
+            "referenceFilled": "100.33813953021683071952479857118489308971233055396686834632712240249641291151179474830177698845108014007204278418269568445661880537",
+            "referenceUnfilled": "0",
+            "referenceVWAP": "0.99876379869",
+            "slippageBps": "21.4101390686613888805273772613708196622618223412901477980795280093916498600282953553475211462629059931970741398512988772162187",
+            "spread": "0.01534",
+            "spreadBps": "155.1124413525319527584533247047403332794046270829962789192687267432454295421452839346384080245914900501536968128134606050800841",
+            "totalQuantity": "11562"
+          },
+          "book": {
+            "askDepth": "5010",
+            "askNotional": "5007.9663",
+            "asks": [
+              {
+                "orders": "1",
+                "price": "0.99663",
+                "quantity": "10.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.999",
+                "quantity": "1000.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.99975",
+                "quantity": "4000.0"
+              }
+            ],
+            "bestAsk": "0.99663",
+            "bestBid": "0.98129",
+            "bidDepth": "6552",
+            "bidNotional": "232.68847",
+            "bids": [
+              {
+                "orders": "1",
+                "price": "0.98129",
+                "quantity": "69.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.977",
+                "quantity": "21.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.961",
+                "quantity": "30.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.95293",
+                "quantity": "12.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.93068",
+                "quantity": "12.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.889",
+                "quantity": "12.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.88182",
+                "quantity": "5.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.61832",
+                "quantity": "26.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.61831",
+                "quantity": "2.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.3",
+                "quantity": "100.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.18",
+                "quantity": "131.0"
+              },
+              {
+                "orders": "2",
+                "price": "0.0256",
+                "quantity": "80.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.0102",
+                "quantity": "99.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.0021",
+                "quantity": "953.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.001",
+                "quantity": "1000.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.00025",
+                "quantity": "4000.0"
+              }
+            ],
+            "bookState": "two-sided",
+            "coin": "#772560",
+            "midpoint": "0.98896",
+            "relativeSpread": "0.015511",
+            "spread": "0.01534",
+            "time": "1797603945505"
+          }
+        },
+        "history": [
+          {
+            "time": "1797603945505",
+            "receivedAt": "2026-12-18T17:25:45.767495+03:00",
+            "metrics": {
+              "askDepth": "5010",
+              "askNotional": "5007.9663",
+              "bestAsk": "0.99663",
+              "bestBid": "0.98129",
+              "bidDepth": "6552",
+              "bidNotional": "232.68847",
+              "bookState": "two-sided",
+              "concentration": "34.596090641757481404601280055353745026811970247362048088565992042899152395779276941705587268638643833246843106728939629821830133",
+              "imbalance": "13.336792942397509081473793461338868707836014530358069538142189932537623248572911261027503892060197197716658017644006227296315516",
+              "largestQuantity": "4000.0",
+              "midpoint": "0.98896",
+              "quality": "86.0198786548007700535205159102848048769709479735561333135928714013146863447572014400594453794380953916166005405476216947437818614",
+              "referenceFilled": "100.33813953021683071952479857118489308971233055396686834632712240249641291151179474830177698845108014007204278418269568445661880537",
+              "referenceUnfilled": "0",
+              "referenceVWAP": "0.99876379869",
+              "slippageBps": "21.4101390686613888805273772613708196622618223412901477980795280093916498600282953553475211462629059931970741398512988772162187",
+              "spread": "0.01534",
+              "spreadBps": "155.1124413525319527584533247047403332794046270829962789192687267432454295421452839346384080245914900501536968128134606050800841",
+              "totalQuantity": "11562"
+            },
+            "book": null
+          }
+        ]
+      },
+      {
+        "market": {
+          "questions": [],
+          "status": "unknown",
+          "catalyst": {
+            "time": "2026-12-18T14:30:00Z",
+            "kind": "Reference price observation",
+            "evidence": "binaryPrice typed template; averaging-window end, not confirmed settlement"
+          },
+          "id": "77257",
+          "name": "template:binaryPrice",
+          "description": "perp:ETH|priceDescription:ETH-USDC perp mark|seconds:60|threshold:1426.7|time:20261218-1430",
+          "sides": [
+            "template:Yes",
+            "template:No"
+          ],
+          "quote": "USDC",
+          "groups": [],
+          "category": "Crypto"
+        },
+        "encoding": "772570",
+        "side": "0",
+        "network": "mainnet",
+        "fresh": false,
+        "state": "stale",
+        "latest": {
+          "time": "1797603945505",
+          "receivedAt": "2026-12-18T17:25:45.767793+03:00",
+          "metrics": {
+            "askDepth": "4000",
+            "askNotional": "3999",
+            "bestAsk": "0.99975",
+            "bestBid": "0.96482",
+            "bidDepth": "5295",
+            "bidNotional": "66.87092",
+            "bookState": "two-sided",
+            "concentration": "43.033889187735341581495427649273803119956966110812264658418504572350726196880043033889187735341581495427649273803119956966110812",
+            "imbalance": "13.932221624529316837009144701452393760086067778375470683162990855298547606239913932221624529316837009144701452393760086067778375",
+            "largestQuantity": "4000.0",
+            "midpoint": "0.982285",
+            "quality": "77.1692443963259929642864879035174276920268703164235989778944764983988286327690409460505167492917014147144365501015086890406641336",
+            "referenceFilled": "100.02500625156289072268067016754188547136784196049012253063265816454113528382095523880970242560640160040010002500625156289072268067",
+            "referenceUnfilled": "0",
+            "referenceVWAP": "0.99975",
+            "slippageBps": "0",
+            "spread": "0.03493",
+            "spreadBps": "355.5994441531734679853606641656952920995434115353487022605455646782756531963737611792911425909995571550008398784466829891528426",
+            "totalQuantity": "9295"
+          },
+          "book": {
+            "askDepth": "4000",
+            "askNotional": "3999",
+            "asks": [
+              {
+                "orders": "1",
+                "price": "0.99975",
+                "quantity": "4000.0"
+              }
+            ],
+            "bestAsk": "0.99975",
+            "bestBid": "0.96482",
+            "bidDepth": "5295",
+            "bidNotional": "66.87092",
+            "bids": [
+              {
+                "orders": "1",
+                "price": "0.96482",
+                "quantity": "12.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.893",
+                "quantity": "12.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.6228",
+                "quantity": "26.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.62279",
+                "quantity": "2.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.19",
+                "quantity": "111.0"
+              },
+              {
+                "orders": "2",
+                "price": "0.02547",
+                "quantity": "80.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.0102",
+                "quantity": "99.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.0021",
+                "quantity": "953.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.00025",
+                "quantity": "4000.0"
+              }
+            ],
+            "bookState": "two-sided",
+            "coin": "#772570",
+            "midpoint": "0.982285",
+            "relativeSpread": "0.035560",
+            "spread": "0.03493",
+            "time": "1797603945505"
+          }
+        },
+        "history": [
+          {
+            "time": "1797603945505",
+            "receivedAt": "2026-12-18T17:25:45.767793+03:00",
+            "metrics": {
+              "askDepth": "4000",
+              "askNotional": "3999",
+              "bestAsk": "0.99975",
+              "bestBid": "0.96482",
+              "bidDepth": "5295",
+              "bidNotional": "66.87092",
+              "bookState": "two-sided",
+              "concentration": "43.033889187735341581495427649273803119956966110812264658418504572350726196880043033889187735341581495427649273803119956966110812",
+              "imbalance": "13.932221624529316837009144701452393760086067778375470683162990855298547606239913932221624529316837009144701452393760086067778375",
+              "largestQuantity": "4000.0",
+              "midpoint": "0.982285",
+              "quality": "77.1692443963259929642864879035174276920268703164235989778944764983988286327690409460505167492917014147144365501015086890406641336",
+              "referenceFilled": "100.02500625156289072268067016754188547136784196049012253063265816454113528382095523880970242560640160040010002500625156289072268067",
+              "referenceUnfilled": "0",
+              "referenceVWAP": "0.99975",
+              "slippageBps": "0",
+              "spread": "0.03493",
+              "spreadBps": "355.5994441531734679853606641656952920995434115353487022605455646782756531963737611792911425909995571550008398784466829891528426",
+              "totalQuantity": "9295"
+            },
+            "book": null
+          }
+        ]
+      },
+      {
+        "market": {
+          "questions": [],
+          "status": "unknown",
+          "catalyst": {
+            "time": "2026-12-18T14:30:00Z",
+            "kind": "Reference price observation",
+            "evidence": "binaryPrice typed template; averaging-window end, not confirmed settlement"
+          },
+          "id": "77259",
+          "name": "template:binaryPrice",
+          "description": "perp:xyz:ANT|priceDescription:1s VWAP (size weighted; carry; 15m) https://outfox.trade/explorer/?perp=xyz:ANT|seconds:60|threshold:137.65|time:20261218-1430",
+          "sides": [
+            "template:Yes",
+            "template:No"
+          ],
+          "quote": "USDC",
+          "groups": [],
+          "category": "Other"
+        },
+        "encoding": "772590",
+        "side": "0",
+        "network": "mainnet",
+        "fresh": false,
+        "state": "stale",
+        "latest": {
+          "time": "1797603945505",
+          "receivedAt": "2026-12-18T17:25:45.767816+03:00",
+          "metrics": {
+            "askDepth": "0",
+            "askNotional": "0",
+            "bidDepth": "0",
+            "bidNotional": "0",
+            "bookState": "empty"
+          },
+          "book": {
+            "askDepth": "0",
+            "askNotional": "0",
+            "asks": [],
+            "bidDepth": "0",
+            "bidNotional": "0",
+            "bids": [],
+            "bookState": "empty",
+            "coin": "#772590",
+            "time": "1797603945505"
+          }
+        },
+        "history": [
+          {
+            "time": "1797603945505",
+            "receivedAt": "2026-12-18T17:25:45.767816+03:00",
+            "metrics": {
+              "askDepth": "0",
+              "askNotional": "0",
+              "bidDepth": "0",
+              "bidNotional": "0",
+              "bookState": "empty"
+            },
+            "book": null
+          }
+        ]
+      }
+    ],
+    "sampleSeconds": 5,
+    "scope": "bounded observed side-zero books; not the whole market",
+    "selected": [
+      "77255",
+      "77256",
+      "77257",
+      "77259",
+      "77260",
+      "77261",
+      "77241",
+      "77242"
+    ],
+    "signalLimit": 96,
+    "signals": [
+      {
+        "source": "hyperliquid_public_quotes",
+        "id": "7ea3105279aec4aeaa5b241a9268f77e",
+        "network": "mainnet",
+        "outcome": "77255",
+        "side": "0",
+        "market": {
+          "questions": [],
+          "status": "unknown",
+          "catalyst": {
+            "time": "2026-12-18T14:30:00Z",
+            "kind": "Reference price observation",
+            "evidence": "binaryPrice typed template; averaging-window end, not confirmed settlement"
+          },
+          "id": "77255",
+          "name": "template:binaryPrice",
+          "description": "perp:HYPE|priceDescription:HYPE-USDC perp mark|seconds:60|threshold:63.225|time:20261218-1430",
+          "sides": [
+            "template:Yes",
+            "template:No"
+          ],
+          "quote": "USDC",
+          "groups": [],
+          "category": "Crypto"
+        },
+        "type": "liquidity-withdrawal",
+        "headline": "Displayed liquidity withdrawn",
+        "explanation": "Displayed bid + ask notional fell ≥ 25%. Based only on the observed side-zero book.",
+        "risk": "Displayed liquidity can disappear. Quotes are indicative; fees and execution costs may differ. This is an analytical observation, not a directional recommendation.",
+        "formula": "Displayed bid + ask notional fell ≥ 25%",
+        "createdAt": "2026-12-18T17:26:08.447866+03:00",
+        "evaluateAt": "2026-12-18T17:56:08.447866+03:00",
+        "reference": {
+          "time": "1797603945505",
+          "receivedAt": "2026-12-18T17:25:45.762938+03:00",
+          "metrics": {
+            "askDepth": "5516",
+            "askNotional": "5509.0989",
+            "bestAsk": "0.99",
+            "bestBid": "0.95302",
+            "bidDepth": "9713",
+            "bidNotional": "521.29551",
+            "bookState": "two-sided",
+            "concentration": "52.531354652308096395035786985356884890669118129883774377831768336725983321294897892179394576137632149189047212554993761901635038",
+            "imbalance": "27.559261934467135071245649747192855735767286098890275132969991463654868999934335806684614879506205266268303893886663602337645282",
+            "largestQuantity": "8000.0",
+            "midpoint": "0.97151",
+            "quality": "74.2679465248399216212409100443342699014659746262285749717846772021260388351182785043424764285157186216799309821886955379512187324",
+            "referenceFilled": "101.01010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101",
+            "referenceUnfilled": "0",
+            "referenceVWAP": "0.99",
+            "slippageBps": "0",
+            "spread": "0.03698",
+            "spreadBps": "380.6445636174614774937983139648588280100050436948667538162242282632191125155685479305411164064188737120564893825076427417113565",
+            "totalQuantity": "15229"
+          },
+          "book": {
+            "askDepth": "5516",
+            "askNotional": "5509.0989",
+            "asks": [
+              {
+                "orders": "1",
+                "price": "0.99",
+                "quantity": "250.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.995",
+                "quantity": "240.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.99765",
+                "quantity": "426.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.998",
+                "quantity": "600.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.99975",
+                "quantity": "4000.0"
+              }
+            ],
+            "bestAsk": "0.99",
+            "bestBid": "0.95302",
+            "bidDepth": "9713",
+            "bidNotional": "521.29551",
+            "bids": [
+              {
+                "orders": "1",
+                "price": "0.95302",
+                "quantity": "64.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.952",
+                "quantity": "25.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.9361",
+                "quantity": "25.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.91",
+                "quantity": "87.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.9",
+                "quantity": "83.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.8974",
+                "quantity": "25.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.897",
+                "quantity": "12.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.89",
+                "quantity": "79.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.88",
+                "quantity": "76.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.87",
+                "quantity": "74.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.60061",
+                "quantity": "27.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.6006",
+                "quantity": "2.0"
+              },
+              {
+                "orders": "2",
+                "price": "0.02478",
+                "quantity": "82.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.0102",
+                "quantity": "99.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.0021",
+                "quantity": "953.0"
+              },
+              {
+                "orders": "2",
+                "price": "0.00025",
+                "quantity": "8000.0"
+              }
+            ],
+            "bookState": "two-sided",
+            "coin": "#772550",
+            "midpoint": "0.97151",
+            "relativeSpread": "0.038064",
+            "spread": "0.03698",
+            "time": "1797603945505"
+          }
+        },
+        "trigger": {
+          "time": "1797603963980",
+          "receivedAt": "2026-12-18T17:26:04.294629+03:00",
+          "metrics": {
+            "askDepth": "4000",
+            "askNotional": "3999",
+            "bestAsk": "0.99975",
+            "bestBid": "0.97043",
+            "bidDepth": "9264",
+            "bidNotional": "121.2595",
+            "bookState": "two-sided",
+            "concentration": "60.313630880579010856453558504221954161640530759951749095295536791314837153196622436670687575392038600723763570566948130277442702",
+            "imbalance": "39.686369119420989143546441495778045838359469240048250904704463208685162846803377563329312424607961399276236429433051869722557298",
+            "largestQuantity": "8000.0",
+            "midpoint": "0.98509",
+            "quality": "76.0317626523161177548074113132964490909276369780789839473987797383474945576054044206844191650218876843360561459907632939822745076",
+            "referenceFilled": "100.02500625156289072268067016754188547136784196049012253063265816454113528382095523880970242560640160040010002500625156289072268067",
+            "referenceUnfilled": "0",
+            "referenceVWAP": "0.99975",
+            "slippageBps": "0",
+            "spread": "0.02932",
+            "spreadBps": "297.6377792892020018475469246464790019186064217482666558385528225847384502938817772995360829974926148879797784973961769990559238",
+            "totalQuantity": "13264"
+          },
+          "book": {
+            "askDepth": "4000",
+            "askNotional": "3999",
+            "asks": [
+              {
+                "orders": "1",
+                "price": "0.99975",
+                "quantity": "4000.0"
+              }
+            ],
+            "bestAsk": "0.99975",
+            "bestBid": "0.97043",
+            "bidDepth": "9264",
+            "bidNotional": "121.2595",
+            "bids": [
+              {
+                "orders": "1",
+                "price": "0.97043",
+                "quantity": "64.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.95709",
+                "quantity": "25.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.897",
+                "quantity": "12.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.60061",
+                "quantity": "27.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.6006",
+                "quantity": "2.0"
+              },
+              {
+                "orders": "2",
+                "price": "0.02478",
+                "quantity": "82.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.0102",
+                "quantity": "99.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.0021",
+                "quantity": "953.0"
+              },
+              {
+                "orders": "2",
+                "price": "0.00025",
+                "quantity": "8000.0"
+              }
+            ],
+            "bookState": "two-sided",
+            "coin": "#772550",
+            "midpoint": "0.98509",
+            "relativeSpread": "0.029764",
+            "spread": "0.02932",
+            "time": "1797603963980"
+          }
+        },
+        "status": "active",
+        "subsequent": []
+      },
+      {
+        "source": "hyperliquid_public_quotes",
+        "id": "ef4d857cd25341aad2c188f140c175b4",
+        "network": "mainnet",
+        "outcome": "77255",
+        "side": "0",
+        "market": {
+          "questions": [],
+          "status": "unknown",
+          "catalyst": {
+            "time": "2026-12-18T14:30:00Z",
+            "kind": "Reference price observation",
+            "evidence": "binaryPrice typed template; averaging-window end, not confirmed settlement"
+          },
+          "id": "77255",
+          "name": "template:binaryPrice",
+          "description": "perp:HYPE|priceDescription:HYPE-USDC perp mark|seconds:60|threshold:63.225|time:20261218-1430",
+          "sides": [
+            "template:Yes",
+            "template:No"
+          ],
+          "quote": "USDC",
+          "groups": [],
+          "category": "Crypto"
+        },
+        "type": "concentration",
+        "headline": "Displayed liquidity is concentrated",
+        "explanation": "Largest displayed level / total displayed quantity ≥ 50%. Based only on the observed side-zero book.",
+        "risk": "Displayed liquidity can disappear. Quotes are indicative; fees and execution costs may differ. This is an analytical observation, not a directional recommendation.",
+        "formula": "Largest displayed level / total displayed quantity ≥ 50%",
+        "createdAt": "2026-12-18T17:26:08.447866+03:00",
+        "evaluateAt": "2026-12-18T17:56:08.447866+03:00",
+        "reference": {
+          "time": "1797603945505",
+          "receivedAt": "2026-12-18T17:25:45.762938+03:00",
+          "metrics": {
+            "askDepth": "5516",
+            "askNotional": "5509.0989",
+            "bestAsk": "0.99",
+            "bestBid": "0.95302",
+            "bidDepth": "9713",
+            "bidNotional": "521.29551",
+            "bookState": "two-sided",
+            "concentration": "52.531354652308096395035786985356884890669118129883774377831768336725983321294897892179394576137632149189047212554993761901635038",
+            "imbalance": "27.559261934467135071245649747192855735767286098890275132969991463654868999934335806684614879506205266268303893886663602337645282",
+            "largestQuantity": "8000.0",
+            "midpoint": "0.97151",
+            "quality": "74.2679465248399216212409100443342699014659746262285749717846772021260388351182785043424764285157186216799309821886955379512187324",
+            "referenceFilled": "101.01010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101",
+            "referenceUnfilled": "0",
+            "referenceVWAP": "0.99",
+            "slippageBps": "0",
+            "spread": "0.03698",
+            "spreadBps": "380.6445636174614774937983139648588280100050436948667538162242282632191125155685479305411164064188737120564893825076427417113565",
+            "totalQuantity": "15229"
+          },
+          "book": {
+            "askDepth": "5516",
+            "askNotional": "5509.0989",
+            "asks": [
+              {
+                "orders": "1",
+                "price": "0.99",
+                "quantity": "250.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.995",
+                "quantity": "240.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.99765",
+                "quantity": "426.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.998",
+                "quantity": "600.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.99975",
+                "quantity": "4000.0"
+              }
+            ],
+            "bestAsk": "0.99",
+            "bestBid": "0.95302",
+            "bidDepth": "9713",
+            "bidNotional": "521.29551",
+            "bids": [
+              {
+                "orders": "1",
+                "price": "0.95302",
+                "quantity": "64.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.952",
+                "quantity": "25.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.9361",
+                "quantity": "25.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.91",
+                "quantity": "87.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.9",
+                "quantity": "83.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.8974",
+                "quantity": "25.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.897",
+                "quantity": "12.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.89",
+                "quantity": "79.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.88",
+                "quantity": "76.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.87",
+                "quantity": "74.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.60061",
+                "quantity": "27.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.6006",
+                "quantity": "2.0"
+              },
+              {
+                "orders": "2",
+                "price": "0.02478",
+                "quantity": "82.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.0102",
+                "quantity": "99.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.0021",
+                "quantity": "953.0"
+              },
+              {
+                "orders": "2",
+                "price": "0.00025",
+                "quantity": "8000.0"
+              }
+            ],
+            "bookState": "two-sided",
+            "coin": "#772550",
+            "midpoint": "0.97151",
+            "relativeSpread": "0.038064",
+            "spread": "0.03698",
+            "time": "1797603945505"
+          }
+        },
+        "trigger": {
+          "time": "1797603963980",
+          "receivedAt": "2026-12-18T17:26:04.294629+03:00",
+          "metrics": {
+            "askDepth": "4000",
+            "askNotional": "3999",
+            "bestAsk": "0.99975",
+            "bestBid": "0.97043",
+            "bidDepth": "9264",
+            "bidNotional": "121.2595",
+            "bookState": "two-sided",
+            "concentration": "60.313630880579010856453558504221954161640530759951749095295536791314837153196622436670687575392038600723763570566948130277442702",
+            "imbalance": "39.686369119420989143546441495778045838359469240048250904704463208685162846803377563329312424607961399276236429433051869722557298",
+            "largestQuantity": "8000.0",
+            "midpoint": "0.98509",
+            "quality": "76.0317626523161177548074113132964490909276369780789839473987797383474945576054044206844191650218876843360561459907632939822745076",
+            "referenceFilled": "100.02500625156289072268067016754188547136784196049012253063265816454113528382095523880970242560640160040010002500625156289072268067",
+            "referenceUnfilled": "0",
+            "referenceVWAP": "0.99975",
+            "slippageBps": "0",
+            "spread": "0.02932",
+            "spreadBps": "297.6377792892020018475469246464790019186064217482666558385528225847384502938817772995360829974926148879797784973961769990559238",
+            "totalQuantity": "13264"
+          },
+          "book": {
+            "askDepth": "4000",
+            "askNotional": "3999",
+            "asks": [
+              {
+                "orders": "1",
+                "price": "0.99975",
+                "quantity": "4000.0"
+              }
+            ],
+            "bestAsk": "0.99975",
+            "bestBid": "0.97043",
+            "bidDepth": "9264",
+            "bidNotional": "121.2595",
+            "bids": [
+              {
+                "orders": "1",
+                "price": "0.97043",
+                "quantity": "64.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.95709",
+                "quantity": "25.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.897",
+                "quantity": "12.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.60061",
+                "quantity": "27.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.6006",
+                "quantity": "2.0"
+              },
+              {
+                "orders": "2",
+                "price": "0.02478",
+                "quantity": "82.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.0102",
+                "quantity": "99.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.0021",
+                "quantity": "953.0"
+              },
+              {
+                "orders": "2",
+                "price": "0.00025",
+                "quantity": "8000.0"
+              }
+            ],
+            "bookState": "two-sided",
+            "coin": "#772550",
+            "midpoint": "0.98509",
+            "relativeSpread": "0.029764",
+            "spread": "0.02932",
+            "time": "1797603963980"
+          }
+        },
+        "status": "active",
+        "subsequent": []
+      },
+      {
+        "source": "hyperliquid_public_quotes",
+        "id": "e947763bf085b7481b1ab8e5d7f56835",
+        "network": "mainnet",
+        "outcome": "77255",
+        "side": "0",
+        "market": {
+          "questions": [],
+          "status": "unknown",
+          "catalyst": {
+            "time": "2026-12-18T14:30:00Z",
+            "kind": "Reference price observation",
+            "evidence": "binaryPrice typed template; averaging-window end, not confirmed settlement"
+          },
+          "id": "77255",
+          "name": "template:binaryPrice",
+          "description": "perp:HYPE|priceDescription:HYPE-USDC perp mark|seconds:60|threshold:63.225|time:20261218-1430",
+          "sides": [
+            "template:Yes",
+            "template:No"
+          ],
+          "quote": "USDC",
+          "groups": [],
+          "category": "Crypto"
+        },
+        "type": "catalyst",
+        "headline": "Verified upcoming reference event",
+        "explanation": "Reference price observation within 24h; not confirmed settlement. Based only on the observed side-zero book.",
+        "risk": "Displayed liquidity can disappear. Quotes are indicative; fees and execution costs may differ. This is an analytical observation, not a directional recommendation.",
+        "formula": "Reference price observation within 24h; not confirmed settlement",
+        "createdAt": "2026-12-18T17:26:08.447866+03:00",
+        "evaluateAt": "2026-12-18T17:56:08.447866+03:00",
+        "reference": {
+          "time": "1797603945505",
+          "receivedAt": "2026-12-18T17:25:45.762938+03:00",
+          "metrics": {
+            "askDepth": "5516",
+            "askNotional": "5509.0989",
+            "bestAsk": "0.99",
+            "bestBid": "0.95302",
+            "bidDepth": "9713",
+            "bidNotional": "521.29551",
+            "bookState": "two-sided",
+            "concentration": "52.531354652308096395035786985356884890669118129883774377831768336725983321294897892179394576137632149189047212554993761901635038",
+            "imbalance": "27.559261934467135071245649747192855735767286098890275132969991463654868999934335806684614879506205266268303893886663602337645282",
+            "largestQuantity": "8000.0",
+            "midpoint": "0.97151",
+            "quality": "74.2679465248399216212409100443342699014659746262285749717846772021260388351182785043424764285157186216799309821886955379512187324",
+            "referenceFilled": "101.01010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101",
+            "referenceUnfilled": "0",
+            "referenceVWAP": "0.99",
+            "slippageBps": "0",
+            "spread": "0.03698",
+            "spreadBps": "380.6445636174614774937983139648588280100050436948667538162242282632191125155685479305411164064188737120564893825076427417113565",
+            "totalQuantity": "15229"
+          },
+          "book": {
+            "askDepth": "5516",
+            "askNotional": "5509.0989",
+            "asks": [
+              {
+                "orders": "1",
+                "price": "0.99",
+                "quantity": "250.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.995",
+                "quantity": "240.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.99765",
+                "quantity": "426.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.998",
+                "quantity": "600.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.99975",
+                "quantity": "4000.0"
+              }
+            ],
+            "bestAsk": "0.99",
+            "bestBid": "0.95302",
+            "bidDepth": "9713",
+            "bidNotional": "521.29551",
+            "bids": [
+              {
+                "orders": "1",
+                "price": "0.95302",
+                "quantity": "64.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.952",
+                "quantity": "25.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.9361",
+                "quantity": "25.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.91",
+                "quantity": "87.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.9",
+                "quantity": "83.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.8974",
+                "quantity": "25.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.897",
+                "quantity": "12.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.89",
+                "quantity": "79.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.88",
+                "quantity": "76.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.87",
+                "quantity": "74.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.60061",
+                "quantity": "27.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.6006",
+                "quantity": "2.0"
+              },
+              {
+                "orders": "2",
+                "price": "0.02478",
+                "quantity": "82.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.0102",
+                "quantity": "99.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.0021",
+                "quantity": "953.0"
+              },
+              {
+                "orders": "2",
+                "price": "0.00025",
+                "quantity": "8000.0"
+              }
+            ],
+            "bookState": "two-sided",
+            "coin": "#772550",
+            "midpoint": "0.97151",
+            "relativeSpread": "0.038064",
+            "spread": "0.03698",
+            "time": "1797603945505"
+          }
+        },
+        "trigger": {
+          "time": "1797603963980",
+          "receivedAt": "2026-12-18T17:26:04.294629+03:00",
+          "metrics": {
+            "askDepth": "4000",
+            "askNotional": "3999",
+            "bestAsk": "0.99975",
+            "bestBid": "0.97043",
+            "bidDepth": "9264",
+            "bidNotional": "121.2595",
+            "bookState": "two-sided",
+            "concentration": "60.313630880579010856453558504221954161640530759951749095295536791314837153196622436670687575392038600723763570566948130277442702",
+            "imbalance": "39.686369119420989143546441495778045838359469240048250904704463208685162846803377563329312424607961399276236429433051869722557298",
+            "largestQuantity": "8000.0",
+            "midpoint": "0.98509",
+            "quality": "76.0317626523161177548074113132964490909276369780789839473987797383474945576054044206844191650218876843360561459907632939822745076",
+            "referenceFilled": "100.02500625156289072268067016754188547136784196049012253063265816454113528382095523880970242560640160040010002500625156289072268067",
+            "referenceUnfilled": "0",
+            "referenceVWAP": "0.99975",
+            "slippageBps": "0",
+            "spread": "0.02932",
+            "spreadBps": "297.6377792892020018475469246464790019186064217482666558385528225847384502938817772995360829974926148879797784973961769990559238",
+            "totalQuantity": "13264"
+          },
+          "book": {
+            "askDepth": "4000",
+            "askNotional": "3999",
+            "asks": [
+              {
+                "orders": "1",
+                "price": "0.99975",
+                "quantity": "4000.0"
+              }
+            ],
+            "bestAsk": "0.99975",
+            "bestBid": "0.97043",
+            "bidDepth": "9264",
+            "bidNotional": "121.2595",
+            "bids": [
+              {
+                "orders": "1",
+                "price": "0.97043",
+                "quantity": "64.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.95709",
+                "quantity": "25.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.897",
+                "quantity": "12.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.60061",
+                "quantity": "27.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.6006",
+                "quantity": "2.0"
+              },
+              {
+                "orders": "2",
+                "price": "0.02478",
+                "quantity": "82.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.0102",
+                "quantity": "99.0"
+              },
+              {
+                "orders": "1",
+                "price": "0.0021",
+                "quantity": "953.0"
+              },
+              {
+                "orders": "2",
+                "price": "0.00025",
+                "quantity": "8000.0"
+              }
+            ],
+            "bookState": "two-sided",
+            "coin": "#772550",
+            "midpoint": "0.98509",
+            "relativeSpread": "0.029764",
+            "spread": "0.02932",
+            "time": "1797603963980"
+          }
+        },
+        "status": "active",
+        "subsequent": []
+      }
+    ],
+    "sourceKind": "hyperliquid_public_quotes",
+    "thresholds": {
+      "MomentumPP": "2",
+      "DepthPercent": "25",
+      "SpreadBPS": "100",
+      "ImbalancePercent": "60",
+      "ConcentrationPercent": "50",
+      "SlippageBPS": "100",
+      "RelatedDeviationPP": "5"
+    }
+  },
+  "mode": "upstream",
+  "network": "mainnet"
+}

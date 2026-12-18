@@ -1,0 +1,185 @@
+{
+  "verified": true,
+  "source": "controlled test-only quote observations and catalyst timestamp",
+  "views": [
+    {
+      "name": "overview",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "name": "table",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "name": "catalysts",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "name": "activity",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "name": "signals",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "name": "signal-detail",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "name": "liquidity",
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "name": "overview",
+      "width": 1280,
+      "overflow": false
+    },
+    {
+      "name": "signals",
+      "width": 1280,
+      "overflow": false
+    },
+    {
+      "name": "liquidity",
+      "width": 1280,
+      "overflow": false
+    },
+    {
+      "name": "overview",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "name": "signals",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "name": "liquidity",
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "name": "overview",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "signals",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "liquidity",
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "name": "overview",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "signals",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "liquidity",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "name": "overview",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "name": "signals",
+      "width": 360,
+      "overflow": false
+    },
+    {
+      "name": "liquidity",
+      "width": 360,
+      "overflow": false
+    }
+  ],
+  "a11y": [
+    {
+      "name": "overview",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "name": "table",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "name": "catalysts",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "name": "activity",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "name": "signals",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "name": "signal-detail",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "name": "liquidity",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "name": "overview",
+      "width": 390,
+      "violations": []
+    },
+    {
+      "name": "signals",
+      "width": 390,
+      "violations": []
+    },
+    {
+      "name": "liquidity",
+      "width": 390,
+      "violations": []
+    }
+  ],
+  "pageErrors": [],
+  "financialWrites": [],
+  "workflows": [
+    "binary and grouped cards",
+    "search/category/table sorting",
+    "correct side navigation",
+    "verified catalyst",
+    "quote activity",
+    "active/resolved ledger and original evidence",
+    "shareable signal identity",
+    "deterministic research without AI credentials",
+    "non-executable draft",
+    "liquidity rankings and exact comparisons",
+    "network isolation",
+    "stale observations",
+    "mobile navigation"
+  ]
+}
