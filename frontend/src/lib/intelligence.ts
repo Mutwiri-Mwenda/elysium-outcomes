@@ -20,6 +20,16 @@ export const observationSchema = z.object({
 });
 export const signalSchema = z.object({
   source: z.string(),
+  relatedEvidence: z
+    .array(
+      z.object({
+        outcome: z.string(),
+        question: z.string(),
+        observation: observationSchema,
+      }),
+    )
+    .max(3)
+    .optional(),
   id: z.string().regex(/^[a-f0-9]{32}$/),
   network: z.enum(["mainnet", "testnet"]),
   outcome: z.string(),
@@ -103,6 +113,7 @@ export async function getIntelligence(
   return v;
 }
 export const labels: Record<string, string> = {
+  "related-discrepancy": "Related pricing discrepancy",
   momentum: "Probability momentum",
   "liquidity-increase": "Liquidity increase",
   "liquidity-withdrawal": "Liquidity withdrawal",

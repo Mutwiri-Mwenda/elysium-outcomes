@@ -628,43 +628,45 @@ export function Discovery() {
               ) : (
                 <>
                   <Spotlight markets={filtered} rows={rows} network={network} />
-                  {filtered.some((m) =>
-                    rows.some(
-                      (r) =>
-                        r.market.id === m.id &&
-                        (rowUsable(r) || r.state === "historical fixture"),
-                    ),
-                  ) && (
-                    <>
-                      <div className="discovery-section-title">
-                        <h2>Featured observed markets</h2>
-                        <span>
-                          Selected from available observations; no market-wide
-                          claim
-                        </span>
-                      </div>
-                      <div className="discovery-grid featured-observed">
-                        {filtered
-                          .filter((m) =>
-                            rows.some(
-                              (r) =>
-                                r.market.id === m.id &&
-                                (rowUsable(r) ||
-                                  r.state === "historical fixture"),
-                            ),
-                          )
-                          .slice(0, 4)
-                          .map((m) => (
-                            <MarketCard
-                              key={m.id}
-                              m={m}
-                              row={rows.find((r) => r.market.id === m.id)}
-                              network={network}
-                            />
-                          ))}
-                      </div>
-                    </>
-                  )}
+                  {!search &&
+                    !grouped &&
+                    filtered.some((m) =>
+                      rows.some(
+                        (r) =>
+                          r.market.id === m.id &&
+                          (rowUsable(r) || r.state === "historical fixture"),
+                      ),
+                    ) && (
+                      <>
+                        <div className="discovery-section-title">
+                          <h2>Featured observed markets</h2>
+                          <span>
+                            Selected from available observations; no market-wide
+                            claim
+                          </span>
+                        </div>
+                        <div className="discovery-grid featured-observed">
+                          {filtered
+                            .filter((m) =>
+                              rows.some(
+                                (r) =>
+                                  r.market.id === m.id &&
+                                  (rowUsable(r) ||
+                                    r.state === "historical fixture"),
+                              ),
+                            )
+                            .slice(0, 4)
+                            .map((m) => (
+                              <MarketCard
+                                key={m.id}
+                                m={m}
+                                row={rows.find((r) => r.market.id === m.id)}
+                                network={network}
+                              />
+                            ))}
+                        </div>
+                      </>
+                    )}
                   <div className="discovery-section-title">
                     <h2>Market catalogue</h2>
                     <span>
@@ -1265,6 +1267,10 @@ export function SignalCard({
       )}
       <details className="signal-evidence">
         <summary>Original evidence & calculation</summary>
+        <p className="micro">
+          Open the signal headline for the full stored evidence and subsequent
+          observations.
+        </p>
         <p>{s.formula}</p>
         <p>
           Source:{" "}
@@ -1279,6 +1285,7 @@ export function SignalCard({
               id: s.id,
               reference: s.reference,
               trigger: s.trigger,
+              relatedEvidence: s.relatedEvidence,
               evaluation: s.evaluation,
               subsequent: s.subsequent,
             },
@@ -1599,8 +1606,14 @@ export function Liquidity() {
   const rank = [...rows]
     .filter((r) => category === "All" || r.market.category === category)
     .sort((a, b) => {
-      const av = sort==='bidNotional'&&a.market.quote!=='USDC'?undefined:metric(a, sort),
-        bv = sort==='bidNotional'&&b.market.quote!=='USDC'?undefined:metric(b, sort);
+      const av =
+          sort === "bidNotional" && a.market.quote !== "USDC"
+            ? undefined
+            : metric(a, sort),
+        bv =
+          sort === "bidNotional" && b.market.quote !== "USDC"
+            ? undefined
+            : metric(b, sort);
       if (!av) return bv ? 1 : 0;
       if (!bv) return -1;
       return decimalCompare(av, bv) * (sort === "spreadBps" ? 1 : -1);

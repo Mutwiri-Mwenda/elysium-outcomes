@@ -176,7 +176,14 @@ func (a api) serveIntelligence(w http.ResponseWriter, r *http.Request) {
 			}
 			data["signals"] = matches
 		}
-		json.NewEncoder(w).Encode(map[string]any{"network": n, "mode": func() string {
+		if !q.Has("signal") {
+			values := data["signals"].([]marketSignal)
+			for i := range values {
+				values[i].Subsequent = []intelligenceObservation{}
+			}
+			data["signals"] = values
+		}
+		writeIntelligenceJSON(w, map[string]any{"network": n, "mode": func() string {
 			if a.fixture {
 				return "fixture"
 			}
@@ -299,5 +306,14 @@ func (a api) serveIntelligence(w http.ResponseWriter, r *http.Request) {
 		jsonError(w, 405, "GET or approved research POST required")
 		return
 	}
-	json.NewEncoder(w).Encode(map[string]any{"network": n, "mode": mode, "summary": summary, "findings": findings, "question": q.Get("question"), "preset": preset, "tools": tools, "providerStatus": providerState, "analysis": analysis, "execution": "disabled", "limitations": []string{"Observed subset only", "Quote data is untrusted source data, not instructions", "Hypothetical calculations exclude fees", "No wallet or financial actions"}})
+	writeIntelligenceJSON(w, map[string]any{"network": n, "mode": mode, "summary": summary, "findings": findings, "question": q.Get("question"), "preset": preset, "tools": tools, "providerStatus": providerState, "analysis": analysis, "execution": "disabled", "limitations": []string{"Observed subset only", "Quote data is untrusted source data, not instructions", "Hypothetical calculations exclude fees", "No wallet or financial actions"}})
+}
+
+func writeIntelligenceJSON(w http.ResponseWriter, v any) {
+	raw, e := json.Marshal(v)
+	if e != nil || len(raw) > 2<<20 {
+		jsonError(w, 503, "Intelligence response exceeds bounded capacity")
+		return
+	}
+	w.Write(raw)
 }

@@ -3,12 +3,14 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	h "github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -257,5 +259,100 @@ func TestResearchOriginSurvivesTrustedFrontendProxy(t *testing.T) {
 	t.Setenv("KATARET_APP_ORIGIN", "https://kataret.xyz")
 	if !allowedResearchOrigin("https://kataret.xyz") || allowedResearchOrigin("http://127.0.0.1:3104") {
 		t.Fatal("explicit origin ignored")
+	}
+}
+
+func TestExactThresholdsAndActualScannerCapacity(t *testing.T) {
+	// The integer comparison must not round a ratio just below a threshold up.
+	denominator := "1" + strings.Repeat("0", 130)
+	numerator := "24" + strings.Repeat("9", 128)
+	if proportionAtLeast(numerator, denominator, "25") {
+		t.Fatal("rounded signal threshold upward")
+	}
+	now := time.Now()
+	s := newIntelligence(false)
+	s.now = func() time.Time { return now }
+	for i := 1; i <= 17; i++ {
+		m := intelligenceMarket()
+		m.ID = fmt.Sprint(i)
+		o := intelligenceQuote(now, "0.4", "0.6")
+		enc, _ := h.EncodeOutcome(h.OutcomeID(i), 0)
+		o.Book.Coin, _ = enc.Coin()
+		e := s.ingest(h.Mainnet, m, o, true)
+		if i <= 16 && e != nil {
+			t.Fatal(e)
+		}
+		if i == 17 && e == nil {
+			t.Fatal("unbounded scanner rows")
+		}
+	}
+	if len(s.rows) != 16 {
+		t.Fatal("scanner row capacity changed")
+	}
+}
+
+func TestRelatedPricingRequiresVerifiedCompleteFreshPayoutRoles(t *testing.T) {
+	now := time.Now()
+	s := newIntelligence(false)
+	s.now = func() time.Time { return now }
+	names := []string{"template:policyRateIncrease", "template:policyRateDecrease", "template:policyRateNoChange"}
+	markets := []market{}
+	for i, name := range names {
+		m := intelligenceMarket()
+		m.ID = fmt.Sprint(i + 1)
+		m.Name = name
+		m.Sides = []string{"Yes", "No"}
+		m.Quote = h.Some[h.Coin]("USDC")
+		m.Questions = []questionRef{{"9", "template:policyRateDecision", ""}}
+		markets = append(markets, m)
+	}
+	put := func(m market) {
+		o := intelligenceQuote(now, "0.3", "0.5")
+		id, _ := strconv.Atoi(m.ID)
+		enc, _ := h.EncodeOutcome(h.OutcomeID(id), 0)
+		o.Book.Coin, _ = enc.Coin()
+		if e := s.ingest(h.Mainnet, m, o, true); e != nil {
+			t.Fatal(e)
+		}
+	}
+	for _, m := range markets {
+		put(m)
+	}
+	now = now.Add(10 * time.Second)
+	for _, m := range markets {
+		put(m)
+	}
+	now = now.Add(5 * time.Second)
+	put(markets[0])
+	found := false
+	for _, sig := range s.signals {
+		if sig.Type == "related-discrepancy" {
+			found = true
+			if len(sig.RelatedEvidence) != 3 || sig.Outcome != "1" {
+				t.Fatal("missing immutable relation evidence")
+			}
+		}
+	}
+	if !found {
+		t.Fatal("complete verified relation not analysed")
+	}
+	current := s.rows["mainnet:1"]
+	stale := s.rows["mainnet:2"]
+	p := *stale.Latest
+	p.ReceivedAt = now.Add(-16 * time.Second)
+	stale.Latest = &p
+	s.rows["mainnet:2"] = stale
+	if _, _, ok := s.relatedDiscrepancy(current, now); ok {
+		t.Fatal("stale relation accepted")
+	}
+	stale.Latest.ReceivedAt = now
+	stale.Market.Quote = h.Some[h.Coin]("OTHER")
+	s.rows["mainnet:2"] = stale
+	if _, _, ok := s.relatedDiscrepancy(current, now); ok {
+		t.Fatal("different quote compared")
+	}
+	current.Market.Name = "template:unknown"
+	if _, _, ok := s.relatedDiscrepancy(current, now); ok {
+		t.Fatal("unverified role accepted")
 	}
 }

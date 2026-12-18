@@ -41,31 +41,37 @@ type intelligenceRow struct {
 	History  []intelligenceObservation `json:"history"`
 	Movement string                    `json:"movement,omitempty"`
 }
-type marketSignal struct {
-	Source      string                    `json:"source"`
-	ID          string                    `json:"id"`
-	Network     h.Network                 `json:"network"`
-	Outcome     string                    `json:"outcome"`
-	Side        string                    `json:"side"`
-	Market      market                    `json:"market"`
-	Type        string                    `json:"type"`
-	Headline    string                    `json:"headline"`
-	Explanation string                    `json:"explanation"`
-	Risk        string                    `json:"risk"`
-	Formula     string                    `json:"formula"`
-	CreatedAt   time.Time                 `json:"createdAt"`
-	EvaluateAt  time.Time                 `json:"evaluateAt"`
-	Reference   intelligenceObservation   `json:"reference"`
-	Trigger     intelligenceObservation   `json:"trigger"`
-	Status      string                    `json:"status"`
-	Evaluation  *intelligenceObservation  `json:"evaluation,omitempty"`
-	Subsequent  []intelligenceObservation `json:"subsequent"`
-	Performance string                    `json:"performance,omitempty"`
+type relatedSignalEvidence struct {
+	Outcome     string                  `json:"outcome"`
+	Question    string                  `json:"question"`
+	Observation intelligenceObservation `json:"observation"`
 }
-type signalThresholds struct{ MomentumPP, DepthPercent, SpreadBPS, ImbalancePercent, ConcentrationPercent, SlippageBPS string }
+type marketSignal struct {
+	RelatedEvidence []relatedSignalEvidence   `json:"relatedEvidence,omitempty"`
+	Source          string                    `json:"source"`
+	ID              string                    `json:"id"`
+	Network         h.Network                 `json:"network"`
+	Outcome         string                    `json:"outcome"`
+	Side            string                    `json:"side"`
+	Market          market                    `json:"market"`
+	Type            string                    `json:"type"`
+	Headline        string                    `json:"headline"`
+	Explanation     string                    `json:"explanation"`
+	Risk            string                    `json:"risk"`
+	Formula         string                    `json:"formula"`
+	CreatedAt       time.Time                 `json:"createdAt"`
+	EvaluateAt      time.Time                 `json:"evaluateAt"`
+	Reference       intelligenceObservation   `json:"reference"`
+	Trigger         intelligenceObservation   `json:"trigger"`
+	Status          string                    `json:"status"`
+	Evaluation      *intelligenceObservation  `json:"evaluation,omitempty"`
+	Subsequent      []intelligenceObservation `json:"subsequent"`
+	Performance     string                    `json:"performance,omitempty"`
+}
+type signalThresholds struct{ MomentumPP, DepthPercent, SpreadBPS, ImbalancePercent, ConcentrationPercent, SlippageBPS, RelatedDeviationPP string }
 
 func defaultSignalThresholds() signalThresholds {
-	return signalThresholds{"2", "25", "100", "60", "50", "100"}
+	return signalThresholds{"2", "25", "100", "60", "50", "100", "5"}
 }
 
 type intelligenceService struct {
@@ -99,7 +105,7 @@ func configuredThresholds() (signalThresholds, error) {
 			return t, e
 		}
 	}
-	for _, v := range []string{t.MomentumPP, t.DepthPercent, t.SpreadBPS, t.ImbalancePercent, t.ConcentrationPercent, t.SlippageBPS} {
+	for _, v := range []string{t.MomentumPP, t.DepthPercent, t.SpreadBPS, t.ImbalancePercent, t.ConcentrationPercent, t.SlippageBPS, t.RelatedDeviationPP} {
 		if len(v) > 32 || h.Decimal(v).Validate() != nil || ix(v).Sign() <= 0 || ix(v).Cmp(ix("100000")) > 0 {
 			return t, fmt.Errorf("invalid signal threshold")
 		}
@@ -248,6 +254,43 @@ func iratio(a, b string) string {
 }
 func iabs(a string) string { return ival(new(big.Rat).Abs(ix(a))) }
 func ige(a, b string) bool { return ix(a).Cmp(ix(b)) >= 0 }
+func proportionAtLeast(a, b, threshold string) bool {
+	if ix(b).Sign() <= 0 {
+		return false
+	}
+	return new(big.Rat).Mul(ix(a), ix("100")).Cmp(new(big.Rat).Mul(ix(b), ix(threshold))) >= 0
+}
+func exactSpread(m map[string]string) *big.Rat {
+	if ix(m["midpoint"]).Sign() <= 0 {
+		return new(big.Rat)
+	}
+	return new(big.Rat).Mul(new(big.Rat).Quo(ix(m["spread"]), ix(m["midpoint"])), ix("10000"))
+}
+func exactBuySlippage(book h.OrderBook) *big.Rat {
+	best, e := book.BestAsk()
+	if e != nil || ix(string(best.Price)).Sign() <= 0 {
+		return nil
+	}
+	remaining := new(big.Rat).Quo(ix("100"), ix(string(best.Price)))
+	filled, cost := new(big.Rat), new(big.Rat)
+	levels := append([]h.BookLevel(nil), book.Asks()...)
+	sort.Slice(levels, func(i, j int) bool { return ix(string(levels[i].Price)).Cmp(ix(string(levels[j].Price))) < 0 })
+	for _, l := range levels {
+		take := ix(string(l.Quantity))
+		if take.Cmp(remaining) > 0 {
+			take.Set(remaining)
+		}
+		filled.Add(filled, take)
+		cost.Add(cost, new(big.Rat).Mul(take, ix(string(l.Price))))
+		remaining.Sub(remaining, take)
+	}
+	if filled.Sign() == 0 {
+		return nil
+	}
+	vwap := new(big.Rat).Quo(cost, filled)
+	delta := new(big.Rat).Sub(vwap, ix(string(best.Price)))
+	return new(big.Rat).Mul(new(big.Rat).Quo(delta, ix(string(best.Price))), ix("10000"))
+}
 func imin(a, b string) string {
 	if ige(a, b) {
 		return b
@@ -284,6 +327,8 @@ func metricsFor(book h.OrderBook) (map[string]string, error) {
 				}
 			}
 		}
+		m["largestQuantity"] = largest
+		m["totalQuantity"] = ival(total)
 		m["concentration"] = imul(iratio(largest, ival(total)), "100")
 	}
 	if m["bookState"] != "two-sided" {
@@ -346,6 +391,9 @@ func (s *intelligenceService) ingest(n h.Network, m market, o h.MarketObservatio
 		return fmt.Errorf("stale or mismatched observation")
 	}
 	metrics, e := metricsFor(o.Book)
+	if quote, ok := m.Quote.Get(); !ok || quote != "USDC" {
+		delete(metrics, "quality")
+	}
 	if e != nil {
 		return e
 	}
@@ -417,6 +465,7 @@ func (s *intelligenceService) ingest(n h.Network, m market, o h.MarketObservatio
 		if metrics["midpoint"] == "" || prev["midpoint"] == "" {
 			row.Movement = ""
 		}
+		var relatedEvidence []relatedSignalEvidence
 		trigger := func(kind, headline, formula string) {
 			for _, v := range next {
 				if v.Network == n && v.Outcome == m.ID && v.Type == kind && now.Sub(v.CreatedAt) < 30*time.Minute {
@@ -435,7 +484,12 @@ func (s *intelligenceService) ingest(n h.Network, m market, o h.MarketObservatio
 			if len(next) >= signalLimit {
 				next = next[1:]
 			}
-			sig := marketSignal{Source: s.sourceKind, ID: signalIdentity(n, m.ID, kind, current.Time), Network: n, Outcome: m.ID, Side: "0", Market: m, Type: kind, Headline: headline, Explanation: formula + ". Based only on the observed side-zero book.", Risk: "Displayed liquidity can disappear. Quotes are indicative; fees and execution costs may differ. This is an analytical observation, not a directional recommendation.", Formula: formula, CreatedAt: now, EvaluateAt: now.Add(30 * time.Minute), Reference: *reference, Trigger: current, Status: "active", Subsequent: []intelligenceObservation{}}
+			sig := marketSignal{RelatedEvidence: func() []relatedSignalEvidence {
+				if kind == "related-discrepancy" {
+					return relatedEvidence
+				}
+				return nil
+			}(), Source: s.sourceKind, ID: signalIdentity(n, m.ID, kind, current.Time), Network: n, Outcome: m.ID, Side: "0", Market: m, Type: kind, Headline: headline, Explanation: formula + ". Based only on the observed side-zero book.", Risk: "Displayed liquidity can disappear. Quotes are indicative; fees and execution costs may differ. This is an analytical observation, not a directional recommendation.", Formula: formula, CreatedAt: now, EvaluateAt: now.Add(30 * time.Minute), Reference: *reference, Trigger: current, Status: "active", Subsequent: []intelligenceObservation{}}
 			next = append(next, sig)
 		}
 		if row.Movement != "" && ige(iabs(row.Movement), s.thresholds.MomentumPP) {
@@ -444,30 +498,29 @@ func (s *intelligenceService) ingest(n h.Network, m market, o h.MarketObservatio
 		totalNow := ival(new(big.Rat).Add(ix(metrics["bidNotional"]), ix(metrics["askNotional"])))
 		totalBefore := ival(new(big.Rat).Add(ix(prev["bidNotional"]), ix(prev["askNotional"])))
 		if ix(totalBefore).Sign() > 0 {
-			change := imul(iratio(idelta(totalNow, totalBefore), totalBefore), "100")
-			if ige(change, s.thresholds.DepthPercent) {
+			if proportionAtLeast(idelta(totalNow, totalBefore), totalBefore, s.thresholds.DepthPercent) {
 				trigger("liquidity-increase", "Displayed liquidity increased", "Displayed bid + ask notional rose ≥ "+s.thresholds.DepthPercent+"%")
 			}
-			if ige(imul(change, "-1"), s.thresholds.DepthPercent) {
+			if proportionAtLeast(idelta(totalBefore, totalNow), totalBefore, s.thresholds.DepthPercent) {
 				trigger("liquidity-withdrawal", "Displayed liquidity withdrawn", "Displayed bid + ask notional fell ≥ "+s.thresholds.DepthPercent+"%")
 			}
 		}
 		if metrics["spreadBps"] != "" && prev["spreadBps"] != "" {
-			change := idelta(metrics["spreadBps"], prev["spreadBps"])
-			if ige(change, s.thresholds.SpreadBPS) {
+			change := new(big.Rat).Sub(exactSpread(metrics), exactSpread(prev))
+			if change.Cmp(ix(s.thresholds.SpreadBPS)) >= 0 {
 				trigger("spread-expansion", "Observed spread widened", "Relative spread increased ≥ "+s.thresholds.SpreadBPS+" bps")
 			}
-			if ige(imul(change, "-1"), s.thresholds.SpreadBPS) {
+			if new(big.Rat).Neg(change).Cmp(ix(s.thresholds.SpreadBPS)) >= 0 {
 				trigger("spread-compression", "Observed spread tightened", "Relative spread decreased ≥ "+s.thresholds.SpreadBPS+" bps")
 			}
 		}
-		if metrics["bookState"] == "two-sided" && metrics["imbalance"] != "" && ige(iabs(metrics["imbalance"]), s.thresholds.ImbalancePercent) {
+		if metrics["bookState"] == "two-sided" && metrics["imbalance"] != "" && proportionAtLeast(iabs(idelta(metrics["bidDepth"], metrics["askDepth"])), metrics["totalQuantity"], s.thresholds.ImbalancePercent) {
 			trigger("imbalance", "Uneven displayed book depth", "abs((bid quantity − ask quantity) / total quantity × 100) ≥ "+s.thresholds.ImbalancePercent+"%")
 		}
-		if metrics["concentration"] != "" && ige(metrics["concentration"], s.thresholds.ConcentrationPercent) {
+		if metrics["concentration"] != "" && proportionAtLeast(metrics["largestQuantity"], metrics["totalQuantity"], s.thresholds.ConcentrationPercent) {
 			trigger("concentration", "Displayed liquidity is concentrated", "Largest displayed level / total displayed quantity ≥ "+s.thresholds.ConcentrationPercent+"%")
 		}
-		if metrics["slippageBps"] != "" && ige(metrics["slippageBps"], s.thresholds.SlippageBPS) {
+		if slip := exactBuySlippage(o.Book); metrics["bookState"] == "two-sided" && slip != nil && slip.Cmp(ix(s.thresholds.SlippageBPS)) >= 0 {
 			trigger("high-slippage", "High displayed execution cost", "100 quote-unit buy-reference slippage ≥ "+s.thresholds.SlippageBPS+" bps; partial fills may apply")
 		}
 		if metrics["bookState"] != prev["bookState"] {
@@ -475,6 +528,10 @@ func (s *intelligenceService) ingest(n h.Network, m market, o h.MarketObservatio
 		}
 		if m.Catalyst != nil && m.Catalyst.Time.After(now) && m.Catalyst.Time.Sub(now) <= 24*time.Hour {
 			trigger("catalyst", "Verified upcoming reference event", m.Catalyst.Kind+" within 24h; not confirmed settlement")
+		}
+		if evidence, sum, ok := s.relatedDiscrepancy(row, now); ok {
+			relatedEvidence = evidence
+			trigger("related-discrepancy", "Related policy-outcome midpoint sum differs from one", "Verified policyRateDecision named-role midpoint sum = "+sum+"; absolute deviation ≥ "+s.thresholds.RelatedDeviationPP+" pp. Analytical discrepancy only; execution costs, fallback and fills are not established")
 		}
 		// Unusual activity is source timestamp cadence, never an inferred trade count.
 		if len(row.History) >= 12 {
@@ -522,6 +579,10 @@ func (s *intelligenceService) snapshot(n h.Network) map[string]any {
 			row.State = "historical fixture"
 			row.Fresh = false
 		}
+		row.History = append([]intelligenceObservation(nil), row.History...)
+		for i := range row.History {
+			row.History[i].Book = nil
+		} // Historical metrics suffice for charts; full triggering books remain in ledger.
 		rows = append(rows, row)
 	}
 	sort.Slice(rows, func(i, j int) bool { return rows[i].Market.ID < rows[j].Market.ID })
@@ -665,4 +726,97 @@ func (s *intelligenceService) run(ctx context.Context, a api) {
 			}
 		}
 	}
+}
+
+// Only this documented three-role template establishes the named payout relation.
+// Arbitrary questions, incomplete groups, other quotes and stale observations fail closed.
+func (s *intelligenceService) relatedDiscrepancy(current intelligenceRow, now time.Time) ([]relatedSignalEvidence, string, bool) {
+	switch current.Market.Name {
+	case "template:policyRateIncrease", "template:policyRateDecrease", "template:policyRateNoChange":
+	default:
+		return nil, "", false
+	}
+	for _, q := range current.Market.Questions {
+		if q.Name != "template:policyRateDecision" {
+			continue
+		}
+		roles := map[string]intelligenceRow{}
+		valid := true
+		for _, stored := range s.rows {
+			row := stored
+			if row.Market.ID == current.Market.ID {
+				row = current
+			}
+			if row.Network != current.Network {
+				continue
+			}
+			linked := false
+			for _, link := range row.Market.Questions {
+				if link.ID == q.ID && link.Name == q.Name {
+					linked = true
+				}
+			}
+			if !linked {
+				continue
+			}
+			switch row.Market.Name {
+			case "template:policyRateIncrease", "template:policyRateDecrease", "template:policyRateNoChange":
+				if _, exists := roles[row.Market.Name]; exists {
+					valid = false
+				}
+				roles[row.Market.Name] = row
+			}
+		}
+		// Current market may not have been present in s.rows on its first observation.
+		if _, exists := s.rows[rowKey(current.Network, current.Market.ID)]; !exists {
+			roles[current.Market.Name] = current
+		}
+		if !valid || len(roles) != 3 {
+			continue
+		}
+		sum := new(big.Rat)
+		anchor := current.Market.ID
+		evidence := []relatedSignalEvidence{}
+		for _, name := range []string{"template:policyRateIncrease", "template:policyRateDecrease", "template:policyRateNoChange"} {
+			row, ok := roles[name]
+			if !ok || row.Latest == nil || row.Latest.Metrics["midpoint"] == "" || row.Market.Status == "reported-settled" {
+				valid = false
+				break
+			}
+			if len(row.Market.Sides) != 2 || (row.Market.Sides[0] != "Yes" && row.Market.Sides[0] != "template:Yes") || (row.Market.Sides[1] != "No" && row.Market.Sides[1] != "template:No") {
+				valid = false
+				break
+			}
+			quote, ok := row.Market.Quote.Get()
+			stamp, _ := strconv.ParseUint(row.Latest.Time, 10, 64)
+			if !ok || quote != "USDC" || now.Sub(row.Latest.ReceivedAt) > 15*time.Second || stamp < uint64(now.Add(-15*time.Second).UnixMilli()) {
+				valid = false
+				break
+			}
+			covered := false
+			for _, p := range row.History {
+				dt := row.Latest.ReceivedAt.Sub(p.ReceivedAt)
+				if dt >= 10*time.Second && dt <= 5*time.Minute {
+					covered = true
+					break
+				}
+			}
+			if !covered {
+				valid = false
+				break
+			}
+			if row.Market.ID < anchor {
+				anchor = row.Market.ID
+			}
+			sum.Add(sum, ix(row.Latest.Metrics["midpoint"]))
+			evidence = append(evidence, relatedSignalEvidence{row.Market.ID, q.ID, *row.Latest})
+		}
+		if valid && anchor == current.Market.ID {
+			deviation := new(big.Rat).Mul(new(big.Rat).Abs(new(big.Rat).Sub(sum, ix("1"))), ix("100"))
+			if deviation.Cmp(ix(s.thresholds.RelatedDeviationPP)) >= 0 {
+				return evidence, ival(sum), true
+			}
+		}
+	}
+	return nil, "", false
 }
