@@ -1,0 +1,5 @@
+
+> kataret-web@0.1.0 verify:interactions
+> node interactions.mjs
+
+Search, card view, both sides, both networks, grouped question, present/absent settlement, invalid address passed.

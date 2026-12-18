@@ -69,6 +69,54 @@ try {
       },
     },
   });
+  const signals = markets.slice(0, 4).map((m, i) => {
+    const positive = i % 2 === 0,
+      refMid = positive ? "0.4" : "0.625",
+      refBid = positive ? "0.3" : "0.6",
+      refAsk = positive ? "0.5" : "0.65";
+    const reference = {
+      ...row(m, i).latest,
+      time: String(now - 2400010),
+      receivedAt: new Date(now - 2400010).toISOString(),
+      metrics: {
+        ...row(m, i).latest.metrics,
+        midpoint: refMid,
+        bestBid: refBid,
+        bestAsk: refAsk,
+        spreadBps: positive ? "5000" : "800",
+      },
+      book: {
+        ...row(m, i).latest.book,
+        midpoint: refMid,
+        bestBid: refBid,
+        bestAsk: refAsk,
+        bids: [{ price: refBid, quantity: "1000", orders: "1" }],
+        asks: [{ price: refAsk, quantity: "1000", orders: "1" }],
+      },
+    };
+    return {
+      source: "controlled_test",
+      id: String(i + 1).padStart(32, "0"),
+      network: "mainnet",
+      outcome: m.id,
+      side: "0",
+      market: m,
+      type: "momentum",
+      headline: "Controlled " + m.name + " evaluation",
+      explanation:
+        "Controlled semantic test data, not actual public market activity.",
+      risk: "No financial actions. Hypothetical evaluation excludes fees and slippage.",
+      formula: "Reference-to-evaluation midpoint return",
+      createdAt: new Date(now - 2400000).toISOString(),
+      evaluateAt: new Date(now - 600000).toISOString(),
+      reference,
+      trigger: reference,
+      status: "resolved",
+      evaluation: row(m, i).latest,
+      subsequent: [],
+      performance: positive ? "25" : "-20",
+    };
+  });
   await p.route("**/api/markets?*", (r) =>
     r.fulfill({
       json: {
@@ -88,7 +136,7 @@ try {
           ...source.data,
           sourceKind: "controlled_test",
           rows: markets.map(row),
-          signals: [],
+          signals,
           observed: 7,
           fresh: 6,
           catalogueCount: 7,
@@ -138,6 +186,41 @@ try {
     throw Error("Movement incorrectly depends on Yes/No");
   await p.screenshot({
     path: dir + "/controlled-outcome-movement-matrix.png",
+    fullPage: true,
+  });
+  await p.goto(base + "/markets?view=signals");
+  await expect(p.locator(".signal-card")).toHaveCount(4);
+  for (let i = 0; i < 4; i++) {
+    const card = p
+      .locator(".signal-card")
+      .filter({
+        has: p.getByRole("heading", {
+          name: "Controlled " + markets[i].name + " evaluation",
+          exact: true,
+        }),
+      });
+    const outcome = card.locator(".signal-market [data-outcome]");
+    await expect(outcome).toHaveAttribute("data-outcome", i < 2 ? "yes" : "no");
+    const performance = card.locator("p.micro .financial-movement");
+    await expect(performance).toHaveAttribute(
+      "data-movement",
+      i % 2 === 0 ? "positive" : "negative",
+    );
+  }
+  const signalAudit = await new AxeBuilder({ page: p })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  if (signalAudit.violations.length)
+    throw Error(
+      JSON.stringify(
+        signalAudit.violations.map((v) => ({
+          id: v.id,
+          nodes: v.nodes.map((n) => n.target),
+        })),
+      ),
+    );
+  await p.screenshot({
+    path: dir + "/controlled-signal-evaluations.png",
     fullPage: true,
   });
   await p.unrouteAll({ behavior: "wait" });

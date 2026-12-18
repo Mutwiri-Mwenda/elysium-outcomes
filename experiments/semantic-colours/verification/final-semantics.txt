@@ -1,0 +1,21 @@
+
+> kataret-web@0.1.0 verify:semantics
+> node --experimental-strip-types --test semantics.test.mjs && node semantic-browser.mjs
+
+(node:54648) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:54648) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/kataret-track-ghi/frontend/src/lib/semantics.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/kataret-track-ghi/frontend/package.json.
+✔ identity follows metadata labels only, independent of position and sign (0.429292ms)
+✔ all four outcome/movement combinations remain independent (0.265458ms)
+✔ series colour is stable and never depends on latest movement (0.111542ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 111.359333
+Metadata outcome identity, independent signed movement, bid/ask invariance, desktop/mobile and colour accessibility passed.

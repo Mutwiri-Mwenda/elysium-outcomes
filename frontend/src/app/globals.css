@@ -4126,7 +4126,7 @@ footer,
   color: var(--outcome-no-text);
 }
 .discovery .outcome-chip b[data-availability="unavailable"] {
-  color: var(--movement-unavailable);
+  color: var(--data-unavailable);
 }
 .binary-price {
   flex-wrap: wrap;
@@ -4168,7 +4168,7 @@ span[data-outcome] {
   .discovery-market-link
   > b[data-availability="unavailable"],
 .terminal .chart-readout strong[data-availability="unavailable"] {
-  color: var(--movement-unavailable);
+  color: var(--data-unavailable);
 }
 
 :root {
@@ -4205,4 +4205,7 @@ span[data-outcome] {
 .discovery [data-availability="unavailable"],
 .terminal [data-availability="unavailable"] {
   color: var(--data-unavailable);
+}
+.negative-signal .signal-type {
+  color: var(--movement-negative);
 }
