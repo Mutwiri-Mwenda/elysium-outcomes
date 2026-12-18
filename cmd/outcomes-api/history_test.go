@@ -3,8 +3,13 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"fmt"
+	"github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4"
+	"net/http"
 	"net/http/httptest"
+	"sync/atomic"
 	"testing"
+	"time"
 )
 
 func TestHistoryAPIValidationAndEmpty(t *testing.T) {
@@ -31,5 +36,39 @@ func TestHistoryUsesExistingGETAdmission(t *testing.T) {
 		if w.Code != 405 {
 			t.Fatal("history write admitted")
 		}
+	}
+}
+
+func TestNativeHistoryCachingAndExactContract(t *testing.T) {
+	var calls atomic.Int32
+	stamp := time.Now().Add(-time.Minute).Truncate(time.Minute).UnixMilli()
+	source := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls.Add(1)
+		fmt.Fprintf(w, `[{"t":%d,"T":%d,"s":"#10","i":"1m","o":"0.4","c":"0.5","h":"0.6","l":"0.2","v":"9007199254740993","n":18446744073709551615}]`, stamp, stamp+59999)
+	}))
+	defer source.Close()
+	config := hip4.DefaultRateLimitConfig()
+	config.WeightPerMinute = 880
+	config.BurstWeight = 120
+	limiter, _ := hip4.NewRateLimiter(config)
+	client, err := hip4.NewClient(hip4.Config{Network: hip4.Mainnet, BaseURL: source.URL, RateLimiter: limiter})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := api{clients: map[hip4.Network]*hip4.Client{hip4.Mainnet: client}, nativeHistoryCache: newReadCache()}
+	path := fmt.Sprintf("/api/markets/1/book/0/history?range=1h&start=%d&end=%d", time.Now().Add(-time.Hour).UnixMilli(), time.Now().UnixMilli())
+	for i := 0; i < 2; i++ {
+		w := httptest.NewRecorder()
+		a.serveHistory(w, httptest.NewRequest("GET", path, nil))
+		var body struct {
+			Preferred string              `json:"preferredSource"`
+			Native    nativeHistoryResult `json:"native"`
+		}
+		if json.Unmarshal(w.Body.Bytes(), &body) != nil || w.Code != 200 || body.Preferred != "hyperliquid_native" || len(body.Native.Candles) != 1 || body.Native.Candles[0]["volume"] != "9007199254740993" || body.Native.Candles[0]["trades"] != "18446744073709551615" {
+			t.Fatal(w.Body.String())
+		}
+	}
+	if calls.Load() != 1 {
+		t.Fatal("history cache did not coalesce native reads", calls.Load())
 	}
 }

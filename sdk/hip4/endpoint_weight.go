@@ -77,7 +77,9 @@ func LookupEndpointWeight(
 			Source:     WeightSourceDocumented,
 		}, nil
 
-	case OperationUserAbstraction, OperationUserRole, OperationOpenOrders, OperationOutcomeMeta,
+	case OperationUserRole:
+		return EndpointWeight{BaseWeight: 60, Source: WeightSourceDocumented}, nil
+	case OperationUserAbstraction, OperationOpenOrders, OperationOutcomeMeta,
 		OperationSettledOutcome,
 		OperationSpotMetaAndAssetCtxs,
 		OperationOutcomeTemplates,
@@ -88,7 +90,7 @@ func LookupEndpointWeight(
 			Source:     WeightSourceGeneralRule,
 		}, nil
 
-	case OperationUserFills, OperationRecentTrades:
+	case OperationCandleSnapshot, OperationUserFills, OperationRecentTrades:
 
 		return EndpointWeight{
 			BaseWeight:        20,

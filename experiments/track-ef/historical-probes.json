@@ -35,6 +35,23 @@
       "responseFile": "experiments/track-ef/mainnet-candle-probe.json",
       "responsePreview": "null",
       "reservedResearchWeight": 104
+    },
+    {
+      "network": "mainnet",
+      "identityEvidence": "current outcomeMeta via existing shared application API; outcome 67577 with reported template time 20261218-0800",
+      "request": {
+        "type": "candleSnapshot",
+        "req": {
+          "coin": "#675770",
+          "interval": "1h",
+          "startTime": 1797492807885,
+          "endTime": 1797579207885
+        }
+      },
+      "status": 200,
+      "bytes": 127,
+      "responseFile": "experiments/track-ef/current-mainnet-candle-probe.json",
+      "reservedResearchWeight": 104
     }
   ]
 }

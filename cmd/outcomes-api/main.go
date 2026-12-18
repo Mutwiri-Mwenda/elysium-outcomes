@@ -36,11 +36,12 @@ type market struct {
 	Category    string                   `json:"category"`
 }
 type api struct {
-	history      *markethistory.Store
-	marketStream *marketStreamService
-	testnet      *testnetAPI
-	clients      map[hip4.Network]*hip4.Client
-	fixture      bool
+	nativeHistoryCache *readCache
+	history            *markethistory.Store
+	marketStream       *marketStreamService
+	testnet            *testnetAPI
+	clients            map[hip4.Network]*hip4.Client
+	fixture            bool
 }
 
 func main() {
@@ -69,8 +70,17 @@ func run() error {
 		defer history.Close()
 	}
 	a := api{history: history, clients: map[hip4.Network]*hip4.Client{}, fixture: *mode == "fixture"}
+	// Rebalance the existing 1000-unit aggregate allowance, not a second budget:
+	// 880 sustained + 120 burst = the original 960 + 40, with unchanged queues.
+	sharedConfig := hip4.DefaultRateLimitConfig()
+	sharedConfig.WeightPerMinute = 880
+	sharedConfig.BurstWeight = 120
+	sharedReads, err := hip4.NewRateLimiter(sharedConfig)
+	if err != nil {
+		return err
+	}
 	for _, network := range []hip4.Network{hip4.Mainnet, hip4.Testnet} {
-		cfg := hip4.Config{Network: network}
+		cfg := hip4.Config{Network: network, RateLimiter: sharedReads}
 		if a.fixture {
 			network := network
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -128,7 +138,7 @@ func run() error {
 	if plan.Approved && *addr != "127.0.0.1:8080" {
 		return fmt.Errorf("approved testnet session requires the fixed loopback application")
 	}
-	nativeClient, err := hip4.NewClient(hip4.Config{Network: hip4.Testnet})
+	nativeClient, err := hip4.NewClient(hip4.Config{Network: hip4.Testnet, RateLimiter: sharedReads})
 	if err != nil {
 		return err
 	}

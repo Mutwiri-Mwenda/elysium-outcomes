@@ -46,6 +46,7 @@ func newApplication(a api) *application {
 	}
 	a.marketStream = service
 	ops := newOperations(slog.Default())
+	a.nativeHistoryCache = ops.cache
 	return &application{ready: &ops.ready, active: ops.active, ingress: ops.limiter, handler: ops.handler(root, a), stopWorkers: func() { stop(); <-streamDone }}
 }
 func apiError(w http.ResponseWriter, status int, message string) {
