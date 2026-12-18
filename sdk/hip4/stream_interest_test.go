@@ -182,3 +182,22 @@ func TestStreamInterestRecyclePreservesFailureBudget(t *testing.T) {
 		}
 	})
 }
+
+func TestStreamInterestRetiredHistoryBound(t *testing.T) {
+	admission, _ := newStreamAdmission()
+	state, _ := newStreamSubscriptionState(admission)
+	for i := 0; i < defaultStreamMaxDesiredSubscriptions; i++ {
+		encoding := OutcomeEncoding(110740 + i*10)
+		coin, _ := encoding.Coin()
+		state.retired[coin] = encoding
+	}
+	released := false
+	state.entries["#220740"] = &streamPhysicalSubscription{encoding: 220740, phase: streamUnsubscribePending, deadline: time.Now().Add(time.Minute), release: func() { released = true }}
+	ack := streamAcknowledgement{Method: streamMethodUnsubscribe, Subscription: streamSubscription{Type: streamChannelL2Book, Coin: "#220740"}}
+	if err := state.acknowledge(ack, time.Now()); !errors.Is(err, ErrStreamInterestChanged) {
+		t.Fatalf("retired history bound not enforced: %v", err)
+	}
+	if !released || len(state.retired) != defaultStreamMaxDesiredSubscriptions || len(state.entries) != 0 {
+		t.Fatal("history overflow or physical permit leak")
+	}
+}

@@ -195,8 +195,11 @@ func (s *streamSubscriptionState) acknowledge(
 		}
 
 		delete(s.entries, coin)
-		s.retired[coin] = entry.encoding
 		entry.release()
+		if len(s.retired) >= defaultStreamMaxDesiredSubscriptions {
+			return ErrStreamInterestChanged
+		}
+		s.retired[coin] = entry.encoding
 
 	default:
 		return ErrStreamInvalidTransition
