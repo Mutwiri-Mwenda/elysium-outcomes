@@ -1,4 +1,5 @@
 "use client";
+import { outcomeIdentity } from "@/lib/semantics";
 import { useEffect, useState } from "react";
 
 import Link from "next/link";
@@ -147,7 +148,7 @@ export function OrderDraft({
         Choose your price and quantity, then review your order.
       </p>
       <p className="small-note">
-        {network} · {label}
+        {network} · <span data-outcome={outcomeIdentity(label)}>{label}</span>
       </p>
       <label htmlFor="order-direction">Direction</label>
       <select

@@ -1,4 +1,6 @@
 "use client";
+import { outcomeIdentity, seriesColour } from "@/lib/semantics";
+import { Movement } from "./movement";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
@@ -154,7 +156,18 @@ function Spark({ row, field = "midpoint" }: { row?: Row; field?: string }) {
       aria-label={`Actual recorded ${field} observations`}
       className="discovery-spark"
     >
-      <path d={d} fill="none" stroke="var(--accent)" strokeWidth="2" />
+      <path
+        d={d}
+        fill="none"
+        stroke={
+          field === "midpoint"
+            ? seriesColour(row?.market.sides[0] || "", row?.market.id || "")
+            : field === "bidDepth"
+              ? "var(--book-bid)"
+              : "#60A5FA"
+        }
+        strokeWidth="2"
+      />
     </svg>
   );
 }
@@ -171,9 +184,15 @@ function Outcome({
 }) {
   const value = side === 0 ? visibleMetric(row, "midpoint") : undefined;
   return (
-    <Link className="outcome-chip" href={marketLink(m, network, side)}>
+    <Link
+      className="outcome-chip"
+      data-outcome={outcomeIdentity(discoverySide(m, side))}
+      href={marketLink(m, network, side)}
+    >
       <span>{discoverySide(m, side)}</span>
-      <b>{probabilityText(value)}</b>
+      <b data-availability={value === undefined ? "unavailable" : "available"}>
+        {value === undefined ? "Unavailable" : probabilityText(value)}
+      </b>
       <span aria-hidden="true">↗</span>
     </Link>
   );
@@ -210,13 +229,24 @@ function MarketCard({
         <h2>{marketName(m)}</h2>
         <span className="sr-only">#{m.id}</span>
       </Link>
-      <div className="binary-price">
-        <strong>{probabilityText(p)}</strong>
+      <div
+        className="binary-price"
+        data-outcome={outcomeIdentity(discoverySide(m, 0))}
+      >
+        <strong
+          data-availability={p === undefined ? "unavailable" : "available"}
+        >
+          {probabilityText(p)}
+        </strong>
         <span>{discoverySide(m, 0)} · indicative midpoint</span>
       </div>
-      <div className="probability-track">
+      <div
+        className="probability-track"
+        data-outcome={outcomeIdentity(discoverySide(m, 0))}
+      >
         <span
           style={{
+            backgroundColor: seriesColour(discoverySide(m, 0), m.id),
             width:
               p === undefined
                 ? "0%"
@@ -240,7 +270,14 @@ function MarketCard({
           Spread <b>{numberText(visibleMetric(row, "spreadBps"), 2)} bps</b>
         </span>
         <span>
-          Move <b>{rowUsable(row) ? numberText(row?.movement, 2) : "—"} pp</b>
+          Move{" "}
+          <b>
+            <Movement
+              value={rowUsable(row) ? row?.movement : undefined}
+              text={numberText(row?.movement, 2)}
+              suffix=" pp"
+            />
+          </b>
         </span>
       </div>
       <div className="card-bottom">
@@ -291,12 +328,23 @@ function GroupCard({
                 href={marketLink(m, network)}
               >
                 <span>{marketName(m)}</span>
-                <b>{probabilityText(p)}</b>
+                <b
+                  data-availability={
+                    p === undefined ? "unavailable" : "available"
+                  }
+                  data-outcome={outcomeIdentity(discoverySide(m, 0))}
+                >
+                  {probabilityText(p)}
+                </b>
                 <span className="sr-only">#{m.id}</span>
               </Link>
-              <div className="probability-track">
+              <div
+                className="probability-track"
+                data-outcome={outcomeIdentity(discoverySide(m, 0))}
+              >
                 <span
                   style={{
+                    backgroundColor: seriesColour(discoverySide(m, 0), m.id),
                     width: p === undefined ? "0%" : Number(p) * 100 + "%",
                   }}
                 />
@@ -397,7 +445,15 @@ function Spotlight({
                 {m.category} · selected from fresh observed markets
               </span>
               <h2>{marketName(m)}</h2>
-              <strong className="spotlight-probability">
+              <strong
+                data-availability={
+                  metric(row, "midpoint") === undefined
+                    ? "unavailable"
+                    : "available"
+                }
+                className="spotlight-probability"
+                data-outcome={outcomeIdentity(discoverySide(m, 0))}
+              >
                 {probabilityText(metric(row, "midpoint"))}
               </strong>
               <div className="card-financials">
@@ -411,7 +467,14 @@ function Spotlight({
                   Spread <b>{numberText(metric(row, "spreadBps"), 2)} bps</b>
                 </span>
                 <span>
-                  Movement <b>{numberText(row?.movement, 2)} pp</b>
+                  Movement{" "}
+                  <b>
+                    <Movement
+                      value={row?.movement}
+                      text={numberText(row?.movement, 2)}
+                      suffix=" pp"
+                    />
+                  </b>
                 </span>
               </div>
             </div>
@@ -785,12 +848,20 @@ function MarketTable({
                   </Link>
                 </td>
                 <td>{m.category}</td>
-                <td>{discoverySide(m, 0)}</td>
+                <td data-outcome={outcomeIdentity(discoverySide(m, 0))}>
+                  {discoverySide(m, 0)}
+                </td>
                 <td>{probabilityText(visibleMetric(r, "midpoint"))}</td>
                 {["bestBid", "bestAsk", "spreadBps", "bidNotional"].map((k) => (
                   <td key={k}>{numberText(visibleMetric(r, k), 4)}</td>
                 ))}
-                <td>{numberText(rowUsable(r) ? r?.movement : undefined, 2)}</td>
+                <td>
+                  <Movement
+                    value={rowUsable(r) ? r?.movement : undefined}
+                    text={numberText(r?.movement, 2)}
+                    suffix=" pp"
+                  />
+                </td>
                 <td>—</td>
                 <td>
                   {m.catalyst ? new Date(m.catalyst.time).toUTCString() : "—"}
@@ -882,7 +953,11 @@ function Catalysts({
             </div>
             <span className="micro">
               Bid depth {numberText(metric(row, "bidNotional"), 2)} · move{" "}
-              {numberText(row?.movement, 2)} pp
+              <Movement
+                value={row?.movement}
+                text={numberText(row?.movement, 2)}
+                suffix=" pp"
+              />
             </span>
           </div>
         );
@@ -1224,7 +1299,11 @@ export function SignalCard({
         <Link href={link}>{s.headline}</Link>
       </h2>
       <Link className="signal-market" href={marketLink(s.market, network)}>
-        {marketName(s.market)} · {discoverySide(s.market, 0)} ↗
+        {marketName(s.market)} ·{" "}
+        <span data-outcome={outcomeIdentity(discoverySide(s.market, 0))}>
+          {discoverySide(s.market, 0)}
+        </span>{" "}
+        ↗
       </Link>
       <p>{s.explanation}</p>
       <p className="signal-risk">Risk · {s.risk}</p>
@@ -1247,7 +1326,17 @@ export function SignalCard({
         ].map(([l, v]) => (
           <div key={l}>
             <span>{l}</span>
-            <b>{v}</b>
+            <b>
+              {l === "MOVEMENT" ? (
+                <Movement
+                  value={change}
+                  text={numberText(change, 2)}
+                  suffix=" pp"
+                />
+              ) : (
+                v
+              )}
+            </b>
           </div>
         ))}
       </div>
@@ -1263,13 +1352,17 @@ export function SignalCard({
         </span>
         <span>{freshnessOfSignal(s, rows)}</span>
       </div>
-      {s.performance && (
+      {
         <p className="micro">
           Hypothetical reference-to-evaluation midpoint return:{" "}
-          {numberText(s.performance, 2)}%. Excludes fees and slippage; not
-          trading P&amp;L or a forecast.
+          <Movement
+            value={s.performance}
+            text={numberText(s.performance, 2)}
+            suffix="%"
+          />
+          . Excludes fees and slippage; not trading P&amp;L or a forecast.
         </p>
-      )}
+      }
       <details className="signal-evidence">
         <summary>Original evidence & calculation</summary>
         <p className="micro">
@@ -1768,7 +1861,17 @@ export function Liquidity() {
             <span className="eyebrow">{label}</span>
             <h2>{marketName(r.market)}</h2>
             <strong>
-              {numberText(value ?? metric(r, key), 2)} {unit}
+              {value !== undefined ? (
+                <Movement
+                  value={value}
+                  text={numberText(value, 2)}
+                  suffix={" " + unit}
+                />
+              ) : (
+                <>
+                  {numberText(metric(r, key), 2)} {unit}
+                </>
+              )}
             </strong>
             <p>
               Bid notional {numberText(metric(r, "bidNotional"), 2)}{" "}

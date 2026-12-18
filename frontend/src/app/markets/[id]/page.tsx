@@ -1,4 +1,5 @@
 "use client";
+import { outcomeIdentity } from "@/lib/semantics";
 import Link from "next/link";
 import { useMarketStream } from "@/lib/use-market-stream";
 import { ProbabilityChart } from "@/components/probability-chart";
@@ -205,6 +206,7 @@ export default function Detail() {
                   {market.sides.map((label, i) => (
                     <button
                       key={i}
+                      data-outcome={outcomeIdentity(displaySide(market, label))}
                       aria-pressed={side === i}
                       onClick={() => setSide(i)}
                     >
@@ -575,6 +577,7 @@ export default function Detail() {
                   {market.sides.map((label, i) => (
                     <button
                       key={i}
+                      data-outcome={outcomeIdentity(displaySide(market, label))}
                       aria-pressed={side === i}
                       onClick={() => setSide(i)}
                     >

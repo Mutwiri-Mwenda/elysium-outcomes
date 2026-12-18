@@ -18,7 +18,8 @@
     "verify:testnet": "node --experimental-strip-types --test testnet-signing.test.mjs && node testnet.mjs",
     "verify:stream": "node --experimental-strip-types --test market-stream.test.mjs && node realtime.mjs",
     "verify:terminal": "node --experimental-strip-types --test terminal-math.test.mjs quote-history.test.mjs && node terminal.mjs",
-    "verify:ghi": "node --experimental-strip-types --test intelligence.test.mjs && node ghi-fixture.mjs"
+    "verify:ghi": "node --experimental-strip-types --test intelligence.test.mjs && node ghi-fixture.mjs",
+    "verify:semantics": "node --experimental-strip-types --test semantics.test.mjs && node semantic-browser.mjs"
   },
   "dependencies": {
     "@fontsource/instrument-sans": "^5.3.1",

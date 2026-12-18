@@ -88,6 +88,7 @@ jobs:
           npm run verify:stream
           npm run verify:terminal
           npm run verify:ghi
+          npm run verify:semantics
           npm run verify:interactions
           npm run verify:browser
           npm run verify:accessibility

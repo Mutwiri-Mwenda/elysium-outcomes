@@ -1,4 +1,5 @@
 "use client";
+import { outcomeIdentity, seriesColour } from "@/lib/semantics";
 import { useEffect, useMemo, useState, useId } from "react";
 import { decimalAdd } from "@/lib/terminal-math";
 import { useChartWidth } from "@/lib/use-chart-width";
@@ -37,8 +38,16 @@ export function ProbabilityChart({
   related?: { id: string; label: string }[];
 }) {
   const { ref: canvasRef, width } = useChartWidth();
+  const primaryColour = seriesColour(label, `${network}:${outcome}:${side}`);
+
   const [sourceChoice, setSourceChoice] = useState("auto");
   const [comparison, setComparison] = useState("");
+  const comparisonColour = seriesColour(
+    related.find((r) => r.id === comparison)?.label || "related",
+    `${network}:${comparison}`,
+    true,
+    primaryColour,
+  );
   const [range, setRange] = useState("1h");
   const [cursor, setCursor] = useState<number>();
   const [observed, setObserved] = useState<QuotePoint[]>([]);
@@ -211,7 +220,7 @@ export function ProbabilityChart({
       <div className="panel-heading">
         <div>
           <span className="eyebrow">INDICATIVE PROBABILITY</span>
-          <h2>{label}</h2>
+          <h2 data-outcome={outcomeIdentity(label)}>{label}</h2>
         </div>
         <div
           className="chart-timeframes"
@@ -281,7 +290,12 @@ export function ProbabilityChart({
         </button>
       </div>
       <div className="chart-readout">
-        <strong>{selected?.value ? probability(selected.value) : "—"}</strong>
+        <strong
+          data-availability={selected?.value ? "available" : "unavailable"}
+          data-outcome={outcomeIdentity(label)}
+        >
+          {selected?.value ? probability(selected.value) : "Unavailable"}
+        </strong>
         <span>
           {selected
             ? `${nativeMode ? "Bar opening time" : "Quote source time"}: ${new Date(Number(selected.time)).toISOString().replace("T", " ").replace("Z", " UTC")}`
@@ -297,6 +311,17 @@ export function ProbabilityChart({
             : "Unavailable"}
         </span>
       </div>
+      <p className="small-note chart-series-legend">
+        <span style={{ color: primaryColour }}>● {label} — primary series</span>
+        {comparison && (
+          <span style={{ color: comparisonColour }}>
+            {" "}
+            ◆ {related.find((r) => r.id === comparison)?.label || comparison} —
+            independent comparison
+          </span>
+        )}{" "}
+        · dashed overlay, when present: current quote for the same outcome
+      </p>
       <div
         ref={canvasRef}
         className="probability-canvas"
@@ -313,8 +338,8 @@ export function ProbabilityChart({
         >
           <defs>
             <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
-              <stop stopColor="var(--accent)" stopOpacity=".18" />
-              <stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
+              <stop stopColor={primaryColour} stopOpacity=".18" />
+              <stop offset="1" stopColor={primaryColour} stopOpacity="0" />
             </linearGradient>
           </defs>
           {[0, 0.25, 0.5, 0.75, 1].map((value) => (
@@ -340,7 +365,7 @@ export function ProbabilityChart({
           <path
             d={path}
             fill="none"
-            stroke="var(--accent)"
+            stroke={primaryColour}
             strokeWidth="2"
             vectorEffect="non-scaling-stroke"
           />
@@ -349,7 +374,7 @@ export function ProbabilityChart({
               <path
                 d={overlayPath}
                 fill="none"
-                stroke="var(--ask)"
+                stroke={primaryColour}
                 strokeWidth="2"
                 strokeDasharray="4 4"
               />
@@ -358,7 +383,7 @@ export function ProbabilityChart({
                   cx={x(observed.at(-1)!.time)}
                   cy={y(observed.at(-1)!.midpoint!)}
                   r="4"
-                  fill="var(--ask)"
+                  fill={primaryColour}
                 />
               )}
             </>
@@ -366,7 +391,7 @@ export function ProbabilityChart({
           <path
             d={comparisonPath}
             fill="none"
-            stroke="var(--ask)"
+            stroke={comparisonColour}
             strokeWidth="2"
           />
           <g aria-hidden="true">
@@ -376,7 +401,7 @@ export function ProbabilityChart({
                 cx={x(p.time)}
                 cy={y(p.value!)}
                 r="1.8"
-                fill="var(--accent)"
+                fill={primaryColour}
               />
             ))}
           </g>
@@ -394,7 +419,7 @@ export function ProbabilityChart({
                 cx={x(selected.time)}
                 cy={y(selected.value)}
                 r="4"
-                fill="var(--accent)"
+                fill={primaryColour}
               />
             </g>
           )}

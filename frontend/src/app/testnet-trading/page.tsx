@@ -200,7 +200,10 @@ export default function TestnetTrading() {
               <dt>Proposed Phantom Ethereum account</dt>
               <dd className="native-order-data">{session.plan.owner}</dd>
               <dt>Market / outcome</dt>
-              <dd>{session.plan.outcome} · No · asset 100110741</dd>
+              <dd>
+                {session.plan.outcome} · <span data-outcome="no">No</span> ·
+                asset 100110741
+              </dd>
               <dt>Order</dt>
               <dd>
                 Buy {session.plan.quantity} at {session.plan.price} USDC · Post

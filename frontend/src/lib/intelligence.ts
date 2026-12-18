@@ -163,7 +163,7 @@ export function numberText(value?: string, digits = 4) {
 }
 export function probabilityText(value?: string) {
   return value === undefined || value === ""
-    ? "—"
+    ? "Unavailable"
     : numberText(decimalProduct(value, "100"), 2) + "%";
 }
 export function age(time?: string, now = Date.now()) {
