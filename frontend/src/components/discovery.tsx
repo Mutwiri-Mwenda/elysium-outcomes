@@ -1015,10 +1015,11 @@ export function ResearchDesk({
   const controller = useRef<AbortController | null>(null);
   useEffect(() => {
     controller.current?.abort();
+    controller.current = null;
     setPending(false);
     setResult(null);
     setError("");
-  }, [network, preset, market, question]);
+  }, [network, preset, market, question, augment]);
   async function run(e: React.FormEvent) {
     e.preventDefault();
     controller.current?.abort();
@@ -1054,7 +1055,7 @@ export function ResearchDesk({
         })
         .parse(await r.json());
       if (raw.network !== network) throw Error("Research network mismatch");
-      if (controller.current === c) setResult(raw);
+      if (!c.signal.aborted && controller.current === c) setResult(raw);
     } catch (e) {
       if (!c.signal.aborted)
         setError(e instanceof Error ? e.message : "Research unavailable");
@@ -1128,6 +1129,7 @@ export function ResearchDesk({
               type="button"
               onClick={() => {
                 controller.current?.abort();
+                controller.current = null;
                 setPending(false);
               }}
             >

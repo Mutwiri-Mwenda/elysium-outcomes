@@ -1,3 +1,4 @@
+import { verifyResearchInvalidation } from "./research-race.mjs";
 import { chromium, expect } from "@playwright/test";
 const base = process.env.BASE_URL || "http://127.0.0.1:3000";
 const b = await chromium.launch({ channel: "chrome" });
@@ -22,6 +23,7 @@ try {
   await expect(p.getByLabel("Research results")).toContainText(
     "unavailable or stale",
   );
+  await verifyResearchInvalidation(p);
   await p.goto(base + "/liquidity");
   await expect(p.locator(".liquidity-summary")).toContainText("FRESH BOOKS0");
   await p.getByLabel("Source network").selectOption("testnet");
@@ -31,7 +33,7 @@ try {
   if (errors.length || writes.length)
     throw Error(JSON.stringify({ errors, writes }));
   console.log(
-    "Fixture discovery, grouped cards, empty signals, deterministic research, liquidity unknown states and network isolation passed.",
+    "Fixture discovery, grouped cards, empty signals, deterministic research, liquidity unknown states, delayed-research invalidation and network isolation passed.",
   );
 } finally {
   await b.close();
