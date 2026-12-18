@@ -9,6 +9,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4"
 	"golang.org/x/time/rate"
 )
 
@@ -24,6 +25,20 @@ type application struct {
 
 func newApplication(a api) *application {
 	root, stop := context.WithCancel(context.Background())
+	service := &marketStreamService{root: root, slots: make(chan struct{}, 16)}
+	if !a.fixture {
+		stream, err := hip4.NewMarketStream(hip4.MarketStreamConfig{})
+		if err == nil {
+			service.stream = sharedMarketFeed{stream}
+			go func() {
+				defer stream.Close()
+				if err := stream.Run(root); err != nil && root.Err() == nil {
+					slog.Error("market_stream_stopped", "error", err)
+				}
+			}()
+		}
+	}
+	a.marketStream = service
 	ops := newOperations(slog.Default())
 	return &application{ready: &ops.ready, active: ops.active, ingress: ops.limiter, handler: ops.handler(root, a), stopWorkers: stop}
 }

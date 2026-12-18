@@ -35,9 +35,10 @@ type market struct {
 	Category    string                   `json:"category"`
 }
 type api struct {
-	testnet *testnetAPI
-	clients map[hip4.Network]*hip4.Client
-	fixture bool
+	marketStream *marketStreamService
+	testnet      *testnetAPI
+	clients      map[hip4.Network]*hip4.Client
+	fixture      bool
 }
 
 func main() {
@@ -271,34 +272,7 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			if book != nil {
-				level := func(rows []hip4.BookLevel) []map[string]string {
-					out := []map[string]string{}
-					for _, l := range rows {
-						out = append(out, map[string]string{"price": l.Price.String(), "quantity": l.Quantity.String(), "orders": strconv.FormatUint(l.OrderCount, 10)})
-					}
-					return out
-				}
-				data := map[string]any{"coin": book.Coin, "time": strconv.FormatUint(book.Time, 10), "bids": level(book.Bids()), "asks": level(book.Asks())}
-				if v, e := book.BestBid(); e == nil {
-					data["bestBid"] = v.Price
-				}
-				if v, e := book.BestAsk(); e == nil {
-					data["bestAsk"] = v.Price
-				}
-				if v, e := book.Midpoint(); e == nil {
-					data["midpoint"] = v
-				}
-				if v, e := book.AbsoluteSpread(); e == nil {
-					data["spread"] = v
-				}
-				if v, e := book.RelativeSpread(6, hip4.RoundHalfEven); e == nil {
-					data["relativeSpread"] = v
-				}
-				if v, e := book.Depth(hip4.BookBid); e == nil {
-					data["bidDepth"] = v.Quantity
-					data["bidNotional"] = v.Notional
-				}
-				envelope["data"] = data
+				envelope["data"] = bookData(*book)
 			}
 		} else {
 			apiError(w, 404, "Not found")
