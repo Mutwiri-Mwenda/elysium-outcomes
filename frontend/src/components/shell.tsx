@@ -95,6 +95,13 @@ export function Header() {
           </Link>
           <Link
             onClick={() => setOpen(false)}
+            className={path === "/liquidity" ? "active" : ""}
+            href="/liquidity"
+          >
+            Liquidity
+          </Link>
+          <Link
+            onClick={() => setOpen(false)}
             className={path === "/portfolio" ? "active" : ""}
             href="/portfolio"
           >

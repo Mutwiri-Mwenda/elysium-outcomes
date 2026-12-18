@@ -32,8 +32,15 @@ import {
 } from "@/lib/api";
 export default function Detail() {
   const { id } = useParams<{ id: string }>();
-  const { network } = useNetwork();
+  const { network, setNetwork } = useNetwork();
   const [side, setSide] = useState(0);
+  useEffect(() => {
+    const q = new URLSearchParams(location.search);
+    if (q.get("side") === "0" || q.get("side") === "1")
+      setSide(Number(q.get("side")));
+    if (q.get("network") === "mainnet" || q.get("network") === "testnet")
+      setNetwork(q.get("network")!);
+  }, [id, setNetwork]);
   const [direction, setDirection] = useState("buy");
   const [priceRequest, setPriceRequest] = useState<{
     price: string;
