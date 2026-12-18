@@ -45,3 +45,7 @@ experiments/hip4/ and experiments/elysium/.
 
 Architecture decision:
 docs/adr/0001-protocol-architecture.md
+
+## Track C supplement — 16 December 2026
+
+The historical gates above are retained. The current operation-specific provider decisions and expanded gates A–F are recorded in [Track C capability assessment](track-c/capability-matrix.md). Both official Elysium public RPC chain IDs were observed. Hyperliquid metadata and selected books were read on both networks through the SDK. Native financial submission remains untested and disabled. The retrieved Elysium interface publication and activation evidence remains insufficient for HIP-4 calls.

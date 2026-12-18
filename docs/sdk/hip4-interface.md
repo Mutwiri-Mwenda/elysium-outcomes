@@ -71,3 +71,9 @@ func (SettlementFraction) Complement() (SettlementFraction, error)
 - Arithmetic uses `ErrDivisionByZero`, `ErrDecimalScale`, `ErrRoundingMode` and `ErrInexactDivision`. Book calculations can return `ErrEmptyBookSide` and `ErrInvalidBookSide`. `ErrCrossedBook` is retained for compatibility; current spread methods preserve signed crossed spreads. A rejected calculation leaves the original snapshot intact.
 
 See the [protocol evidence matrix](../research/hip4-market-data.md) for request weights and field provenance.
+
+## Track C native reconciliation reads
+
+The combined application retains `NativeOrderStatus(ctx, owner, oid)`, `NativeOpenOrders(ctx, owner)` and `NativeUserFills(ctx, owner)` as library-only native owner reads. They do not expose a public execution API or enable writes. Native identifiers remain uint64/string and financial quantities remain exact Decimal values. Unknown order IDs do not prove rejection; recent fills are bounded and cannot prove historical absence.
+
+`NativeUserFills` reserves 121 weight units before every attempt, including retries. The default 40-unit burst intentionally rejects it before HTTP. Use only an explicitly coordinated shared egress budget; never add an independent fills limiter. Other dynamically weighted endpoints remain blocked. The A/B runtime-token manifest records its historical checkpoint, not a promise that C adds no new SDK declarations. The public documentation checker remains enabled for all new declarations.
