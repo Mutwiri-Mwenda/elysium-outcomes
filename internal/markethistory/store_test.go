@@ -146,3 +146,28 @@ func TestHistoryConcurrentCollection(t *testing.T) {
 		t.Fatal("duplicate concurrent sample")
 	}
 }
+
+func TestClosedStoreCannotWriteAfterOwnershipTransfers(t *testing.T) {
+	now := time.Now()
+	dir := t.TempDir()
+	original, err := Open(dir, "kataret_recorded", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	original.Close()
+	original.Close()
+	replacement, err := Open(dir, "kataret_recorded", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer replacement.Close()
+	if err := original.Record(hip4.Testnet, 110740, quote(now, 110740)); err == nil {
+		t.Fatal("closed owner wrote after ownership transferred")
+	}
+	if _, _, _, err := original.Query(hip4.Testnet, 110740, now.Add(-time.Minute).UnixMilli(), now.UnixMilli(), 5000); err == nil {
+		t.Fatal("closed owner queried mutable persistence")
+	}
+	if err := replacement.Record(hip4.Testnet, 110740, quote(now, 110740)); err != nil {
+		t.Fatal(err)
+	}
+}

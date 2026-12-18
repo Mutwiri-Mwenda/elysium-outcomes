@@ -97,6 +97,7 @@ func (a api) serveMarketStream(w http.ResponseWriter, r *http.Request, network h
 	w.Header().Set("Cache-Control", "no-cache, no-store, no-transform")
 	w.Header().Set("X-Accel-Buffering", "no")
 	controller := http.NewResponseController(w)
+	var pendingHistory *hip4.MarketObservation
 	send := func() error {
 		if err := controller.SetWriteDeadline(time.Now().Add(5 * time.Second)); err != nil {
 			return err
@@ -108,9 +109,17 @@ func (a api) serveMarketStream(w http.ResponseWriter, r *http.Request, network h
 		if _, err = fmt.Fprintf(w, "event: market\ndata: %s\n\n", data); err != nil {
 			return err
 		}
-		return controller.Flush()
+		err = controller.Flush()
+		// Flush the live observation before touching durable storage. Local
+		// disk latency never delays the freshness state of the sent event.
+		if err == nil && service.history != nil && pendingHistory != nil {
+			_ = service.history.Record(network, encoding, *pendingHistory)
+			pendingHistory = nil
+		}
+		return err
 	}
 	update := func() {
+		pendingHistory = nil
 		status, e := service.stream.Status(network)
 		event.State = "connecting"
 		event.Fresh = false
@@ -129,10 +138,11 @@ func (a api) serveMarketStream(w http.ResponseWriter, r *http.Request, network h
 			event.State = "connected"
 		}
 		if observation, ok := sub.Latest(); ok {
-			if service.history != nil && observation.Fresh && status.Connected && observation.Generation == status.ConnectionGeneration {
-				// Storage failures never terminate the independently useful live feed.
-				_ = service.history.Record(network, encoding, observation)
+			if observation.Fresh && status.Connected && observation.Generation == status.ConnectionGeneration {
+				copy := observation
+				pendingHistory = &copy
 			}
+
 			event.Data = bookData(observation.Book)
 			received := observation.ReceivedAt.UTC()
 			event.ReceivedAt = &received

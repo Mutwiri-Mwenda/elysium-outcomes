@@ -399,13 +399,20 @@ export function ProbabilityChart({
             </g>
           )}
           <text x="58" y="279" fill="var(--muted)" fontSize="12">
-            {new Date(start).toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
+            {duration >= 86400000
+              ? new Date(start).toLocaleDateString("en-GB", {
+                  day: "2-digit",
+                  month: "short",
+                  timeZone: "UTC",
+                })
+              : new Date(start).toLocaleTimeString("en-GB", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  timeZone: "UTC",
+                })}
           </text>
           <text x={width - 55} y="279" fill="var(--muted)" fontSize="12">
-            Now
+            Now UTC
           </text>
         </svg>
         {!eligible.length && (

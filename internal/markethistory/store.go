@@ -150,6 +150,8 @@ func Open(dir, kind string, clock func() time.Time) (*Store, error) {
 	return s, nil
 }
 func (s *Store) Close() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	if s.lock != nil {
 		syscall.Flock(int(s.lock.Fd()), syscall.LOCK_UN)
 		s.lock.Close()
@@ -324,6 +326,9 @@ func (s *Store) Record(network hip4.Network, encoding hip4.OutcomeEncoding, o hi
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.lock == nil {
+		return fmt.Errorf("history store closed")
+	}
 	if err = s.prune(); err != nil {
 		return err
 	}
@@ -372,6 +377,9 @@ func (s *Store) Query(network hip4.Network, encoding hip4.OutcomeEncoding, start
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.lock == nil {
+		return nil, "", "", fmt.Errorf("history store closed")
+	}
 	if err = s.prune(); err != nil {
 		return nil, "", "", err
 	}

@@ -20,7 +20,7 @@ try {
   await expect(status).toContainText("connecting");
   const update = async (price, connected = true) => {
     const r = await fetch(
-      `http://127.0.0.1:8080/__test/update?price=${price}&connected=${connected}`,
+      `${process.env.CONTROL_API_URL || "http://127.0.0.1:8080"}/__test/update?price=${price}&connected=${connected}`,
     );
     if (!r.ok) throw Error("controlled publisher failed");
   };

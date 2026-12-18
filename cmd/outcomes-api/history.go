@@ -112,7 +112,14 @@ func (a api) serveHistory(w http.ResponseWriter, r *http.Request) {
 	native := a.nativeHistory(r, network, encoding, window, start, end, query)
 	response["native"] = native
 	response["preferredSource"] = response["kind"]
+	response["recordedCoverageStart"] = response["coverageStart"]
+	response["recordedCoverageEnd"] = response["coverageEnd"]
+	response["coverageBasis"] = "quote_source_time"
 	if native.Status == "available" {
+		response["status"] = "partial"
+		response["coverageBasis"] = "native_bar_open"
+		response["coverageStart"] = native.Candles[0]["time"]
+		response["coverageEnd"] = native.Candles[len(native.Candles)-1]["time"]
 		response["preferredSource"] = "hyperliquid_native"
 	}
 	w.Header().Set("Content-Type", "application/json")
