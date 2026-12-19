@@ -144,8 +144,7 @@ func (c *Client) rpc(ctx context.Context, method string, params any, out any) er
 	if len(b) > 1<<20 {
 		return ErrMalformed
 	}
-	check := json.NewDecoder(bytes.NewReader(b))
-	if validateJSON(check, 0) != nil || check.Decode(new(any)) != io.EOF {
+	if !ValidJSON(b, len(b)) {
 		return ErrMalformed
 	}
 	var wire struct {
@@ -310,9 +309,15 @@ func (c *Client) probe(ctx context.Context) (Observation, error) {
 // HIP4 remains closed until an official interface and corresponding live evidence exist.
 func (c *Client) HIP4(context.Context, string) error { return ErrUnsupported }
 
+// ValidJSON limits aggregate array entries before allocating typed slices.
+func ValidJSON(b []byte, maxItems int) bool {
+	d := json.NewDecoder(bytes.NewReader(b))
+	return validateJSON(d, 0, &maxItems) == nil && d.Decode(new(any)) == io.EOF
+}
+
 // validateJSON rejects duplicate member names and excessive nesting before
 // decoding the RPC envelope. encoding/json otherwise accepts the last duplicate.
-func validateJSON(d *json.Decoder, depth int) error {
+func validateJSON(d *json.Decoder, depth int, remaining *int) error {
 	if depth > 64 {
 		return ErrMalformed
 	}
@@ -337,7 +342,7 @@ func validateJSON(d *json.Decoder, depth int) error {
 				return ErrMalformed
 			}
 			seen[name] = true
-			if err := validateJSON(d, depth+1); err != nil {
+			if err := validateJSON(d, depth+1, remaining); err != nil {
 				return err
 			}
 		}
@@ -347,7 +352,11 @@ func validateJSON(d *json.Decoder, depth int) error {
 		}
 	case '[':
 		for d.More() {
-			if err := validateJSON(d, depth+1); err != nil {
+			if *remaining <= 0 {
+				return ErrMalformed
+			}
+			*remaining--
+			if err := validateJSON(d, depth+1, remaining); err != nil {
 				return err
 			}
 		}
