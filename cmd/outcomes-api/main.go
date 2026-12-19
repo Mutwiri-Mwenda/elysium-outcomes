@@ -27,6 +27,7 @@ import (
 )
 
 type market struct {
+	Underlying         *referenceAsset             `json:"underlying,omitempty"`
 	ResolutionDeadline string                      `json:"resolutionDeadline,omitempty"`
 	FeeScale           hip4.Optional[hip4.Decimal] `json:"feeScale,omitzero"`
 	DeployerFeeScale   hip4.Optional[hip4.Decimal] `json:"deployerFeeScale,omitzero"`
@@ -42,6 +43,7 @@ type market struct {
 	Category           string                      `json:"category"`
 }
 type api struct {
+	gecko              *geckoClient
 	activityEnabled    bool
 	intelligence       *intelligenceService
 	nativeHistoryCache *readCache
@@ -202,6 +204,9 @@ func run() error {
 	}
 	if !public {
 		a.intelligence.provider = configuredResearchProvider()
+	}
+	if !a.fixture {
+		a.gecko = newGecko(os.Getenv("COINGECKO_API_KEY"))
 	}
 	app := newApplication(a)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

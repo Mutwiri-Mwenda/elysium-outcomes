@@ -277,3 +277,14 @@ export function midpointWarning(book: Book, live: boolean) {
     return "Unreliable midpoint · bid and ask differ by at least 10 percentage points";
   return undefined;
 }
+
+// USD context only. Round the percentage once at the display boundary.
+export function thresholdMove(spot: string, target: string) {
+  const price = parse(spot),
+    threshold = parse(target);
+  if (price.n <= 0n || threshold.n <= 0n) return undefined;
+  const delta = sub(threshold, price);
+  const distance = exact({ n: delta.n < 0n ? -delta.n : delta.n, d: delta.d });
+  const percent = rounded(div(mul(delta, parse("100")), price), 8);
+  return { distance, delta: exact(delta), percent };
+}

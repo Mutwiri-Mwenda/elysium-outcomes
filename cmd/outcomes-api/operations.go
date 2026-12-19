@@ -288,6 +288,10 @@ func (o *operations) handler(root context.Context, a api) http.Handler {
 			jsonError(w, 400, "Invalid query or network")
 			return
 		}
+		if r.URL.Path == "/api/underlyings" || strings.HasPrefix(r.URL.Path, "/api/underlyings/") {
+			a.gecko.serve(root, w, r)
+			return
+		}
 		if strings.HasSuffix(r.URL.Path, "/stream") {
 			a.serveMarketStream(w, r, hip4.Network(network))
 			return

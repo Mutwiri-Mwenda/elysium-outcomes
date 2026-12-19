@@ -108,6 +108,10 @@ func catalogue(s *h.OutcomeSnapshot) []market {
 				}
 			}
 		}
+		m.Underlying = assetFor(m.Name, m.Description)
+		if (m.Name == "Recurring Named Outcome" || m.Name == "Recurring Fallback") && len(m.Questions) == 1 && m.Questions[0].Name == "Recurring" {
+			m.Underlying = assetFor("Recurring", m.Questions[0].Description)
+		}
 		m.ResolutionDeadline = reportedDeadline(m)
 		result = append(result, m)
 	}

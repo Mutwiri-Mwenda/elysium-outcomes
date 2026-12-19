@@ -4210,3 +4210,17 @@ span[data-outcome] {
 .negative-signal .signal-type {
   color: var(--movement-negative);
 }
+
+.asset-panel { margin-block: 1rem; overflow-wrap: anywhere; }
+.asset-heading, .asset-chart > div, .asset-grid dl > div {
+ display:flex; align-items:baseline; justify-content:space-between; gap:.5rem; flex-wrap:wrap;
+}
+.asset-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr)); gap:1rem; margin-top:1rem; }
+.asset-grid > div { border-top:1px solid var(--line); padding-top:.8rem; min-width:0; }
+.asset-grid dl { margin:.6rem 0; font-size:var(--type-table); }
+.asset-grid dt, .asset-chart > div { color:var(--muted); }
+.asset-grid dd { font-variant-numeric:tabular-nums; margin:0; }
+.asset-grid button { margin-top:.5rem; }
+.asset-chart { margin-top:1rem; }
+.asset-chart svg { width:100%; height:140px; color:var(--accent); }
+.asset-chart > div { font-size:var(--type-table); }

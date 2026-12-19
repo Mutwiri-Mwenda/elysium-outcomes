@@ -1,5 +1,6 @@
 "use client";
 import { outcomeIdentity, seriesColour } from "@/lib/semantics";
+import { Underlyings } from "./underlyings";
 import { Movement } from "./movement";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
@@ -590,6 +591,7 @@ export function Discovery() {
       </div>
       <DiscoveryNav active={view} network={network} />
       <Coverage data={intel.data?.data} error={!!intel.error} />
+      <Underlyings />
       {view === "signals" ? (
         <SignalsExperience
           intel={intel.data?.data}
@@ -1684,6 +1686,7 @@ export function SignalDetail() {
         <ErrorState retry={() => q.refetch()} />
       ) : signal ? (
         <>
+          <Underlyings market={signal.market} />
           <SignalCard
             signal={signal}
             rows={q.data!.data.rows}

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  thresholdMove,
   estimateFill,
   midpointWarning,
   bookAnalytics,
@@ -99,4 +100,23 @@ test("wide and stale midpoint warnings use exact boundaries", () => {
     midpointWarning({ ...b, spread: "0.10" }, true),
     /10 percentage points/,
   );
+});
+
+test("underlying movement uses signed exact USD distances and half-even percent rounding", () => {
+  assert.deepEqual(thresholdMove("3", "2"), {
+    distance: "1",
+    delta: "-1",
+    percent: "-33.33333333",
+  });
+  assert.deepEqual(thresholdMove("0.1", "0.12"), {
+    distance: "0.02",
+    delta: "0.02",
+    percent: "20",
+  });
+  assert.equal(
+    thresholdMove("9007199254740993.01", "9007199254740993.02").delta,
+    "0.01",
+  );
+  assert.equal(thresholdMove("1", "1.00000000005").percent, "0");
+  assert.equal(thresholdMove("0", "1"), undefined);
 });

@@ -1,11 +1,22 @@
 import { z } from "zod";
 const decimal = z.string().regex(/^-?\d+(\.\d+)?$/);
+export const assetSymbol = z.enum(["BTC", "ETH", "HYPE", "SOL"]);
 export const marketSchema = z.object({
   id: z.string(),
   name: z.string(),
   description: z.string(),
   sides: z.array(z.string()).length(2),
   quote: z.string().nullable().optional(),
+  underlying: z
+    .object({
+      symbol: assetSymbol,
+      threshold: z
+        .string()
+        .regex(/^(0|[1-9]\d*)(\.\d+)?$/)
+        .max(128)
+        .optional(),
+    })
+    .optional(),
   resolutionDeadline: z
     .string()
     .regex(/^\d{8}-\d{4}$/)

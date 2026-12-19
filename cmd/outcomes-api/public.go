@@ -18,7 +18,7 @@ func publicReads(next http.Handler) http.Handler {
 			return
 		}
 		switch strings.SplitN(strings.TrimPrefix(p, "/api/"), "/", 2)[0] {
-		case "research", "markets", "balances", "status", "capabilities", "signals", "intelligence", "liquidity":
+		case "underlyings", "research", "markets", "balances", "status", "capabilities", "signals", "intelligence", "liquidity":
 			if !strings.HasPrefix(p, "/api/") {
 				http.NotFound(w, r)
 				return

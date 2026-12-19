@@ -2,6 +2,7 @@
 import { outcomeIdentity } from "@/lib/semantics";
 import Link from "next/link";
 import { useMarketStream } from "@/lib/use-market-stream";
+import { Underlyings } from "@/components/underlyings";
 import { ProbabilityChart } from "@/components/probability-chart";
 import { DepthAnalytics } from "@/components/depth-analytics";
 import { QuoteActivity } from "@/components/quote-activity";
@@ -455,6 +456,7 @@ export default function Detail() {
                   book.data && <Provenance {...book.data} />
                 )}
               </div>
+              <Underlyings market={market} />
               <DepthAnalytics
                 key={`${network}:${id}:${side}`}
                 book={b as Book | undefined}

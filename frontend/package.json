@@ -7,6 +7,7 @@
     "build": "next build --webpack",
     "start": "next start --hostname 127.0.0.1",
     "typecheck": "tsc --noEmit",
+    "verify:underlyings": "node underlyings.mjs",
     "verify:browser": "node verify.mjs",
     "verify:accessibility": "node accessibility.mjs",
     "verify:interactions": "node interactions.mjs",
