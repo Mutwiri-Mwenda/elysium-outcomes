@@ -15,7 +15,7 @@ func main() {
 	n := flag.String("network", "testnet", "mainnet or testnet")
 	system := flag.Bool("system", false, "inspect documented ArbSys version at the observed block")
 	flag.Parse()
-	c, err := elysium.New(hip4.Network(*n))
+	c, err := elysium.NewFromEnv(hip4.Network(*n))
 	if err != nil {
 		log.Fatal(err)
 	}

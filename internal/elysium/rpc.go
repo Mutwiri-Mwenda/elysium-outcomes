@@ -69,9 +69,12 @@ var admission = make(chan struct{}, 8)
 var limiter = rate.NewLimiter(10, 8)
 
 type Client struct {
-	network Network
-	http    *http.Client
-	id      atomic.Uint64
+	provider string
+	fallback *Client
+	endpoint func() string
+	network  Network
+	http     *http.Client
+	id       atomic.Uint64
 }
 
 func New(n hip4.Network) (*Client, error) {
@@ -79,7 +82,7 @@ func New(n hip4.Network) (*Client, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Client{network: network, http: &http.Client{Timeout: 8 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}, nil
+	return &Client{provider: "elysium", network: network, http: &http.Client{Timeout: 8 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}, nil
 }
 func Quantity(s string) (uint64, error) {
 	if !strings.HasPrefix(s, "0x") || len(s) < 3 || (len(s) > 3 && s[2] == '0') {
@@ -117,7 +120,11 @@ func (c *Client) rpc(ctx context.Context, method string, params any, out any) er
 	if err != nil {
 		return err
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.network.URL, bytes.NewReader(body))
+	url := c.network.URL
+	if c.endpoint != nil {
+		url = c.endpoint()
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(body))
 	if err != nil {
 		return err
 	}
@@ -166,9 +173,19 @@ func (c *Client) rpc(ctx context.Context, method string, params any, out any) er
 
 // Read permits only an explicit read-only allowlist. Every operation rechecks
 // chain identity; no successful validation leaks across networks or requests.
-// No automatic retry: callers may retry an explicitly read-only operation after
-// a deadline or Retry-After. This avoids retry amplification and hidden latency.
 func (c *Client) Read(ctx context.Context, method string, params any, out any) error {
+	_, err := c.ReadWithProvider(ctx, method, params, out)
+	return err
+}
+
+// ReadWithProvider reports the selected provider without exposing its credentials.
+func (c *Client) ReadWithProvider(ctx context.Context, method string, params any, out any) (string, error) {
+	return c.withProvider(ctx, func(ctx context.Context, client *Client) error {
+		return client.read(ctx, method, params, out)
+	})
+}
+
+func (c *Client) read(ctx context.Context, method string, params any, out any) error {
 	switch method {
 	case "eth_chainId", "eth_blockNumber", "eth_getBlockByNumber", "eth_getCode", "eth_call":
 	default:
@@ -188,7 +205,7 @@ func (c *Client) Read(ctx context.Context, method string, params any, out any) e
 		return ErrAdmission
 	}
 	if err := limiter.Wait(ctx); err != nil {
-		return &TransportError{err}
+		return err
 	}
 	var chain string
 	if err := c.rpc(ctx, "eth_chainId", []any{}, &chain); err != nil {
@@ -256,8 +273,17 @@ type Observation struct {
 
 // Probe pins the block lookup to a number, rather than combining two latest reads.
 func (c *Client) Probe(ctx context.Context) (Observation, error) {
+	var result Observation
+	_, err := c.withProvider(ctx, func(ctx context.Context, client *Client) error {
+		var e error
+		result, e = client.probe(ctx)
+		return e
+	})
+	return result, err
+}
+func (c *Client) probe(ctx context.Context) (Observation, error) {
 	var number string
-	if err := c.Read(ctx, "eth_blockNumber", []any{}, &number); err != nil {
+	if err := c.read(ctx, "eth_blockNumber", []any{}, &number); err != nil {
 		return Observation{}, err
 	}
 	if _, err := Quantity(number); err != nil {
@@ -268,7 +294,7 @@ func (c *Client) Probe(ctx context.Context) (Observation, error) {
 		Hash      string `json:"hash"`
 		Timestamp string `json:"timestamp"`
 	}
-	if err := c.Read(ctx, "eth_getBlockByNumber", []any{number, false}, &block); err != nil {
+	if err := c.read(ctx, "eth_getBlockByNumber", []any{number, false}, &block); err != nil {
 		return Observation{}, err
 	}
 	hash, err := Data(block.Hash)
@@ -278,7 +304,7 @@ func (c *Client) Probe(ctx context.Context) (Observation, error) {
 	if _, err := Quantity(block.Timestamp); err != nil {
 		return Observation{}, err
 	}
-	return Observation{c.network.Name, "elysium", c.network.URL, time.Now().UTC(), c.network.ChainID, number, block.Hash, block.Timestamp}, nil
+	return Observation{c.network.Name, c.provider, c.network.URL, time.Now().UTC(), c.network.ChainID, number, block.Hash, block.Timestamp}, nil
 }
 
 // HIP4 remains closed until an official interface and corresponding live evidence exist.
