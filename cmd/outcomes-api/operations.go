@@ -290,6 +290,10 @@ func (o *operations) handler(root context.Context, a api) http.Handler {
 			return
 		}
 		load := func(ctx context.Context) cachedRead {
+			loadStart := time.Now()
+			defer func() {
+				o.log.Info("read_load", "network", network, "duration_ms", time.Since(loadStart).Milliseconds())
+			}()
 			buffer := &capture{header: make(http.Header)}
 			a.serve(buffer, r.Clone(context.WithValue(ctx, requestIDKey{}, hex.EncodeToString(id[:]))))
 			if buffer.overflow {
@@ -316,6 +320,7 @@ func (o *operations) handler(root context.Context, a api) http.Handler {
 				w.Header().Add(k, v)
 			}
 		}
+		o.log.Info("observation_cache", "result", label)
 		w.Header().Set("X-Observation-Cache", label)
 		w.Header().Set("Cache-Control", "no-store")
 		resultCode = value.code
@@ -325,4 +330,35 @@ func (o *operations) handler(root context.Context, a api) http.Handler {
 		w.WriteHeader(value.code)
 		w.Write(value.body)
 	})
+}
+
+func (o *operations) report(ctx context.Context, a api) {
+	start := time.Now()
+	tick := time.NewTicker(time.Minute)
+	defer tick.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+			connected := 0
+			if a.marketStream.stream != nil {
+				for _, network := range []hip4.Network{hip4.Mainnet, hip4.Testnet} {
+					status, err := a.marketStream.stream.Status(network)
+					if err == nil && status.Connected {
+						connected++
+					}
+				}
+			}
+			var scan time.Time
+			storageAlert := false
+			if s := a.intelligence; s != nil {
+				s.mu.Lock()
+				scan = s.lastScan
+				storageAlert = s.lastError != "" || s.historyError != ""
+				s.mu.Unlock()
+			}
+			o.log.Info("service_health", "uptime_seconds", int64(time.Since(start)/time.Second), "requests", o.requests.Load(), "errors", o.errors.Load(), "rejected", o.rejected.Load(), "connected_networks", connected, "sse_clients", len(a.marketStream.slots), "last_scan", scan, "storage_alert", storageAlert)
+		}
+	}
 }

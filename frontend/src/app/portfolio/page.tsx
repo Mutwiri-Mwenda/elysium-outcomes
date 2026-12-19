@@ -1,4 +1,5 @@
 "use client";
+import { SessionOrders } from "@/components/session-orders";
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
@@ -10,6 +11,7 @@ import {
   ErrorState,
   Provenance,
 } from "@/components/shell";
+import { decimalSubtract } from "@/lib/terminal-math";
 import { useWallet } from "@/components/wallet";
 import { outcomeIdentity } from "@/lib/semantics";
 import {
@@ -128,6 +130,14 @@ export default function Portfolio() {
           Public lookup · Native Hyperliquid balances
         </p>
       </section>
+      <SessionOrders
+        network={network}
+        owner={
+          submitted && submitted.toLowerCase() === wallet.owner?.toLowerCase()
+            ? wallet.owner
+            : null
+        }
+      />
       {!submitted ? (
         <div className="empty portfolio-empty">
           <Wallet size={32} />
@@ -167,6 +177,7 @@ export default function Portfolio() {
                   <th>Asset</th>
                   <th>Total balance</th>
                   <th>Reported hold</th>
+                  <th>Unheld balance</th>
                   <th>Entry notional</th>
                   <th>Outcome</th>
                 </tr>
@@ -187,6 +198,7 @@ export default function Portfolio() {
                     </td>
                     <td>{b.total}</td>
                     <td>{b.hold}</td>
+                    <td>{unheld(b.total, b.hold)}</td>
                     <td>{b.entryNotional}</td>
                     <td>
                       {b.outcome ? (
@@ -214,9 +226,11 @@ export default function Portfolio() {
             </div>
           )}
           <p className="bottom-note">
-            Reported totals and holds describe Hyperliquid account observations.
-            Spendability depends on account context. Portfolio P&L is
-            unavailable; balances and entry notional are not P&L.
+            Unheld is total less reported hold. Refresh before trading. Open
+            orders, historical fills and current valuations require independent
+            account data. Reported totals and holds describe Hyperliquid account
+            observations. Spendability depends on account context. Portfolio P&L
+            is unavailable; balances and entry notional are not P&L.
           </p>
           <div className="panel">
             <h2>Historical settlement</h2>
@@ -232,4 +246,15 @@ export default function Portfolio() {
       )}
     </div>
   );
+}
+
+function unheld(total: string, hold: string) {
+  try {
+    const value = decimalSubtract(total, hold);
+    return hold.startsWith("-") || value.startsWith("-")
+      ? "Unavailable"
+      : value;
+  } catch {
+    return "Unavailable";
+  }
 }

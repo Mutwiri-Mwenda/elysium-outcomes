@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { decimalSubtract } from "@/lib/terminal-math";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useNetwork } from "@/components/shell";
@@ -381,6 +382,23 @@ export default function TestnetTrading() {
                 <p>
                   State: {r.state} · Filled: {r.filled} · Native order:{" "}
                   {r.orderId || "not confirmed"}
+                </p>
+                <p>
+                  Unfilled quantity{" "}
+                  {decimalSubtract(r.intent.quantity, r.filled)} · Authorization
+                  expires {r.intent.expiresAt}. Average fill price and exchange
+                  timestamps unavailable without matched fills.
+                </p>
+                {["unknown", "submitting", "cancellation_pending"].includes(
+                  r.state,
+                ) && (
+                  <p role="alert">
+                    Final status unknown. Do not resubmit. Reconcile with the
+                    original provider before taking further action.
+                  </p>
+                )}
+                <p>
+                  {r.intent.binding.provider} · {r.intent.binding.network}
                 </p>
                 {["draft", "awaiting_authorization", "authorized"].includes(
                   r.state,

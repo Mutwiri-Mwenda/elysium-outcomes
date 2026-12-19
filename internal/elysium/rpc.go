@@ -174,6 +174,11 @@ func (c *Client) Read(ctx context.Context, method string, params any, out any) e
 	default:
 		return ErrUnsupported
 	}
+	safe, err := readParams(method, params)
+	if err != nil {
+		return err
+	}
+	params = safe
 	ctx, cancel := context.WithTimeout(ctx, 8*time.Second)
 	defer cancel()
 	select {
@@ -221,7 +226,21 @@ func (c *Client) Read(ctx context.Context, method string, params any, out any) e
 		encoded, _ := json.Marshal(value)
 		return json.Unmarshal(encoded, out)
 	}
-	return c.rpc(ctx, method, params, out)
+	var raw json.RawMessage
+	if err := c.rpc(ctx, method, params, &raw); err != nil {
+		return err
+	}
+	var header struct{ Number, Hash, Timestamp string }
+	if json.Unmarshal(raw, &header) != nil || header.Number != safe[0] {
+		return ErrMalformed
+	}
+	if h, err := Data(header.Hash); err != nil || len(h) != 32 {
+		return ErrMalformed
+	}
+	if _, err := Quantity(header.Timestamp); err != nil {
+		return ErrMalformed
+	}
+	return json.Unmarshal(raw, out)
 }
 
 type Observation struct {

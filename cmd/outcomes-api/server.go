@@ -53,6 +53,7 @@ func newApplication(a api) *application {
 	}
 	ops := newOperations(slog.Default())
 	a.nativeHistoryCache = ops.cache
+	go ops.report(root, a)
 	return &application{ready: &ops.ready, active: ops.active, ingress: ops.limiter, handler: ops.handler(root, a), stopWorkers: func() { stop(); <-streamDone; <-intelligenceDone }}
 }
 func apiError(w http.ResponseWriter, status int, message string) {
