@@ -3,7 +3,7 @@ package capabilities
 
 import "github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4"
 
-const Version = "2026-12-17.testnet-session-pending.1"
+const Version = "2026-12-19.track-j.1"
 
 type Capability struct {
 	Operation   string  `json:"operation"`
@@ -14,21 +14,45 @@ type Capability struct {
 	Blocker     string  `json:"blocker,omitempty"`
 }
 
+type NativeEvidence struct {
+	Status         string `json:"status"`
+	ObservedAt     string `json:"observedAt"`
+	ChainID        uint64 `json:"chainId"`
+	BlockNumber    string `json:"blockNumber"`
+	BlockHash      string `json:"blockHash"`
+	ReadStatus     string `json:"readStatus"`
+	WriteStatus    string `json:"writeStatus"`
+	FallbackReason string `json:"fallbackReason"`
+}
+
 type Registry struct {
-	Version      string       `json:"version"`
-	Network      hip4.Network `json:"network"`
-	EvidenceDate string       `json:"evidenceDate"`
-	Evidence     string       `json:"evidence"`
-	Execution    string       `json:"execution"`
-	Operations   []Capability `json:"operations"`
+	Native       *NativeEvidence `json:"native,omitempty"`
+	Version      string          `json:"version"`
+	Network      hip4.Network    `json:"network"`
+	EvidenceDate string          `json:"evidenceDate"`
+	Evidence     string          `json:"evidence"`
+	Execution    string          `json:"execution"`
+	Operations   []Capability    `json:"operations"`
 }
 
 // ForNetwork cannot enable writes through configuration or research data.
 // An invalid network returns no capabilities.
 func ForNetwork(network hip4.Network) Registry {
-	r := Registry{Version: Version, Network: network, EvidenceDate: "2026-12-17", Evidence: "docs/research/track-c/native-execution-spec.md", Execution: "disabled", Operations: []Capability{}}
+	r := Registry{Version: Version, Network: network, EvidenceDate: "2026-12-19", Evidence: "docs/research/elysium-precompile-verification.md", Execution: "disabled", Operations: []Capability{}}
 	if network != hip4.Mainnet && network != hip4.Testnet {
 		return r
+	}
+	r.Native = &NativeEvidence{Status: "Historical RPC connectivity observation; not a live health check", ReadStatus: "Reported general EL1Read; HIP-4 unverified", WriteStatus: "Reported keeper writer; HIP-4 unverified", FallbackReason: "Official HIP-4 ABI, address, units and live compatibility evidence unavailable."}
+	if network == hip4.Testnet {
+		r.Native.ObservedAt = "2026-12-19T06:52:46.816790Z"
+		r.Native.ChainID = 99801
+		r.Native.BlockNumber = "0x23514e2"
+		r.Native.BlockHash = "0xf7b0f3102ae6a1b5f7c88bb3dde70b472bf19363c9339325b5d139a5ca7eda1e"
+	} else {
+		r.Native.ObservedAt = "2026-12-19T06:52:48.118643Z"
+		r.Native.ChainID = 99901
+		r.Native.BlockNumber = "0x1a5a988"
+		r.Native.BlockHash = "0xe07947ed47aad7d0dbba9996e08ecfca13652d2fa548cc068cdd0f1a7507011e"
 	}
 	provider := "hyperliquid"
 	for _, op := range []string{"marketDiscovery", "marketMetadata", "groupedQuestions", "orderBooks", "prices", "liquidityAnalytics", "accountBalances", "outcomeBalances", "positionOwnership", "settlementReporting"} {

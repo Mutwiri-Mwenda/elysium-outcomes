@@ -70,6 +70,18 @@ export const settlementSchema = z
   })
   .nullable();
 export const capabilitySchema = z.object({
+  native: z
+    .object({
+      status: z.string(),
+      observedAt: z.string(),
+      chainId: z.number(),
+      blockNumber: z.string(),
+      blockHash: z.string(),
+      readStatus: z.string(),
+      writeStatus: z.string(),
+      fallbackReason: z.string(),
+    })
+    .optional(),
   version: z.string(),
   network: z.enum(["mainnet", "testnet"]),
   evidenceDate: z.string(),
@@ -87,6 +99,7 @@ export const capabilitySchema = z.object({
   ),
 });
 export const provenanceSchema = z.object({
+  fallbackReason: z.string().optional(),
   provider: z.enum(["hyperliquid", "application"]),
   kind: z.enum([
     "http_observation",

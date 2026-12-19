@@ -70,6 +70,31 @@ export default function ProtocolStatus() {
           remain available in market details.
         </p>
       </section>
+      {query.data?.data.native && (
+        <section className="panel">
+          <h2>Elysium verification</h2>
+          <p>
+            {query.data.data.native.status}. Last observation:{" "}
+            {query.data.data.native.observedAt}.
+          </p>
+          <p>
+            Chain {query.data.data.native.chainId} · Block{" "}
+            {query.data.data.native.blockNumber}
+          </p>
+          <p>
+            {query.data.data.native.readStatus}.{" "}
+            {query.data.data.native.writeStatus}.
+          </p>
+          <p>Fallback reason: {query.data.data.native.fallbackReason}</p>
+          <p>
+            Current data provider:{" "}
+            {query.data.mode === "fixture"
+              ? "Historical fixture"
+              : "Hyperliquid direct"}
+            . Elysium native HIP-4 data is unavailable.
+          </p>
+        </section>
+      )}
       <section className="panel">
         <h2>Capabilities by operation</h2>
         {query.isLoading ? (
