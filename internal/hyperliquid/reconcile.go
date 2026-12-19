@@ -75,7 +75,7 @@ func (a *Adapter) Reconcile(ctx context.Context, reader StatusReader, id string,
 	if e != nil {
 		return r, ErrResponse
 	}
-	event := execution.Event{Kind: "observe", At: now, Binding: r.Intent.Binding, OrderID: strconv.FormatUint(order.ID, 10), Filled: cumulative}
+	event := execution.Event{StatusTime: status.Order.Timestamp, Kind: "observe", At: now, Binding: r.Intent.Binding, OrderID: strconv.FormatUint(order.ID, 10), Filled: cumulative}
 	switch status.Order.Status {
 	case "open":
 		event.State = execution.Open

@@ -62,6 +62,26 @@ func run() error {
 	historyDir := flag.String("history-dir", ".local/market-history", "private bounded quote-history directory")
 	intelligenceDir := flag.String("intelligence-dir", ".local/intelligence", "private bounded signal ledger")
 	flag.Parse()
+	public := productionBuild || os.Getenv("PORT") != ""
+	if public {
+		if flag.NArg() != 0 || flag.NFlag() != 0 {
+			return fmt.Errorf("public service rejects CLI overrides")
+		}
+		port := os.Getenv("PORT")
+		if port == "" {
+			port = "8080"
+		}
+		n, e := strconv.ParseUint(port, 10, 16)
+		if e != nil || n == 0 || strconv.Itoa(int(n)) != port {
+			return fmt.Errorf("invalid PORT")
+		}
+		*addr = "0.0.0.0:" + port
+		*mode = "upstream"
+		*historyDir = "/data/history"
+		*intelligenceDir = "/data/signals"
+	} else if host, _, e := net.SplitHostPort(*addr); e != nil || host != "127.0.0.1" {
+		return fmt.Errorf("local mode requires IPv4 loopback")
+	}
 	if *mode != "fixture" && *mode != "upstream" {
 		return fmt.Errorf("invalid mode")
 	}
@@ -136,30 +156,32 @@ func run() error {
 		defer client.CloseIdleConnections()
 		a.clients[network] = client
 	}
-	plan, err := hyperliquid.LoadTestnetPlan(*planPath)
-	if err != nil {
-		return err
-	}
-	if plan.Approved && *addr != "127.0.0.1:8080" {
-		return fmt.Errorf("approved testnet session requires the fixed loopback application")
-	}
-	nativeClient, err := hip4.NewClient(hip4.Config{Network: hip4.Testnet, RateLimiter: sharedReads})
-	if err != nil {
-		return err
-	}
-	defer nativeClient.CloseIdleConnections()
-	journal, err := execution.OpenTestnetJournal(*journalDir)
-	if err != nil {
-		return err
-	}
-	defer journal.Close()
-	session, err := hyperliquid.NewTestnetSession(plan, journal, &hyperliquid.TestnetSourceClient{Client: nativeClient})
-	if err != nil {
-		return err
-	}
-	a.testnet, err = newTestnetAPI(session)
-	if err != nil {
-		return err
+	if !public {
+		plan, err := hyperliquid.LoadTestnetPlan(*planPath)
+		if err != nil {
+			return err
+		}
+		if plan.Approved && *addr != "127.0.0.1:8080" {
+			return fmt.Errorf("approved testnet session requires the fixed loopback application")
+		}
+		nativeClient, err := hip4.NewClient(hip4.Config{Network: hip4.Testnet, RateLimiter: sharedReads})
+		if err != nil {
+			return err
+		}
+		defer nativeClient.CloseIdleConnections()
+		journal, err := execution.OpenTestnetJournal(*journalDir)
+		if err != nil {
+			return err
+		}
+		defer journal.Close()
+		session, err := hyperliquid.NewTestnetSession(plan, journal, &hyperliquid.TestnetSourceClient{Client: nativeClient})
+		if err != nil {
+			return err
+		}
+		a.testnet, err = newTestnetAPI(session)
+		if err != nil {
+			return err
+		}
 	}
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stderr, nil)))
 	a.intelligence = newIntelligence(a.fixture)
@@ -174,7 +196,9 @@ func run() error {
 		}
 		defer a.intelligence.close()
 	}
-	a.intelligence.provider = configuredResearchProvider()
+	if !public {
+		a.intelligence.provider = configuredResearchProvider()
+	}
 	app := newApplication(a)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -182,7 +206,11 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	server := &http.Server{Handler: app, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
+	var handler http.Handler = app
+	if public {
+		handler = publicReads(app)
+	}
+	server := &http.Server{Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
 	log.Printf("outcomes API %s mode on %s", *mode, *addr)
 	return serveHTTP(ctx, server, listener, app)
 }

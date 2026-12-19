@@ -148,7 +148,7 @@ func TestCallEmptyAndMalformedData(t *testing.T) {
 				json.NewEncoder(w).Encode(map[string]any{"jsonrpc": "2.0", "id": req.ID, "result": result})
 			})
 			var out string
-			if err := c.Read(context.Background(), "eth_call", []any{}, &out); !errors.Is(err, ErrMalformed) {
+			if err := c.Read(context.Background(), "eth_call", []any{map[string]string{"to": arbSys, "data": "0x051038f2"}, "0x1"}, &out); !errors.Is(err, ErrMalformed) {
 				t.Fatal(err)
 			}
 		})
@@ -205,5 +205,20 @@ func TestSystemVersionStrictABI(t *testing.T) {
 				t.Fatal(s, err)
 			}
 		})
+	}
+}
+func TestReadParameters(t *testing.T) {
+	for _, v := range []struct {
+		method string
+		p      []any
+	}{
+		{"eth_call", []any{map[string]string{"to": arbSys, "data": "0x00000000", "value": "0x1"}, "0x1"}},
+		{"eth_call", []any{map[string]string{"to": arbSys, "data": "0x" + strings.Repeat("aa", 4097)}, "0x1"}},
+		{"eth_call", []any{map[string]string{"to": arbSys, "data": "0xabc"}, "0x1"}},
+		{"eth_getCode", []any{"0x12", "0x1"}}, {"eth_getCode", []any{arbSys, "latest"}}, {"eth_getBlockByNumber", []any{"0x1", true}}, {"eth_chainId", []any{1}},
+	} {
+		if _, err := readParams(v.method, v.p); err == nil {
+			t.Fatal(v.method)
+		}
 	}
 }

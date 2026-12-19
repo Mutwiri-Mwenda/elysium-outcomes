@@ -1,11 +1,26 @@
 name: HIP-4 Go verification
 on:
   push:
-    branches: [main, track-a/hip4-market-data, track-b/frontend, integration/**, track-c/**, track-d/**, track-ef/**, track-ghi/**, track-j/**]
+    branches: [main, track-a/hip4-market-data, track-b/frontend, integration/**, track-c/**, track-d/**, track-ef/**, track-ghi/**, track-j/**, track-kl/**]
   pull_request:
 permissions:
   contents: read
 jobs:
+  public-container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh scripts/container-kl.sh
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+      - uses: aquasecurity/trivy-action@0.35.0
+        with:
+          image-ref: kataret-kl:check
+          severity: HIGH,CRITICAL
+          exit-code: '1'
   signing-vectors:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

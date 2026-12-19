@@ -1,4 +1,5 @@
 "use client";
+import { SessionOrders } from "@/components/session-orders";
 import { outcomeIdentity } from "@/lib/semantics";
 import { useEffect, useState } from "react";
 
@@ -296,6 +297,12 @@ export function OrderDraft({
           shares would remain unfilled.
         </p>
       )}
+      <SessionOrders
+        network={network}
+        owner={wallet.owner}
+        outcome={outcome}
+        side={side}
+      />
       <p className="small-note">Draft only. Trading unavailable.</p>
       <button
         className="button secondary"
