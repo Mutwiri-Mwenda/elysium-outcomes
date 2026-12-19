@@ -1,0 +1,110 @@
+[
+  {
+    "source": "https://elysium.kinetiq.xyz/docs",
+    "retrievedAt": "2026-12-19T06:52:40.192717+00:00",
+    "result": "200 https://elysium.kinetiq.xyz/docs/what-is-elysium",
+    "error": "",
+    "sha256": "0e02735ce16314e0bb9fd4ee397209eda4944736c02c3dbfdd1c7ba2f74735a1"
+  },
+  {
+    "source": "https://testnet.elysium.kinetiq.xyz/docs/el1read",
+    "retrievedAt": "2026-12-19T06:52:41.971494+00:00",
+    "result": "200 https://testnet.elysium.kinetiq.xyz/docs/what-is-elysium",
+    "error": "",
+    "sha256": "1a5273329f76874365bac445013311d63b4b769a90e3290928ea0c92d4c8a185"
+  },
+  {
+    "source": "https://testnet.elysium.kinetiq.xyz/docs/hypercore-market-data",
+    "retrievedAt": "2026-12-19T06:52:42.780753+00:00",
+    "result": "200 https://testnet.elysium.kinetiq.xyz/docs/hypercore-market-data",
+    "error": "",
+    "sha256": "61fccaa6f98de6d14b61c4c0e2ad2a72ba5a3a55cb3bac7217a755737136005b"
+  },
+  {
+    "source": "https://testnet.elysium.kinetiq.xyz/docs/trading-on-hypercore-from-elysium",
+    "retrievedAt": "2026-12-19T06:52:43.685945+00:00",
+    "result": "200 https://testnet.elysium.kinetiq.xyz/docs/trading-on-hypercore-from-elysium",
+    "error": "",
+    "sha256": "0d8649d58162e91c182ae44b5eeb821f63f0d8ce3518da08a481c6e3c71f1bf2"
+  },
+  {
+    "source": "https://testnet.elysium.kinetiq.xyz/docs/contract-addresses",
+    "retrievedAt": "2026-12-19T06:52:44.526903+00:00",
+    "result": "200 https://testnet.elysium.kinetiq.xyz/docs/contract-addresses",
+    "error": "",
+    "sha256": "d7e826339cd4a29c244a1a34dd413b21cdbfbe463643d89e103d2f1c8e329370"
+  },
+  {
+    "source": "https://testnet.elysium.kinetiq.xyz/docs/connecting-to-elysium",
+    "retrievedAt": "2026-12-19T06:52:45.329870+00:00",
+    "result": "200 https://testnet.elysium.kinetiq.xyz/docs/connecting-to-elysium",
+    "error": "",
+    "sha256": "5939e04910754994c8b1990c64ac2fff3065f92fb85cfc8e2a28323ed206ed08"
+  },
+  {
+    "source": "https://testnet-rpc.elysium.kinetiq.xyz",
+    "method": "eth_chainId",
+    "params": [],
+    "retrievedAt": "2026-12-19T06:52:45.911298+00:00",
+    "exitCode": 0,
+    "error": "",
+    "file": "testnet-eth_chainId.json",
+    "sha256": "1a405ed7421e332a2d5f50611a43446fbb88aa6c32a5124a936e8ca3fb54caca"
+  },
+  {
+    "source": "https://testnet-rpc.elysium.kinetiq.xyz",
+    "method": "eth_blockNumber",
+    "params": [],
+    "retrievedAt": "2026-12-19T06:52:46.350776+00:00",
+    "exitCode": 0,
+    "error": "",
+    "file": "testnet-eth_blockNumber.json",
+    "sha256": "fc500ab2ade55f10a23f7dea2b6c510e26f2d37636e127cfa84cb310e46914f3"
+  },
+  {
+    "source": "https://testnet-rpc.elysium.kinetiq.xyz",
+    "method": "eth_getBlockByNumber",
+    "params": [
+      "latest",
+      false
+    ],
+    "retrievedAt": "2026-12-19T06:52:46.816790+00:00",
+    "exitCode": 0,
+    "error": "",
+    "file": "testnet-eth_getBlockByNumber.json",
+    "sha256": "5f76ddab20bb280490eecea2cc00e5c78ed473358055c3876e2e9897ea6b314d"
+  },
+  {
+    "source": "https://rpc.elysium.kinetiq.xyz",
+    "method": "eth_chainId",
+    "params": [],
+    "retrievedAt": "2026-12-19T06:52:47.343665+00:00",
+    "exitCode": 0,
+    "error": "",
+    "file": "mainnet-eth_chainId.json",
+    "sha256": "5bb0b5ad8b872dc2fdb4cd3e29985ad04f4cc3f67be49db431abf41ce8b90e4d"
+  },
+  {
+    "source": "https://rpc.elysium.kinetiq.xyz",
+    "method": "eth_blockNumber",
+    "params": [],
+    "retrievedAt": "2026-12-19T06:52:47.740528+00:00",
+    "exitCode": 0,
+    "error": "",
+    "file": "mainnet-eth_blockNumber.json",
+    "sha256": "46be455ce5ac7aef489380a24ee04daa6908f3ce316dfbe6ab4747c24781a4c5"
+  },
+  {
+    "source": "https://rpc.elysium.kinetiq.xyz",
+    "method": "eth_getBlockByNumber",
+    "params": [
+      "latest",
+      false
+    ],
+    "retrievedAt": "2026-12-19T06:52:48.118643+00:00",
+    "exitCode": 0,
+    "error": "",
+    "file": "mainnet-eth_getBlockByNumber.json",
+    "sha256": "47791112626f30d94c19a6a5b495f034c8d594c580fd515d6c42936a7b4c6f8f"
+  }
+]

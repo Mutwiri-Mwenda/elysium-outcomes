@@ -219,6 +219,34 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 		slog.Error("source_read_failed", "error_type", fmt.Sprintf("%T", err), "provider", "hyperliquid", "network", network, "request_id", r.Context().Value(requestIDKey{}))
 	}
 	parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+	var selectedRead *capabilities.ReadSelection
+	operation := ""
+	if len(parts) >= 2 {
+		switch parts[1] {
+		case "balances":
+			operation = "accountBalances"
+		case "markets":
+			operation = "marketDiscovery"
+			if len(parts) >= 4 {
+				switch parts[3] {
+				case "book":
+					operation = "orderBooks"
+				case "settlement":
+					operation = "settlementReporting"
+				default:
+					operation = ""
+				}
+			}
+		}
+	}
+	if operation != "" {
+		selection, err := capabilities.ReadPolicy(network, operation)
+		if err != nil || selection.Provider != "hyperliquid" {
+			apiError(w, 503, "No verified read adapter available")
+			return
+		}
+		selectedRead = &selection
+	}
 	if len(parts) == 2 && parts[1] == "status" {
 		envelope["data"] = map[string]string{"execution": "disabled"}
 	} else if len(parts) == 2 && parts[1] == "capabilities" {
@@ -322,6 +350,9 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 		if stamp, ok := data["time"]; ok {
 			provenance["sourceTimestamp"] = stamp
 		}
+	}
+	if selectedRead != nil {
+		provenance["fallbackReason"] = selectedRead.FallbackReason
 	}
 	envelope["provenance"] = provenance
 	json.NewEncoder(w).Encode(envelope)

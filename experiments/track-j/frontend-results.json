@@ -1,0 +1,72 @@
+[
+  {
+    "command": "npm run verify:integration",
+    "exitCode": 0,
+    "seconds": 4.61
+  },
+  {
+    "command": "npm run verify:capabilities",
+    "exitCode": 0,
+    "seconds": 4.32
+  },
+  {
+    "command": "npm run verify:native",
+    "exitCode": 0,
+    "seconds": 2.04
+  },
+  {
+    "command": "npm run verify:wallet",
+    "exitCode": 0,
+    "seconds": 2.81
+  },
+  {
+    "command": "npm run verify:orders",
+    "exitCode": 0,
+    "seconds": 0.22
+  },
+  {
+    "command": "npm run verify:testnet",
+    "exitCode": 0,
+    "seconds": 1.97
+  },
+  {
+    "command": "npm run verify:stream",
+    "exitCode": 0,
+    "seconds": 3.27
+  },
+  {
+    "command": "npm run verify:terminal",
+    "exitCode": 0,
+    "seconds": 1.49
+  },
+  {
+    "command": "npm run verify:ghi",
+    "exitCode": 0,
+    "seconds": 5.38
+  },
+  {
+    "command": "npm run verify:semantics",
+    "exitCode": 0,
+    "seconds": 8.25
+  },
+  {
+    "command": "npm run verify:typography",
+    "exitCode": 0,
+    "seconds": 21.59
+  },
+  {
+    "command": "npm run verify:interactions",
+    "exitCode": 0,
+    "seconds": 3.46
+  },
+  {
+    "command": "npm run verify:browser",
+    "exitCode": 0,
+    "seconds": 15.99
+  },
+  {
+    "command": "npm run verify:accessibility",
+    "exitCode": 0,
+    "seconds": 15.62
+  }
+]

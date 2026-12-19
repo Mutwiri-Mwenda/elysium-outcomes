@@ -1,0 +1,51 @@
+{
+  "verified": true,
+  "source": "controlled test-only quotes and recorded history",
+  "features": [
+    "real Go history API",
+    "real Go SSE through built Next",
+    "interactive timeframes and crosshair",
+    "live chart update",
+    "click book to draft",
+    "buy/sell and quote/share inputs",
+    "exact VWAP/slippage/partial fills",
+    "safe draft export",
+    "empty/one-sided/crossed books",
+    "market/network isolation",
+    "mobile trade navigation"
+  ],
+  "views": [
+    {
+      "width": 1440,
+      "overflow": false
+    },
+    {
+      "width": 1280,
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "width": 360,
+      "overflow": false
+    }
+  ],
+  "axeViolations": 0,
+  "pageErrors": [],
+  "financialWrites": [],
+  "shapeChecks": [
+    "one-sided",
+    "crossed",
+    "empty"
+  ]
+}

@@ -1,0 +1,5 @@
+
+> kataret-web@0.1.0 verify:typography
+> node typography-browser.mjs
+
+Typography readability and accessibility verified: 18 views

@@ -1,7 +1,7 @@
 name: HIP-4 Go verification
 on:
   push:
-    branches: [main, track-a/hip4-market-data, track-b/frontend, integration/**, track-c/**, track-d/**, track-ef/**, track-ghi/**]
+    branches: [main, track-a/hip4-market-data, track-b/frontend, integration/**, track-c/**, track-d/**, track-ef/**, track-ghi/**, track-j/**]
   pull_request:
 permissions:
   contents: read
@@ -81,6 +81,7 @@ jobs:
           cd frontend
           npm run verify:integration
           npm run verify:capabilities
+          npm run verify:elysium
           npm run verify:native
           npm run verify:wallet
           npm run verify:orders

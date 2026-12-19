@@ -1,0 +1,3 @@
+8 official-reference vectors regenerated and independently recovered using pinned source commit 8d8e554faf30b53be91deb69679aba4ee8cdf626.
+Byte comparison against internal/hyperliquid/testdata/official-vectors.json passed.
+Only existing deterministic public test-key fixtures were used offline. No user wallet, real authorization or RPC signing request occurred.

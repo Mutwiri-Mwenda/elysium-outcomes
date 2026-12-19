@@ -1,0 +1,3 @@
+package main
+import("fmt";"golang.org/x/crypto/sha3")
+func main(){h:=sha3.NewLegacyKeccak256();h.Write([]byte("arbOSVersion()"));fmt.Printf("0x%x\n",h.Sum(nil)[:4])}
