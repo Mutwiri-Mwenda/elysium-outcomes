@@ -43,6 +43,7 @@ type market struct {
 	Category           string                      `json:"category"`
 }
 type api struct {
+	pulse              *pulseFeed
 	gecko              *geckoClient
 	activityEnabled    bool
 	intelligence       *intelligenceService
@@ -206,6 +207,7 @@ func run() error {
 		a.intelligence.provider = configuredResearchProvider()
 	}
 	if !a.fixture {
+		a.pulse = &pulseFeed{client: a.clients[hip4.Mainnet], cache: newReadCache()}
 		a.gecko = newGecko(os.Getenv("COINGECKO_API_KEY"))
 	}
 	app := newApplication(a)

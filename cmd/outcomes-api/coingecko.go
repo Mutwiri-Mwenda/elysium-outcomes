@@ -112,7 +112,7 @@ func newGecko(key string) *geckoClient {
 	}
 }
 
-func (c *geckoClient) fetch(ctx context.Context, symbol string) []byte {
+func (c *geckoClient) fetch(ctx context.Context, symbol, days string) []byte {
 	path := "/simple/price"
 	q := url.Values{"vs_currencies": {"usd"}, "ids": {"bitcoin,ethereum,hyperliquid,solana"}, "include_market_cap": {"true"}, "include_24hr_vol": {"true"}, "include_24hr_change": {"true"}, "include_last_updated_at": {"true"}, "precision": {"full"}}
 	if symbol != "" {
@@ -122,6 +122,13 @@ func (c *geckoClient) fetch(ctx context.Context, symbol string) []byte {
 		}
 		path = "/coins/" + id + "/market_chart"
 		q = url.Values{"vs_currency": {"usd"}, "days": {"7"}, "precision": {"full"}}
+		if days != "" {
+			if geckoStep(days) == 0 {
+				return nil
+			}
+			path = "/coins/" + id + "/ohlc"
+			q = url.Values{"vs_currency": {"usd"}, "days": {days}}
+		}
 	}
 	c.mu.Lock()
 	allowed := time.Now().After(c.pause) && c.budget.Allow()
@@ -241,6 +248,10 @@ func (c *geckoClient) serve(root context.Context, w http.ResponseWriter, r *http
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
 	symbol := strings.TrimPrefix(r.URL.Path, "/api/underlyings")
+	if parts := strings.Split(symbol, "/"); len(parts) == 4 && parts[2] == "ohlc" {
+		c.ohlc(root, w, r, parts[1], parts[3])
+		return
+	}
 	ttl := 10 * time.Minute
 	if symbol != "" {
 		if !strings.HasPrefix(symbol, "/") || assetIDs[symbol[1:]] == "" {
@@ -254,7 +265,7 @@ func (c *geckoClient) serve(root context.Context, w http.ResponseWriter, r *http
 	out := parseAssets(nil, symbol, now)
 	if c != nil {
 		value, _, ok := c.cache.get(r.Context(), root, symbol, ttl, func(ctx context.Context) cachedRead {
-			raw := c.fetch(ctx, symbol)
+			raw := c.fetch(ctx, symbol, "")
 			snapshot := parseAssets(raw, symbol, time.Now().UTC())
 			if snapshot.Observed == nil {
 				return cachedRead{}

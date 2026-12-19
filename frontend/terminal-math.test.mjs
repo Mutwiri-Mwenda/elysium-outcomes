@@ -120,3 +120,58 @@ test("underlying movement uses signed exact USD distances and half-even percent 
   assert.equal(thresholdMove("1", "1.00000000005").percent, "0");
   assert.equal(thresholdMove("0", "1"), undefined);
 });
+
+import {
+  combine,
+  compact,
+  money,
+  unsupported,
+  geckoDays,
+  nativeSeconds,
+} from "./src/lib/pulse.ts";
+test("exact compact USD and percentage presentation", () => {
+  assert.equal(compact("999999999.99"), "1B");
+  assert.equal(compact("1234567890123.987"), "1.23T");
+  assert.equal(compact("-0.00000001", false), "−<0.01");
+  assert.equal(money("9007199254740993.125"), "$9,007,199,254,740,993.13");
+  assert.equal(money("0.001278"), "$0.001278");
+});
+test("native chart capability boundaries", () => {
+  for (const feed of ["coingecko", "hyperliquid-perp"]) {
+    for (const interval of ["1s", "5s", "10s", "15s", "30s"])
+      assert.ok(unsupported(feed, interval, "1H"));
+    assert.ok(unsupported(feed, "1D", "ALL"));
+  }
+  assert.ok(unsupported("coingecko", "30m", "7D"));
+  assert.equal(geckoDays("4h", "15D"), 30);
+  assert.equal(nativeSeconds("coingecko", "6h"), 1800);
+  assert.equal(geckoDays("1h", "1D"), 1);
+  assert.ok(unsupported("coingecko", "6h", "7D"));
+  assert.equal(nativeSeconds("hyperliquid-perp", "6h"), 3600);
+  assert.ok(unsupported("hyperliquid-perp", "1m", "7D"));
+  assert.equal(unsupported("hyperliquid-perp", "10m", "15D"), "");
+  assert.equal(unsupported("hyperliquid-perp", "4h", "1Y"), "");
+});
+test("rollups preserve exact extrema and reject incomplete, open or misaligned groups", () => {
+  const a = {
+    time: 0,
+    open: "2",
+    high: "9007199254740993.00001",
+    low: "1.25",
+    close: "9",
+  };
+  const b = {
+    time: 5,
+    open: "9",
+    high: "9007199254740993.00002",
+    low: "1.249",
+    close: "10",
+  };
+  assert.deepEqual(combine([a, b], 5, 10, 10), [
+    { ...a, high: b.high, low: b.low, close: b.close },
+  ]);
+  assert.deepEqual(combine([a, b], 5, 10, 9), []);
+  assert.deepEqual(combine([a, { ...b, time: 10 }], 5, 10, 20), []);
+  assert.deepEqual(combine([b, { ...b, time: 10 }], 5, 10, 20), []);
+  assert.throws(() => combine([a, b], 5, 7, 20));
+});

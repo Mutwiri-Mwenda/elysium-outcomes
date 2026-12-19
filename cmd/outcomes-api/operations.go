@@ -289,7 +289,11 @@ func (o *operations) handler(root context.Context, a api) http.Handler {
 			return
 		}
 		if r.URL.Path == "/api/underlyings" || strings.HasPrefix(r.URL.Path, "/api/underlyings/") {
-			a.gecko.serve(root, w, r)
+			if parts := strings.Split(r.URL.Path, "/"); len(parts) == 7 && parts[4] == "perp" {
+				a.pulse.serve(root, w, r, parts[3], parts[5], parts[6])
+			} else {
+				a.gecko.serve(root, w, r)
+			}
 			return
 		}
 		if strings.HasSuffix(r.URL.Path, "/stream") {

@@ -1,11 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { assetSymbol, type Market } from "@/lib/api";
 import { thresholdMove } from "@/lib/terminal-math";
-import { numberText } from "@/lib/intelligence";
+import { compact, money, type Bar } from "@/lib/pulse";
+import { useOHLC } from "./pulse-data";
+import dynamic from "next/dynamic";
+import { ChevronDown } from "lucide-react";
+const AssetChart = dynamic(() => import("./asset-chart"), {
+  ssr: false,
+  loading: () => <div className="pulse-loading" aria-label="Loading chart" />,
+});
 
 type SymbolName = z.infer<typeof assetSymbol>;
 const decimal = z
@@ -32,106 +39,179 @@ const schema = z.object({
   currency: z.literal("USD"),
   state,
   observedAt: time.optional(),
-  symbol: assetSymbol.optional(),
   quotes: z.partialRecord(assetSymbol, quote).optional(),
-  freshUntil: time.optional(),
-  points: z
-    .array(z.object({ at: time, price }))
-    .min(2)
-    .max(200)
-    .optional(),
 });
-function useAssets(symbol?: SymbolName) {
+function useAssets() {
   return useQuery({
-    queryKey: ["coingecko", symbol ?? "quotes"],
+    queryKey: ["coingecko", "quotes"],
     retry: false,
     staleTime: 60000,
-    refetchInterval: symbol ? 3600000 : 600000,
+    refetchInterval: 600000,
     queryFn: async ({ signal }) => {
-      const response = await fetch(
-        "/api/underlyings" + (symbol ? "/" + symbol : ""),
-        { signal },
-      );
+      const response = await fetch("/api/underlyings", { signal });
       if (!response.ok) throw Error("Asset data unavailable");
-      const data = schema.parse(await response.json());
-      if (data.symbol !== symbol) throw Error("Unexpected asset");
-      return data;
+      return schema.parse(await response.json());
     },
   });
 }
-function usd(value?: string, digits = 128) {
-  if (!value) return "Unavailable";
-  const [whole, frac] = numberText(value, digits).split(".");
+const assets = {
+  BTC: ["Bitcoin", "bitcoin.png"],
+  ETH: ["Ethereum", "ethereum.png"],
+  HYPE: ["Hyperliquid", "hyperliquid.jpg"],
+  SOL: ["Solana", "solana.png"],
+};
+function Spark({ bars }: { bars: Bar[] }) {
+  const id = useId();
+  const values = bars.map((b) => Number(b.close)),
+    min = Math.min(...values),
+    max = Math.max(...values);
+  const span = bars.at(-1)!.time - bars[0].time;
+  const paths: string[][] = [];
+  bars.forEach((b, i) => {
+    if (!i || b.time - bars[i - 1].time !== 14400000) paths.push([]);
+    paths
+      .at(-1)!
+      .push(
+        ((b.time - bars[0].time) * 260) / span +
+          "," +
+          (max === min ? 24 : 44 - (40 * (values[i] - min)) / (max - min)),
+      );
+  });
   return (
-    "$" + whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (frac ? "." + frac : "")
+    <svg
+      className="pulse-spark"
+      viewBox="0 0 260 54"
+      preserveAspectRatio="none"
+      aria-label="Seven-day close prices"
+      role="img"
+      data-direction={
+        values.at(-1)! > values[0]
+          ? "up"
+          : values.at(-1)! < values[0]
+            ? "down"
+            : "flat"
+      }
+    >
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="currentColor" stopOpacity=".27" />
+          <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {paths.map((p, i) => (
+        <g key={i}>
+          <polygon
+            points={
+              p.join(" ") +
+              " " +
+              p.at(-1)!.split(",")[0] +
+              ",54 " +
+              p[0].split(",")[0] +
+              ",54"
+            }
+            fill={"url(#" + id + ")"}
+          />
+          <polyline
+            points={p.join(" ")}
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+            fill="none"
+          />
+        </g>
+      ))}
+    </svg>
   );
 }
-const utc = (date: string) => new Date(date).toUTCString();
-function History({ symbol, now }: { symbol: SymbolName; now: number }) {
-  const query = useAssets(symbol);
-  const data = query.data;
-  const points = data?.points;
-  if (query.isLoading) return <p>Loading price history…</p>;
-  if (
-    query.isError ||
-    !points ||
-    !data?.freshUntil ||
-    data.state === "unavailable"
-  )
-    return <p>Price history unavailable.</p>;
-  const start = Date.parse(points[0].at),
-    end = Date.parse(points.at(-1)!.at);
-  const prices = points.map((p) => Number(p.price));
-  const lo = Math.min(...prices),
-    hi = Math.max(...prices);
-  const line = points
-    .map((p, i) =>
-      [
-        (600 * (Date.parse(p.at) - start)) / (end - start),
-        hi === lo ? 60 : 112 - (104 * (prices[i] - lo)) / (hi - lo),
-      ].join(","),
-    )
-    .join(" ");
+function AssetCard({
+  symbol,
+  q,
+  now,
+  active,
+  toggle,
+}: {
+  symbol: SymbolName;
+  q?: z.infer<typeof quote>;
+  now: number;
+  active: boolean;
+  toggle: () => void;
+}) {
+  const history = useOHLC(symbol, 7, !!q);
+  const [name, icon] = assets[symbol];
+  const change = q?.change24h;
+  const stale = q && (q.state !== "fresh" || now >= Date.parse(q.freshUntil));
+  const bars = history.data?.bars;
   return (
-    <figure className="asset-chart">
-      <figcaption>
-        {symbol} · 7-day USD price ·{" "}
-        {data.state === "fresh" && now < Date.parse(data.freshUntil)
-          ? "Fresh"
-          : "Stale"}
-      </figcaption>
-      <svg
-        role="img"
-        aria-label={symbol + " historical USD prices"}
-        viewBox="0 0 600 120"
-        preserveAspectRatio="none"
+    <button
+      type="button"
+      className="pulse-card"
+      onClick={toggle}
+      aria-expanded={active}
+    >
+      <span className="sr-only">
+        {(active ? "Hide " : "View ") + symbol + " 7-day chart"}
+      </span>
+      <span className="pulse-row">
+        <span className="pulse-brand">
+          <img src={"/assets/" + icon} alt="" width="26" height="26" />
+          {name}
+          <small>{symbol}</small>
+        </span>
+        <ChevronDown size={17} aria-hidden />
+      </span>
+      <span
+        className="pulse-row pulse-price"
+        title={q ? new Date(q.sourceAt).toUTCString() : undefined}
       >
-        <polyline
-          points={line}
-          vectorEffect="non-scaling-stroke"
-          strokeWidth="2"
-          fill="none"
-          stroke="currentColor"
-        />
-      </svg>
-      <div>
+        <strong title={q?.price}>
+          <span className="sr-only">{symbol} · </span>
+          {q ? money(q.price) : "Unavailable"}
+        </strong>
+        {change && (
+          <span
+            data-direction={
+              change.startsWith("-")
+                ? "down"
+                : /^0(\.0+)?$/.test(change)
+                  ? "flat"
+                  : "up"
+            }
+          >
+            {!change.startsWith("-") && !/^0(\.0+)?$/.test(change) ? "+" : ""}
+            {compact(change, false)}%
+          </span>
+        )}
+      </span>
+      {history.isLoading ? (
+        <span className="pulse-loading" />
+      ) : bars && bars.length > 1 ? (
+        <Spark bars={bars} />
+      ) : (
+        <span className="pulse-empty">7D history unavailable</span>
+      )}
+      <span className="pulse-row pulse-stats">
         <span>
-          {usd(points[0].price)} · {utc(points[0].at)}
+          Cap <b>{q?.marketCap ? "$" + compact(q.marketCap) : "—"}</b>
         </span>
         <span>
-          {usd(points.at(-1)!.price)} · {utc(points.at(-1)!.at)}
+          24h vol <b>{q?.volume24h ? "$" + compact(q.volume24h) : "—"}</b>
         </span>
-      </div>
-    </figure>
+      </span>
+      {(stale ||
+        history.data?.state === "stale" ||
+        (bars && now - bars.at(-1)!.time > 28860000) ||
+        history.isError) && (
+        <span className="pulse-warning">
+          {stale ? "Stale price" : "Stale history"}
+        </span>
+      )}
+    </button>
   );
 }
 export function Underlyings({ market }: { market?: Market }) {
   if (market && !market.underlying)
-    return (
-      <p className="small-note">
-        Underlying asset data unavailable · no verified mapping.
-      </p>
-    );
+    return <p className="small-note">No verified underlying asset mapping.</p>;
   return <AssetPanel key={market?.id ?? "all"} asset={market?.underlying} />;
 }
 function AssetPanel({ asset }: { asset?: Market["underlying"] }) {
@@ -144,105 +224,107 @@ function AssetPanel({ asset }: { asset?: Market["underlying"] }) {
     return () => clearInterval(timer);
   }, []);
   const quotes = query.isError ? undefined : query.data?.quotes;
-  if (!quotes)
+  const q = asset && quotes?.[asset.symbol];
+  const move =
+    q &&
+    asset.threshold &&
+    q.state === "fresh" &&
+    now &&
+    now < Date.parse(q.freshUntil)
+      ? thresholdMove(q.price, asset.threshold)
+      : undefined;
+  const observed = query.data?.observedAt;
+  if (!quotes && !query.isLoading && !selected)
     return (
-      <p className="small-note">
-        {query.isLoading
-          ? "Loading underlying asset prices…"
-          : "CoinGecko underlying asset data unavailable."}
-      </p>
+      <details className="pulse-off">
+        <summary>Market Pulse · CoinGecko unavailable</summary>
+        <button
+          className="text-link"
+          onClick={() => setSelected(asset?.symbol ?? "BTC")}
+        >
+          Explore Hyperliquid perpetual charts
+        </button>
+      </details>
     );
   return (
-    <section
-      className="panel asset-panel"
-      aria-label="Underlying asset metrics"
-    >
-      <div className="asset-heading">
-        <h2>Underlying assets · USD</h2>
-        <a className="text-link" href="https://www.coingecko.com/en/api">
+    <section className="pulse" aria-label="Underlying asset metrics">
+      <div className="pulse-row pulse-head">
+        <h2>Market Pulse</h2>
+        <span>USD · 24h change · 7D trend</span>
+      </div>
+      <div className={asset ? "pulse-cards pulse-single" : "pulse-cards"}>
+        {(asset ? [asset.symbol] : assetSymbol.options).map((s) =>
+          query.isLoading ? (
+            <div key={s} className="pulse-loading" />
+          ) : (
+            <AssetCard
+              key={s}
+              symbol={s}
+              q={quotes?.[s]}
+              now={now}
+              active={selected === s}
+              toggle={() => setSelected(selected === s ? undefined : s)}
+            />
+          ),
+        )}
+        {asset?.threshold && (
+          <div className="pulse-target">
+            <div>
+              <span>HIP-4 threshold</span>
+              <b title={asset.threshold}>{money(asset.threshold)}</b>
+            </div>
+            <div>
+              <span>USD distance</span>
+              <b title={move?.distance}>{move ? money(move.distance) : "—"}</b>
+            </div>
+            <div>
+              <span>Move to threshold</span>
+              <b title={move?.percent}>
+                {move
+                  ? move.delta === "0"
+                    ? "At threshold"
+                    : (move.delta.startsWith("-") ? "Down " : "Up ") +
+                      money(move.distance) +
+                      " (≈ " +
+                      compact(move.percent, false, 4) +
+                      "%)"
+                  : "Unavailable"}
+              </b>
+            </div>
+          </div>
+        )}
+      </div>
+      <div className="pulse-row pulse-foot">
+        <span>
+          {asset
+            ? "Asset data · venue rules govern settlement"
+            : "Global asset cap and volume"}
+          {observed && (
+            <time dateTime={observed} title={new Date(observed).toUTCString()}>
+              {" "}
+              · {observed.slice(11, 16)} UTC
+            </time>
+          )}
+        </span>
+        <a href="https://www.coingecko.com/en/api">
           Data provided by CoinGecko
         </a>
       </div>
-      <p className="small-note">
-        Global asset prices and volume. HIP-4 trading, settlement references and
-        outcome probabilities are independent.
-      </p>
-      <div className="asset-grid">
-        {(asset ? [asset.symbol] : assetSymbol.options).map((symbol) => {
-          const q = quotes[symbol];
-          if (!q) return <div key={symbol}>{symbol} · Unavailable</div>;
-          const fresh =
-            q.state === "fresh" && now > 0 && now < Date.parse(q.freshUntil);
-          const move =
-            fresh && asset?.threshold
-              ? thresholdMove(q.price, asset.threshold)
-              : undefined;
-          return (
-            <div key={symbol}>
-              <strong>
-                {symbol} · {usd(q.price)}
-              </strong>
-              <dl>
-                <div>
-                  <dt>24h change</dt>
-                  <dd>
-                    {q.change24h
-                      ? numberText(q.change24h, 4) + "%"
-                      : "Unavailable"}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Market cap</dt>
-                  <dd>{usd(q.marketCap, 2)}</dd>
-                </div>
-                <div>
-                  <dt>Asset volume · 24h</dt>
-                  <dd>{usd(q.volume24h, 2)}</dd>
-                </div>
-                {asset?.threshold && (
-                  <>
-                    <div>
-                      <dt>HIP-4 threshold</dt>
-                      <dd>{usd(asset.threshold)}</dd>
-                    </div>
-                    <div>
-                      <dt>USD distance</dt>
-                      <dd>{move ? usd(move.distance) : "Unavailable"}</dd>
-                    </div>
-                    <div>
-                      <dt>Move to threshold</dt>
-                      <dd>
-                        {move
-                          ? move.delta === "0"
-                            ? "At threshold"
-                            : (move.delta.startsWith("-") ? "Down " : "Up ") +
-                              usd(move.distance) +
-                              " (≈ " +
-                              move.percent +
-                              "%)"
-                          : "Unavailable"}
-                      </dd>
-                    </div>
-                  </>
-                )}
-              </dl>
-              <p className="small-note">
-                {fresh ? "Fresh" : "Stale"} · {utc(q.sourceAt)}
-              </p>
-              <button
-                className="text-link"
-                aria-expanded={selected === symbol}
-                onClick={() =>
-                  setSelected(selected === symbol ? undefined : symbol)
-                }
-              >
-                {selected === symbol ? "Hide" : "View"} {symbol} 7-day chart
-              </button>
-            </div>
-          );
-        })}
-      </div>
-      {selected && <History symbol={selected} now={now} />}
+      {selected && (
+        <AssetChart
+          key={selected}
+          symbol={selected}
+          target={asset?.threshold}
+          now={now}
+          hasSpot={!!quotes?.[selected]}
+          spot={
+            quotes?.[selected]?.state === "fresh" &&
+            now < Date.parse(quotes[selected]!.freshUntil)
+              ? quotes[selected]!.price
+              : undefined
+          }
+        />
+      )}
     </section>
   );
 }
