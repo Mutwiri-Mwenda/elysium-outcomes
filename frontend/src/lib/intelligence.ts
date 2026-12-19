@@ -240,6 +240,10 @@ export function sortMarkets(markets: Market[], rows: Row[], sort: string) {
       av = a.quote === "USDC" ? metric(ar, "bidNotional") : undefined;
       bv = b.quote === "USDC" ? metric(br, "bidNotional") : undefined;
     }
+    if (sort === "midpoint") {
+      av = metric(ar, "midpoint");
+      bv = metric(br, "midpoint");
+    }
     if (sort === "spread") {
       av = metric(ar, "spreadBps");
       bv = metric(br, "spreadBps");
@@ -249,8 +253,11 @@ export function sortMarkets(markets: Market[], rows: Row[], sort: string) {
       bv = rowUsable(br) ? br?.movement : undefined;
     }
     return (
-      compareOptional(av, bv, sort === "depth" || sort === "movement") ||
-      marketName(a).localeCompare(marketName(b))
+      compareOptional(
+        av,
+        bv,
+        sort === "depth" || sort === "movement" || sort === "midpoint",
+      ) || marketName(a).localeCompare(marketName(b))
     );
   });
 }

@@ -144,7 +144,7 @@ try {
       },
     }),
   );
-  await p.goto(base + "/markets");
+  await p.goto(base + "/markets?view=cards");
   await expect(p.locator(".coverage-line")).toContainText(
     "Controlled test scenario",
   );

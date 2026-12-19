@@ -1,5 +1,14 @@
 "use client";
 import { outcomeIdentity, seriesColour } from "@/lib/semantics";
+import { ArrowRight, Flame, Search } from "lucide-react";
+import {
+  MarketIcon,
+  MarketPreview,
+  marketDeadline,
+  marketQuestion,
+} from "./market-preview";
+import { useActivity } from "./executions";
+import { compact } from "@/lib/pulse";
 import { Underlyings } from "./underlyings";
 import { Movement } from "./movement";
 import Link from "next/link";
@@ -77,15 +86,17 @@ export function DiscoveryNav({
 }) {
   return (
     <nav className="discovery-nav" aria-label="Markets sections">
-      {["overview", "table", "catalysts", "activity", "signals"].map((v) => (
-        <Link
-          key={v}
-          className={active === v ? "selected" : ""}
-          href={`/markets?view=${v}&network=${network}`}
-        >
-          {v[0].toUpperCase() + v.slice(1)}
-        </Link>
-      ))}
+      {["overview", "cards", "table", "catalysts", "activity", "signals"].map(
+        (v) => (
+          <Link
+            key={v}
+            className={active === v ? "selected" : ""}
+            href={`/markets?view=${v}&network=${network}`}
+          >
+            {v[0].toUpperCase() + v.slice(1)}
+          </Link>
+        ),
+      )}
       <Link
         className="ask-entry"
         href={`/markets?view=signals&network=${network}#research-desk`}
@@ -211,22 +222,27 @@ function MarketCard({
   m,
   row,
   network,
+  feature,
+  selected,
+  volume,
 }: {
   m: Market;
   row?: Row;
   network: string;
+  feature?: () => void;
+  selected?: boolean;
+  volume?: string;
 }) {
   const p = visibleMetric(row, "midpoint");
   const warning = quoteWarning(row);
   return (
-    <article className="discovery-card binary-card">
+    <article
+      className="discovery-card binary-card"
+      data-featured={selected || undefined}
+    >
       <div className="card-top">
-        <span className="category-glyph">
-          {m.category === "Sports" ? "◒" : m.category === "Crypto" ? "↗" : "◇"}
-        </span>
-        <span>
-          {m.category} · #{m.id}
-        </span>
+        <MarketIcon category={m.category} symbol={m.underlying?.symbol} />
+        <span>{m.category}</span>
         <span className="card-status">
           {row?.state === "historical fixture"
             ? "Historical"
@@ -237,36 +253,25 @@ function MarketCard({
         className="market-row discovery-market-link"
         href={marketLink(m, network)}
       >
-        <h2>{marketName(m)}</h2>
+        <h2>{marketQuestion(m)}</h2>
         <span className="sr-only">#{m.id}</span>
       </Link>
-      <div
-        className="binary-price"
-        data-outcome={outcomeIdentity(discoverySide(m, 0))}
-      >
-        <strong
-          data-availability={p === undefined ? "unavailable" : "available"}
+      <div className="market-card-price">
+        <div
+          className="binary-price"
+          data-outcome={outcomeIdentity(discoverySide(m, 0))}
         >
-          {probabilityText(p)}
-        </strong>
-        <span>
-          {discoverySide(m, 0)} ·{" "}
-          {warning ? "Unreliable midpoint" : "indicative midpoint"}
-        </span>
-      </div>
-      <div
-        className="probability-track"
-        data-outcome={outcomeIdentity(discoverySide(m, 0))}
-      >
-        <span
-          style={{
-            backgroundColor: seriesColour(discoverySide(m, 0), m.id),
-            width:
-              p === undefined
-                ? "0%"
-                : `${Math.max(0, Math.min(100, Number(p) * 100))}%`,
-          }}
-        />
+          <strong
+            data-availability={p === undefined ? "unavailable" : "available"}
+          >
+            {probabilityText(p)}
+          </strong>
+          <span>
+            {discoverySide(m, 0)} ·{" "}
+            {warning ? "Unreliable midpoint" : "indicative midpoint"}
+          </span>
+        </div>
+        {row && <Spark row={row} />}
       </div>
       <div className="card-outcomes">
         {m.sides.map((_, side) => (
@@ -295,12 +300,19 @@ function MarketCard({
         </span>
       </div>
       <div className="card-bottom">
-        <span>
-          {m.catalyst
-            ? m.catalyst.kind + ": " + new Date(m.catalyst.time).toUTCString()
-            : "Event time not verified"}
+        <span title="Resolution deadline or scheduled expiry">
+          {marketDeadline(m)}
         </span>
-        <span>{row?.state || "Not observed"}</span>
+        {feature && (
+          <span title="Side 0 volume over 24 hours">
+            {volume ?? "Volume unavailable"}
+          </span>
+        )}
+        {feature && (
+          <button className="text-link" onClick={feature}>
+            Preview <ArrowRight size={13} />
+          </button>
+        )}
       </div>
     </article>
   );
@@ -319,9 +331,7 @@ function GroupCard({
     <article className="discovery-card grouped-card">
       <div className="card-top">
         <span className="category-glyph">≋</span>
-        <span>
-          Question #{group.id} · {group.markets.length} related outcomes
-        </span>
+        <span>{group.markets.length} related outcomes</span>
       </div>
       <h2>
         {group.name.startsWith("template:")
@@ -403,122 +413,6 @@ function GroupCard({
     </article>
   );
 }
-function Spotlight({
-  markets,
-  rows,
-  network,
-}: {
-  markets: Market[];
-  rows: Row[];
-  network: string;
-}) {
-  const [criterion, set] = useState("depth");
-  const candidates = sortMarkets(
-    markets.filter((m) => {
-      const r = rows.find((r) => r.market.id === m.id);
-      return (
-        rowUsable(r) &&
-        (criterion !== "deadline" ||
-          (m.catalyst && Date.parse(m.catalyst.time) > Date.now())) &&
-        (criterion !== "movement" || r?.movement !== undefined) &&
-        (criterion !== "depth" || m.quote === "USDC")
-      );
-    }),
-    rows,
-    criterion,
-  );
-  const m = candidates[0];
-  const row = rows.find((r) => r.market.id === m?.id);
-  return (
-    <section
-      className="market-spotlight discovery-card"
-      aria-label="Market spotlight"
-    >
-      <div className="panel-heading">
-        <span className="eyebrow">MARKET SPOTLIGHT</span>
-        <div className="compact-switch">
-          {[
-            ["depth", "Displayed liquidity"],
-            ["movement", "Recorded movers"],
-            ["deadline", "Upcoming catalyst"],
-          ].map(([v, l]) => (
-            <button
-              key={v}
-              aria-pressed={criterion === v}
-              onClick={() => set(v)}
-            >
-              {l}
-            </button>
-          ))}
-        </div>
-      </div>
-      {m ? (
-        <>
-          <div className="spotlight-grid">
-            <div>
-              <span className="micro">
-                {m.category} · selected from fresh observed markets
-              </span>
-              <h2>{marketName(m)}</h2>
-              <strong
-                data-availability={
-                  metric(row, "midpoint") === undefined
-                    ? "unavailable"
-                    : "available"
-                }
-                className="spotlight-probability"
-                data-outcome={outcomeIdentity(discoverySide(m, 0))}
-              >
-                {probabilityText(metric(row, "midpoint"))}
-              </strong>
-              {quoteWarning(row) && (
-                <p className="small-note">{quoteWarning(row)}</p>
-              )}
-              <div className="card-financials">
-                <span>
-                  Bid notional{" "}
-                  <b>
-                    {numberText(metric(row, "bidNotional"), 2)} {m.quote || ""}
-                  </b>
-                </span>
-                <span>
-                  Spread <b>{numberText(metric(row, "spreadBps"), 2)} bps</b>
-                </span>
-                <span>
-                  Movement{" "}
-                  <b>
-                    <Movement
-                      value={row?.movement}
-                      text={numberText(row?.movement, 2)}
-                      suffix=" pp"
-                    />
-                  </b>
-                </span>
-              </div>
-            </div>
-            <Spark row={row} />
-          </div>
-          <Link className="text-button" href={marketLink(m, network)}>
-            Inspect market ↗
-          </Link>
-          <p className="micro">
-            Ranking covers {candidates.length} fresh observed markets; missing
-            inputs are excluded.
-          </p>
-        </>
-      ) : (
-        <div className="spotlight-empty">
-          <h2>The next market worth a closer look.</h2>
-          <p>
-            Collecting fresh observations. Browse all definitions below while
-            the bounded scanner builds coverage.
-          </p>
-          <span className="micro">No statistics or chart are fabricated.</span>
-        </div>
-      )}
-    </section>
-  );
-}
 export function Discovery() {
   const params = useSearchParams();
   const { network, setNetwork } = useNetwork();
@@ -536,7 +430,7 @@ export function Discovery() {
   }, [params, setNetwork]);
   useEffect(
     () => setPage(1),
-    [search, category, status, sort, grouped, network],
+    [search, category, status, sort, grouped, network, view],
   );
   const intel = useIntelligence();
   const query = useQuery({
@@ -551,47 +445,117 @@ export function Discovery() {
     rows,
     sort,
   );
-  const pageMarkets = filtered.slice((page - 1) * 20, page * 20);
+  const perPage = view === "overview" ? 8 : 20;
+  const pageMarkets = filtered.slice((page - 1) * perPage, page * perPage);
   const relation = groupMarkets(filtered);
   const cardItems = [
     ...relation.groups.map((group) => ({ group, market: group.markets[0] })),
     ...relation.singles.map((market) => ({ group: null, market })),
   ].sort((a, b) => filtered.indexOf(a.market) - filtered.indexOf(b.market));
   const visibleCards = cardItems.slice((page - 1) * 20, page * 20);
-  const pageCount = view === "table" ? filtered.length : cardItems.length;
+  const pageCount = view === "cards" ? cardItems.length : filtered.length;
   const categories = [
-    "All markets",
-    "Sports",
     "Crypto",
+    "Sports",
     "Macro",
     "Technology",
+    "Politics",
     "Other",
-  ];
+  ].filter((c) => c !== "Politics" || all.some((m) => m.category === c));
   const special = ["signals", "activity", "catalysts"].includes(view);
+  const overview = view === "overview";
+  const [selection, setSelection] = useState<{ network: string; id: string }>();
+  const featuredCards = [...cardItems]
+    .sort(
+      (a, b) =>
+        Number(rowUsable(rows.find((r) => r.market.id === b.market.id))) -
+        Number(rowUsable(rows.find((r) => r.market.id === a.market.id))),
+    )
+    .slice(0, 4);
+  const featured =
+    (selection?.network === network &&
+      filtered.find((m) => m.id === selection.id)) ||
+    featuredCards.find((item) => item.market.underlying)?.market ||
+    featuredCards[0]?.market;
+  const featureActivity = useActivity(
+    network,
+    featured?.id ?? "",
+    0,
+    overview && !!featured && query.data?.mode === "upstream",
+  );
+  const observedVolume =
+    featureActivity.data?.volumeAt &&
+    Date.now() - Date.parse(featureActivity.data.volumeAt) < 120000
+      ? featureActivity.data.dayNotional
+      : undefined;
+  const featureVolume =
+    observedVolume === undefined
+      ? undefined
+      : compact(observedVolume) + " " + (featured?.quote ?? "quote units");
+  useEffect(() => {
+    const focusSearch = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        const input = document.getElementById("market-search");
+        if (input) {
+          event.preventDefault();
+          input.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", focusSearch);
+    return () => window.removeEventListener("keydown", focusSearch);
+  }, []);
+  useEffect(() => {
+    if (window.location.hash === "#market-search")
+      document.getElementById("market-search")?.focus();
+  }, [view]);
   return (
-    <div className="workspace discovery">
-      <div className="discovery-heading">
-        <div>
-          <span className="eyebrow">KATARET MARKETS</span>
+    <div
+      className={
+        overview
+          ? "workspace discovery markets-overview"
+          : "workspace discovery"
+      }
+    >
+      <div className="markets-hero">
+        <div className="markets-intro">
           <h1>
-            Find your next question<span className="accent">.</span>
+            {view === "signals" ? (
+              "Market intelligence"
+            ) : (
+              <>
+                Trade what you <em>believe.</em>
+              </>
+            )}
           </h1>
+          <p>
+            {view === "signals"
+              ? "Asset prices, market signals, catalysts and research."
+              : "Prediction markets for crypto, macro, sports and more."}
+          </p>
+          {view !== "signals" && (
+            <label className="markets-search">
+              <Search size={19} aria-hidden />
+              <input
+                id="market-search"
+                aria-label="Search markets"
+                placeholder="Search markets, assets, or questions…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+              <kbd aria-hidden>⌘ K</kbd>
+            </label>
+          )}
         </div>
-        <div className="heading-stats">
-          <span>
-            DEFINITIONS <b>{all.length}</b>
-          </span>
-          <span>
-            FRESH BOOKS <b>{intel.data?.data.fresh ?? "—"}</b>
-          </span>
-          <span>
-            TRADED VOLUME <b>Unavailable</b>
-          </span>
-        </div>
+        {overview && <Underlyings compact />}
       </div>
-      <DiscoveryNav active={view} network={network} />
-      <Coverage data={intel.data?.data} error={!!intel.error} />
-      <Underlyings />
+      {!overview && (
+        <>
+          <DiscoveryNav active={view} network={network} />
+          <Coverage data={intel.data?.data} error={!!intel.error} />
+        </>
+      )}
+      {view === "signals" && <Underlyings />}
       {view === "signals" ? (
         <SignalsExperience
           intel={intel.data?.data}
@@ -600,13 +564,32 @@ export function Discovery() {
         />
       ) : (
         <>
+          <div
+            className="discovery-categories"
+            role="group"
+            aria-label="Market categories"
+          >
+            <button
+              aria-label="All markets"
+              aria-pressed={category === "All markets"}
+              className={category === "All markets" ? "selected" : ""}
+              onClick={() => setCategory("All markets")}
+            >
+              <Flame size={16} /> Trending
+            </button>
+            {categories.map((c) => (
+              <button
+                key={c}
+                aria-pressed={category === c}
+                className={category === c ? "selected" : ""}
+                onClick={() => setCategory(c)}
+              >
+                <MarketIcon category={c} />
+                {c}
+              </button>
+            ))}
+          </div>
           <div className="discovery-toolbar">
-            <input
-              aria-label="Search markets"
-              placeholder="Search markets, assets, questions…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
             <label className="filter-check">
               <input
                 type="checkbox"
@@ -627,7 +610,7 @@ export function Discovery() {
             </select>
             <Link
               aria-label="Card view"
-              href={`/markets?view=overview&network=${network}`}
+              href={`/markets?view=cards&network=${network}`}
             >
               ▦ Cards
             </Link>
@@ -649,6 +632,7 @@ export function Discovery() {
                   ["deadline", "Verified event time"],
                   ["depth", "Observed bid notional"],
                   ["spread", "Observed spread"],
+                  ["midpoint", "Indicative midpoint"],
                   ["movement", "Recorded movement"],
                 ].map(([v, l]) => (
                   <option key={v} value={v}>
@@ -659,96 +643,125 @@ export function Discovery() {
               </select>
             </label>
           </div>
-          <div
-            className="discovery-categories"
-            role="group"
-            aria-label="Market categories"
-          >
-            {categories.map((c) => (
-              <button
-                key={c}
-                aria-label={c === "All markets" ? "All markets" : c}
-                className={category === c ? "selected" : ""}
-                onClick={() => setCategory(c)}
-              >
-                {c}
-                <small>
-                  {c === "All markets"
-                    ? all.length
-                    : all.filter((m) => m.category === c).length}
-                </small>
-              </button>
-            ))}
-          </div>
           {query.isLoading ? (
             <Loading />
           ) : query.error ? (
             <ErrorState retry={() => query.refetch()} />
           ) : (
             <>
-              <div className="results-bar">
-                <span>
-                  {all.length} market definitions · {filtered.length} match
-                </span>
-                {query.data && <Provenance {...query.data} />}
-              </div>
-              <p className="micro">
-                Financial rankings use the fresh observed subset. Missing values
-                sort last; side-one probabilities are never inferred from side
-                zero.
-              </p>
+              {!overview && (
+                <div className="results-bar">
+                  <span>
+                    {all.length} market definitions · {filtered.length} match
+                  </span>
+                  {query.data && <Provenance {...query.data} />}
+                </div>
+              )}
+              {overview && (
+                <>
+                  <div className="discovery-section-title">
+                    <h2>
+                      {category === "All markets"
+                        ? "Trending markets"
+                        : category + " markets"}
+                    </h2>
+                    <span>From available market observations</span>
+                    <a href="#more-markets">
+                      View all markets <ArrowRight size={14} />
+                    </a>
+                  </div>
+                  <div className="discovery-grid featured-observed">
+                    {featuredCards.map(({ group, market }) =>
+                      group ? (
+                        <GroupCard
+                          key={"q" + group.id}
+                          group={group}
+                          rows={rows}
+                          network={network}
+                        />
+                      ) : (
+                        <MarketCard
+                          key={market.id}
+                          m={market}
+                          row={rows.find((r) => r.market.id === market.id)}
+                          network={network}
+                          selected={featured?.id === market.id}
+                          volume={
+                            featured?.id === market.id
+                              ? featureVolume
+                              : undefined
+                          }
+                          feature={() => {
+                            setSelection({ network, id: market.id });
+                            document
+                              .getElementById("featured-market")
+                              ?.scrollIntoView({ block: "start" });
+                          }}
+                        />
+                      ),
+                    )}
+                  </div>
+                  {featured && (
+                    <div id="featured-market">
+                      <MarketPreview
+                        key={network + ":" + featured.id}
+                        market={featured}
+                        activity={featureActivity.data}
+                        volume={featureVolume}
+                        network={network}
+                        upstream={query.data?.mode === "upstream"}
+                      />
+                    </div>
+                  )}
+                  <div className="discovery-section-title">
+                    <h2>Explore markets</h2>
+                    <a href="#more-markets">
+                      View all markets <ArrowRight size={14} />
+                    </a>
+                  </div>
+                  <div className="market-explore">
+                    {categories.map((c) => (
+                      <button
+                        key={c}
+                        onClick={() => {
+                          setCategory(c);
+                          document
+                            .getElementById("more-markets")
+                            ?.scrollIntoView({ block: "start" });
+                        }}
+                      >
+                        <MarketIcon category={c} />
+                        <span>
+                          <b>{c}</b>
+                          <small>
+                            {all.filter((m) => m.category === c).length} markets
+                          </small>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                  <div id="more-markets" className="discovery-section-title">
+                    <h2>More markets</h2>
+                    <span>
+                      {filtered.length} of {all.length} market definitions
+                    </span>
+                  </div>
+                </>
+              )}
               {view === "catalysts" ? (
                 <Catalysts markets={filtered} rows={rows} network={network} />
               ) : view === "activity" ? (
                 <Activity rows={rows} network={network} />
-              ) : view === "table" ? (
+              ) : view !== "cards" ? (
                 <MarketTable
                   markets={pageMarkets}
+                  featureId={featured?.id}
+                  featureVolume={featureVolume}
                   rows={rows}
                   network={network}
                 />
               ) : (
                 <>
-                  <Spotlight markets={filtered} rows={rows} network={network} />
-                  {!search &&
-                    !grouped &&
-                    filtered.some((m) =>
-                      rows.some(
-                        (r) =>
-                          r.market.id === m.id &&
-                          (rowUsable(r) || r.state === "historical fixture"),
-                      ),
-                    ) && (
-                      <>
-                        <div className="discovery-section-title">
-                          <h2>Featured observed markets</h2>
-                          <span>
-                            Selected from available observations; no market-wide
-                            claim
-                          </span>
-                        </div>
-                        <div className="discovery-grid featured-observed">
-                          {filtered
-                            .filter((m) =>
-                              rows.some(
-                                (r) =>
-                                  r.market.id === m.id &&
-                                  (rowUsable(r) ||
-                                    r.state === "historical fixture"),
-                              ),
-                            )
-                            .slice(0, 4)
-                            .map((m) => (
-                              <MarketCard
-                                key={m.id}
-                                m={m}
-                                row={rows.find((r) => r.market.id === m.id)}
-                                network={network}
-                              />
-                            ))}
-                        </div>
-                      </>
-                    )}
                   <div className="discovery-section-title">
                     <h2>Market catalogue</h2>
                     <span>
@@ -787,16 +800,24 @@ export function Discovery() {
                     Previous
                   </button>
                   <span>
-                    Page {page} of {Math.max(1, Math.ceil(pageCount / 20))} · 20
-                    catalogue entries per page
+                    Page {page} of {Math.max(1, Math.ceil(pageCount / perPage))}{" "}
+                    · {perPage} entries per page
                   </span>
                   <button
-                    disabled={page * 20 >= pageCount}
+                    disabled={page * perPage >= pageCount}
                     onClick={() => setPage(page + 1)}
                   >
                     Next
                   </button>
                 </div>
+              )}
+              {overview && (
+                <details className="market-data-details">
+                  <summary>Data coverage and market tools</summary>
+                  <Coverage data={intel.data?.data} error={!!intel.error} />
+                  {query.data && <Provenance {...query.data} />}
+                  <DiscoveryNav active={view} network={network} />
+                </details>
               )}
               {!filtered.length && (
                 <div className="empty">
@@ -824,30 +845,30 @@ function MarketTable({
   markets,
   rows,
   network,
+  featureId,
+  featureVolume,
 }: {
   markets: Market[];
   rows: Row[];
   network: string;
+  featureId?: string;
+  featureVolume?: string;
 }) {
   return (
     <div className="financial-scroll">
       <table className="discovery-table">
-        <caption>Catalogue with observed side-zero financial data</caption>
+        <caption className="sr-only">
+          Markets with indicative side prices
+        </caption>
         <thead>
           <tr>
             {[
               "Market",
               "Category",
-              "Outcome",
-              "Probability",
-              "Bid",
-              "Ask",
-              "Spread bps",
-              "Bid notional",
-              "Movement pp",
-              "Volume",
-              "Verified event",
-              "Freshness",
+              "Midpoint",
+              "24h volume",
+              "Resolution / expiry",
+              "Trade",
             ].map((v) => (
               <th key={v}>{v}</th>
             ))}
@@ -863,32 +884,39 @@ function MarketTable({
                     className="market-row discovery-market-link"
                     href={marketLink(m, network)}
                   >
-                    {marketName(m)} · #{m.id}
+                    <MarketIcon
+                      category={m.category}
+                      symbol={m.underlying?.symbol}
+                    />
+                    {marketQuestion(m)}
+                    <span className="sr-only">#{m.id}</span>
                   </Link>
                 </td>
-                <td>{m.category}</td>
-                <td data-outcome={outcomeIdentity(discoverySide(m, 0))}>
-                  {discoverySide(m, 0)}
+                <td>
+                  <span className="market-category-label">{m.category}</span>
                 </td>
                 <td>
                   {probabilityText(visibleMetric(r, "midpoint"))}
-                  {quoteWarning(r) && <small> · Unreliable midpoint</small>}
+                  <small>
+                    {discoverySide(m, 0)}
+                    {quoteWarning(r) ? " · Unreliable" : ""}
+                  </small>
                 </td>
-                {["bestBid", "bestAsk", "spreadBps", "bidNotional"].map((k) => (
-                  <td key={k}>{numberText(visibleMetric(r, k), 4)}</td>
-                ))}
                 <td>
-                  <Movement
-                    value={rowUsable(r) ? r?.movement : undefined}
-                    text={numberText(r?.movement, 2)}
-                    suffix=" pp"
-                  />
+                  {m.id === featureId
+                    ? (featureVolume ?? "Unavailable")
+                    : "Unavailable"}
                 </td>
-                <td>—</td>
+                <td>{marketDeadline(m)}</td>
                 <td>
-                  {m.catalyst ? new Date(m.catalyst.time).toUTCString() : "—"}
+                  <Link
+                    className="market-trade"
+                    href={marketLink(m, network, 0, true)}
+                    aria-label={"Trade " + marketQuestion(m)}
+                  >
+                    Trade
+                  </Link>
                 </td>
-                <td>{r?.state || "Unobserved"}</td>
               </tr>
             );
           })}

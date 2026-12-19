@@ -209,14 +209,39 @@ function AssetCard({
     </button>
   );
 }
-export function Underlyings({ market }: { market?: Market }) {
+export function Underlyings({
+  market,
+  compact: compactLayout,
+  featured,
+}: {
+  market?: Market;
+  compact?: boolean;
+  featured?: boolean;
+}) {
   if (market && !market.underlying)
     return <p className="small-note">No verified underlying asset mapping.</p>;
-  return <AssetPanel key={market?.id ?? "all"} asset={market?.underlying} />;
+  return (
+    <AssetPanel
+      key={market?.id ?? "all"}
+      asset={market?.underlying}
+      compactLayout={compactLayout}
+      featured={featured}
+    />
+  );
 }
-function AssetPanel({ asset }: { asset?: Market["underlying"] }) {
+function AssetPanel({
+  asset,
+  compactLayout,
+  featured,
+}: {
+  asset?: Market["underlying"];
+  compactLayout?: boolean;
+  featured?: boolean;
+}) {
   const query = useAssets();
-  const [selected, setSelected] = useState<SymbolName>();
+  const [selected, setSelected] = useState<SymbolName | undefined>(
+    featured ? asset?.symbol : undefined,
+  );
   const [now, setNow] = useState(0);
   useEffect(() => {
     setNow(Date.now());
@@ -247,53 +272,68 @@ function AssetPanel({ asset }: { asset?: Market["underlying"] }) {
       </details>
     );
   return (
-    <section className="pulse" aria-label="Underlying asset metrics">
-      <div className="pulse-row pulse-head">
-        <h2>Market Pulse</h2>
-        <span>USD · 24h change · 7D trend</span>
-      </div>
-      <div className={asset ? "pulse-cards pulse-single" : "pulse-cards"}>
-        {(asset ? [asset.symbol] : assetSymbol.options).map((s) =>
-          query.isLoading ? (
-            <div key={s} className="pulse-loading" />
-          ) : (
-            <AssetCard
-              key={s}
-              symbol={s}
-              q={quotes?.[s]}
-              now={now}
-              active={selected === s}
-              toggle={() => setSelected(selected === s ? undefined : s)}
-            />
-          ),
-        )}
-        {asset?.threshold && (
-          <div className="pulse-target">
-            <div>
-              <span>HIP-4 threshold</span>
-              <b title={asset.threshold}>{money(asset.threshold)}</b>
-            </div>
-            <div>
-              <span>USD distance</span>
-              <b title={move?.distance}>{move ? money(move.distance) : "—"}</b>
-            </div>
-            <div>
-              <span>Move to threshold</span>
-              <b title={move?.percent}>
-                {move
-                  ? move.delta === "0"
-                    ? "At threshold"
-                    : (move.delta.startsWith("-") ? "Down " : "Up ") +
-                      money(move.distance) +
-                      " (≈ " +
-                      compact(move.percent, false, 4) +
-                      "%)"
-                  : "Unavailable"}
-              </b>
-            </div>
+    <section
+      className={
+        featured
+          ? "pulse pulse-featured"
+          : compactLayout
+            ? "pulse pulse-compact"
+            : "pulse"
+      }
+      aria-label="Underlying asset metrics"
+    >
+      {!featured && (
+        <>
+          <div className="pulse-row pulse-head">
+            <h2>Market Pulse</h2>
+            <span>USD · 24h change · 7D trend</span>
           </div>
-        )}
-      </div>
+          <div className={asset ? "pulse-cards pulse-single" : "pulse-cards"}>
+            {(asset ? [asset.symbol] : assetSymbol.options).map((s) =>
+              query.isLoading ? (
+                <div key={s} className="pulse-loading" />
+              ) : (
+                <AssetCard
+                  key={s}
+                  symbol={s}
+                  q={quotes?.[s]}
+                  now={now}
+                  active={selected === s}
+                  toggle={() => setSelected(selected === s ? undefined : s)}
+                />
+              ),
+            )}
+            {asset?.threshold && (
+              <div className="pulse-target">
+                <div>
+                  <span>HIP-4 threshold</span>
+                  <b title={asset.threshold}>{money(asset.threshold)}</b>
+                </div>
+                <div>
+                  <span>USD distance</span>
+                  <b title={move?.distance}>
+                    {move ? money(move.distance) : "—"}
+                  </b>
+                </div>
+                <div>
+                  <span>Move to threshold</span>
+                  <b title={move?.percent}>
+                    {move
+                      ? move.delta === "0"
+                        ? "At threshold"
+                        : (move.delta.startsWith("-") ? "Down " : "Up ") +
+                          money(move.distance) +
+                          " (≈ " +
+                          compact(move.percent, false, 4) +
+                          "%)"
+                      : "Unavailable"}
+                  </b>
+                </div>
+              </div>
+            )}
+          </div>
+        </>
+      )}
       <div className="pulse-row pulse-foot">
         <span>
           {asset
@@ -310,7 +350,7 @@ function AssetPanel({ asset }: { asset?: Market["underlying"] }) {
           Data provided by CoinGecko
         </a>
       </div>
-      {selected && (
+      {selected && !query.isLoading && (
         <AssetChart
           key={selected}
           symbol={selected}

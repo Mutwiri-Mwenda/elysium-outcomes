@@ -64,15 +64,18 @@ try {
     };
     return route.fulfill({ json: { ...info, quotes: { BTC: btc } } });
   });
-  await page.route("**/api/markets?*", async (route) => {
-    const response = await route.fetch();
-    const json = await response.json();
-    json.data.find((m) => m.id === "62958").underlying = {
-      symbol: "BTC",
-      threshold: "100",
-    };
-    await route.fulfill({ json });
-  });
+  await page.route(
+    /\/api\/markets\?network=(mainnet|testnet)$/,
+    async (route) => {
+      const response = await route.fetch();
+      const json = await response.json();
+      json.data.find((m) => m.id === "62958").underlying = {
+        symbol: "BTC",
+        threshold: "100",
+      };
+      await route.fulfill({ json });
+    },
+  );
   const panel = page.getByRole("region", { name: "Underlying asset metrics" });
   for (const path of ["/markets", "/markets?view=signals"]) {
     await page.goto(base + path);

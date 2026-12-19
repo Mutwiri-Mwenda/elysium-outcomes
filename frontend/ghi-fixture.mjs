@@ -11,6 +11,7 @@ try {
     if (r.url().includes("/api/") && r.method() !== "GET") writes.push(r.url());
   });
   await p.goto(base + "/markets");
+  await p.getByLabel("Card view").click();
   await expect(p.locator(".grouped-card").first()).toBeVisible();
   await expect(p.locator(".coverage-line")).toContainText("0 fresh");
   await p.goto(base + "/markets?view=signals");
