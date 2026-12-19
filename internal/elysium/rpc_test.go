@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -71,7 +72,14 @@ func TestReadOnlyAndRateLimit(t *testing.T) {
 	}
 }
 func TestCancellationAndDeadline(t *testing.T) {
-	c := fixture(t, func(w http.ResponseWriter, r *http.Request) { <-r.Context().Done() })
+	c := fixture(t, func(w http.ResponseWriter, r *http.Request) {
+		io.Copy(io.Discard, r.Body)
+		select {
+		case <-r.Context().Done():
+		case <-time.After(2 * time.Second):
+			t.Error("request did not cancel")
+		}
+	})
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	var out string
