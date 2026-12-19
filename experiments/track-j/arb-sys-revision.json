@@ -1,0 +1,80 @@
+[
+  {
+    "sha": "fe4121240ca1ee2cbf07d67d0e6c38015d94e704",
+    "node_id": "C_kwDOO5_8qNoAKGZlNDEyMTI0MGNhMWVlMmNiZjA3ZDY3ZDBlNmMzODAxNWQ5NGU3MDQ",
+    "commit": {
+      "author": {
+        "name": "gzeon",
+        "email": "im@gzeon.dev",
+        "date": "2025-06-11T16:18:41Z"
+      },
+      "committer": {
+        "name": "gzeon",
+        "email": "im@gzeon.dev",
+        "date": "2025-06-11T16:18:41Z"
+      },
+      "message": "inital commit",
+      "tree": {
+        "sha": "1ce5549ea67a5aa395a2a138ee99dbd91c8edeac",
+        "url": "https://api.github.com/repos/OffchainLabs/nitro-precompile-interfaces/git/trees/1ce5549ea67a5aa395a2a138ee99dbd91c8edeac"
+      },
+      "url": "https://api.github.com/repos/OffchainLabs/nitro-precompile-interfaces/git/commits/fe4121240ca1ee2cbf07d67d0e6c38015d94e704",
+      "comment_count": 0,
+      "verification": {
+        "verified": true,
+        "reason": "valid",
+        "signature": "-----BEGIN PGP SIGNATURE-----\n\niQGzBAABCAAdFiEEuVUjEKy7R2eOwimCHHqm4q9o5BcFAmhJrHgACgkQHHqm4q9o\n5Bf+YAv/dPBw7yhgWOB7fpVEAI+1yaSCRHamRMOfcf78qGTTsuClKD+l4e/gMmJ0\nFkHHZn2+85RXyC5mOeYHt/vXD0z6YlEA+7a2oIbhifMyhq3NZiagKF3j4PjsyydC\nvCRBOnbZs2GRiNuNeoznAV4Yhfi5e0DG7sjJNkizlHTlzF2da7EG/2MeQ8ZQ+V7z\nohNqALPyZcZyAMsYLFGU89nukfeFzS+jwjJEJKLrxdhuA/ZqnrOag5c7surO8pnT\n8amOYQsuEW2qEUjzzON1Vj9hbOTjmytJ6ViR8i/wK+pS+2fIQLLykOk5k9en37wI\nkigkoXDkVhk6weYcU30+1BQks8Wln4cG/K7gDlftXYnkZptLfHvg0Awn8/nm7AB9\nZjFg9Y1pIqdsndnIYvvceqr9ReUzmPt6hS762kcba/JY/7y/sf9g56VYvtnnRQ4y\nNKcZl36K7ehKmKYVfLEhAqBk+TrExv9/9rSmsQnCyPjQeYFyRZA9cMCXNVBl7T/7\nRsDa4N7V\n=Ze/V\n-----END PGP SIGNATURE-----",
+        "payload": "tree 1ce5549ea67a5aa395a2a138ee99dbd91c8edeac\nauthor gzeon <im@gzeon.dev> 1749658721 +0900\ncommitter gzeon <im@gzeon.dev> 1749658721 +0900\n\ninital commit\n",
+        "verified_at": "2025-06-11T16:24:32Z"
+      }
+    },
+    "url": "https://api.github.com/repos/OffchainLabs/nitro-precompile-interfaces/commits/fe4121240ca1ee2cbf07d67d0e6c38015d94e704",
+    "html_url": "https://github.com/OffchainLabs/nitro-precompile-interfaces/commit/fe4121240ca1ee2cbf07d67d0e6c38015d94e704",
+    "comments_url": "https://api.github.com/repos/OffchainLabs/nitro-precompile-interfaces/commits/fe4121240ca1ee2cbf07d67d0e6c38015d94e704/comments",
+    "author": {
+      "login": "gzeoneth",
+      "id": 95478735,
+      "node_id": "U_kgDOBbDjzw",
+      "avatar_url": "https://avatars.githubusercontent.com/u/95478735?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/gzeoneth",
+      "html_url": "https://github.com/gzeoneth",
+      "followers_url": "https://api.github.com/users/gzeoneth/followers",
+      "following_url": "https://api.github.com/users/gzeoneth/following{/other_user}",
+      "gists_url": "https://api.github.com/users/gzeoneth/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/gzeoneth/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/gzeoneth/subscriptions",
+      "organizations_url": "https://api.github.com/users/gzeoneth/orgs",
+      "repos_url": "https://api.github.com/users/gzeoneth/repos",
+      "events_url": "https://api.github.com/users/gzeoneth/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/gzeoneth/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "committer": {
+      "login": "gzeoneth",
+      "id": 95478735,
+      "node_id": "U_kgDOBbDjzw",
+      "avatar_url": "https://avatars.githubusercontent.com/u/95478735?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/gzeoneth",
+      "html_url": "https://github.com/gzeoneth",
+      "followers_url": "https://api.github.com/users/gzeoneth/followers",
+      "following_url": "https://api.github.com/users/gzeoneth/following{/other_user}",
+      "gists_url": "https://api.github.com/users/gzeoneth/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/gzeoneth/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/gzeoneth/subscriptions",
+      "organizations_url": "https://api.github.com/users/gzeoneth/orgs",
+      "repos_url": "https://api.github.com/users/gzeoneth/repos",
+      "events_url": "https://api.github.com/users/gzeoneth/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/gzeoneth/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "parents": [
+
+    ]
+  }
+]

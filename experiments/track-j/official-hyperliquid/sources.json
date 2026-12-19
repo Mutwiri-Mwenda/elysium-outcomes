@@ -1,0 +1,114 @@
+[
+  {
+    "name": "hip4",
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/hyperliquid-improvement-proposals-hips/hip-4-outcome-markets.md",
+    "observedAt": "2026-12-19T06:56:38.295007+00:00",
+    "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1081)>",
+    "curlRetry": {
+      "retrievedAt": "2026-12-19T06:59:22.186549+00:00",
+      "result": "200 https://hyperliquid.gitbook.io/hyperliquid-docs/hyperliquid-improvement-proposals-hips/hip-4-outcome-markets.md",
+      "error": "",
+      "exitCode": 0,
+      "sha256": "29541e1293e40c076824567af183f07feee85f93f57540126caa7aed2fac737f"
+    }
+  },
+  {
+    "name": "asset-ids",
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/asset-ids.md",
+    "observedAt": "2026-12-19T06:56:39.358723+00:00",
+    "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1081)>",
+    "curlRetry": {
+      "retrievedAt": "2026-12-19T06:59:23.182756+00:00",
+      "result": "200 https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/asset-ids.md",
+      "error": "",
+      "exitCode": 0,
+      "sha256": "3f85c25f36c07a6c1f5ca27e989e444bfe8df5044e73a345f7a132a8dafdc6d9"
+    }
+  },
+  {
+    "name": "exchange-endpoint",
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/exchange-endpoint.md",
+    "observedAt": "2026-12-19T06:56:39.399467+00:00",
+    "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1081)>"
+  },
+  {
+    "name": "info-endpoint",
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint.md",
+    "observedAt": "2026-12-19T06:56:39.442197+00:00",
+    "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1081)>"
+  },
+  {
+    "name": "signing",
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/signing.md",
+    "observedAt": "2026-12-19T06:56:39.477577+00:00",
+    "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1081)>"
+  },
+  {
+    "name": "nonces-and-api-wallets",
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/nonces-and-api-wallets.md",
+    "observedAt": "2026-12-19T06:56:39.517785+00:00",
+    "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1081)>"
+  },
+  {
+    "name": "tick-and-lot-size",
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/tick-and-lot-size.md",
+    "observedAt": "2026-12-19T06:56:39.606104+00:00",
+    "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1081)>"
+  },
+  {
+    "name": "rate-limits-and-user-limits",
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/rate-limits-and-user-limits.md",
+    "observedAt": "2026-12-19T06:56:39.692424+00:00",
+    "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1081)>"
+  },
+  {
+    "name": "hip-4-deployer-actions",
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/hip-4-deployer-actions.md",
+    "observedAt": "2026-12-19T06:56:39.736952+00:00",
+    "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1081)>",
+    "curlRetry": {
+      "retrievedAt": "2026-12-19T06:59:24.634266+00:00",
+      "result": "200 https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/hip-4-deployer-actions.md",
+      "error": "",
+      "exitCode": 0,
+      "sha256": "4baa450f52eef2e119b895ab8a82af011418a63025430b90e7b2cb10edf47d01"
+    }
+  },
+  {
+    "name": "builder-codes",
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/trading/builder-codes.md",
+    "observedAt": "2026-12-19T06:56:39.826755+00:00",
+    "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1081)>",
+    "curlRetry": {
+      "retrievedAt": "2026-12-19T06:59:25.565024+00:00",
+      "result": "200 https://hyperliquid.gitbook.io/hyperliquid-docs/trading/builder-codes.md",
+      "error": "",
+      "exitCode": 0,
+      "sha256": "3a3573477c422178058ca024890b72050f7bb561a40b1140002b3972ec6e96cf"
+    }
+  },
+  {
+    "name": "contract-addresses",
+    "url": "https://testnet.elysium.kinetiq.xyz/docs/contract-addresses",
+    "observedAt": "2026-12-19T06:56:39.921179+00:00",
+    "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1081)>"
+  },
+  {
+    "name": "hackathon-overview",
+    "url": "https://taikai.network/en/kinetiq/hackathons/ElysiumPrecompilesHackathon/overview",
+    "observedAt": "2026-12-19T06:56:40.083302+00:00",
+    "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1081)>"
+  },
+  {
+    "name": "hackathon-rules",
+    "url": "https://taikai.network/en/kinetiq/hackathons/ElysiumPrecompilesHackathon/rules",
+    "observedAt": "2026-12-19T06:56:40.367023+00:00",
+    "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1081)>"
+  },
+  {
+    "name": "hackathon-guide",
+    "url": "https://storage.googleapis.com/taikai-storage/others/0c6e1f10-f941-11f1-b8a5-e33cb9dba678hackathon.md",
+    "observedAt": "2026-12-19T06:56:40.645162+00:00",
+    "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1081)>"
+  }
+]

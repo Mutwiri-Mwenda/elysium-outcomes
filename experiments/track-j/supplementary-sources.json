@@ -1,0 +1,30 @@
+[
+  {
+    "file": "ArbSys.sol",
+    "url": "https://raw.githubusercontent.com/OffchainLabs/nitro-precompile-interfaces/main/ArbSys.sol",
+    "sourceRevision": "fe4121240ca1ee2cbf07d67d0e6c38015d94e704",
+    "capturedAtFromFileMTime": "2026-12-19T06:57:27.346479+00:00",
+    "sha256": "55251738b340761189c5ef8874c9de135cce76e7a8b4bbe682a46db75f5fd87d"
+  },
+  {
+    "file": "hyperliquid-builder-codes.html",
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/trading/builder-codes",
+    "sourceRevision": null,
+    "capturedAtFromFileMTime": "2026-12-19T06:55:49.175629+00:00",
+    "sha256": "051bb1e5c73cbb6660a6855ee9924bf5ec1c17cfa690d6dc1ba1764a1559d5d7"
+  },
+  {
+    "file": "hyperliquid-asset-ids.html",
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/asset-ids",
+    "sourceRevision": null,
+    "capturedAtFromFileMTime": "2026-12-19T06:55:50.394562+00:00",
+    "sha256": "086e9f88cd001cdca92b9a1dbf370d9256d78beb7a8b53f3cfa0b258d75a4444"
+  },
+  {
+    "file": "reference-signing.py",
+    "url": "https://raw.githubusercontent.com/hyperliquid-dex/hyperliquid-python-sdk/8d8e554faf30b53be91deb69679aba4ee8cdf626/hyperliquid/utils/signing.py",
+    "sourceRevision": "8d8e554faf30b53be91deb69679aba4ee8cdf626",
+    "capturedAtFromFileMTime": "2026-12-19T07:00:59.614615+00:00",
+    "sha256": "938ec0a1f9611874b423ca946696e19a71d32d14709f521ea5d526f4398c0b85"
+  }
+]
