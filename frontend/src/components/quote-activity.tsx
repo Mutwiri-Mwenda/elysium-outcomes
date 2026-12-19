@@ -49,8 +49,7 @@ export function QuoteActivity({ book, mode }: { book?: Book; mode?: string }) {
         <p className="small-note">No quote observations yet.</p>
       )}
       <p className="small-note">
-        Executed trade history and traded volume are unavailable in this data
-        path.
+        Quote changes alone do not establish a trade.
       </p>
     </section>
   );

@@ -225,6 +225,21 @@ export function estimateFill(
     }
     const average = filled.n ? div(notional, filled) : undefined;
     const best = levels[0] ? parse(levels[0].price) : undefined;
+    const spreadCost =
+      filled.n && analytics.bids.length && analytics.asks.length
+        ? exact(
+            mul(
+              filled,
+              div(
+                sub(
+                  parse(analytics.asks[0].price),
+                  parse(analytics.bids[0].price),
+                ),
+                parse("2"),
+              ),
+            ),
+          )
+        : undefined;
     const slippage =
       average && best?.n
         ? mul(
@@ -241,6 +256,7 @@ export function estimateFill(
       unfilled: exact(remaining),
       notional: exact(notional),
       vwap: average ? rounded(average, 18) : undefined,
+      spreadCost,
       slippageBps: slippage ? rounded(slippage, 4) : undefined,
       partial: remaining.n !== 0n,
       sourceTime: book.time,
@@ -248,4 +264,16 @@ export function estimateFill(
   } catch {
     return null;
   }
+}
+
+// Product warning threshold in absolute probability points, not a venue rule.
+export function midpointWarning(book: Book, live: boolean) {
+  if (!book.midpoint || book.bookState !== "two-sided") return undefined;
+  if (!live)
+    return "Unreliable as a current probability · snapshot or stale quote";
+  if (!book.spread || decimalCompare(book.spread, "0") <= 0)
+    return "Unreliable midpoint · locked or missing spread";
+  if (decimalCompare(book.spread, "0.10") >= 0)
+    return "Unreliable midpoint · bid and ask differ by at least 10 percentage points";
+  return undefined;
 }

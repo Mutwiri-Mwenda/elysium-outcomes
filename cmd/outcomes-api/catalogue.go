@@ -87,7 +87,7 @@ func verifiedCatalyst(name, raw string) *catalyst {
 func catalogue(s *h.OutcomeSnapshot) []market {
 	result := []market{}
 	for _, o := range s.Metadata.Outcomes {
-		m := market{ID: strconv.FormatUint(uint64(o.ID), 10), Name: o.Name, Description: o.Description, Sides: []string{o.SideSpecs[0].Name, o.SideSpecs[1].Name}, Quote: o.QuoteToken, Groups: []string{}, Questions: []questionRef{}, Category: marketCategory(o.Name, o.Description), Status: "unknown", Catalyst: verifiedCatalyst(o.Name, o.Description)}
+		m := market{FeeScale: s.Metadata.FeeScale, DeployerFeeScale: o.DeployerFeeScale, ID: strconv.FormatUint(uint64(o.ID), 10), Name: o.Name, Description: o.Description, Sides: []string{o.SideSpecs[0].Name, o.SideSpecs[1].Name}, Quote: o.QuoteToken, Groups: []string{}, Questions: []questionRef{}, Category: marketCategory(o.Name, o.Description), Status: "unknown", Catalyst: verifiedCatalyst(o.Name, o.Description)}
 		for _, link := range s.QuestionLinks(o.ID) {
 			if q, ok := s.FindQuestion(link.Question); ok {
 				qid := strconv.FormatUint(uint64(q.ID), 10)
@@ -108,8 +108,27 @@ func catalogue(s *h.OutcomeSnapshot) []market {
 				}
 			}
 		}
+		m.ResolutionDeadline = reportedDeadline(m)
 		result = append(result, m)
 	}
 	sort.Slice(result, func(i, j int) bool { return result[i].ID < result[j].ID })
+	return result
+}
+
+// Preserve the venue's literal timestamp. The sports template does not
+// include a timezone in the observed resolutionDeadline field.
+func reportedDeadline(m market) string {
+	var result string
+	for _, def := range append([]questionRef{{Name: m.Name, Description: m.Description}}, m.Questions...) {
+		switch def.Name {
+		case "template:sportsContestWinner", "template:sportsContestResult", "template:sportsTournamentWinner":
+			raw := descriptionFields(def.Description)["resolutionDeadline"]
+			t, e := time.Parse("20060102-1504", raw)
+			if e != nil || t.Format("20060102-1504") != raw || (result != "" && result != raw) {
+				return ""
+			}
+			result = raw
+		}
+	}
 	return result
 }

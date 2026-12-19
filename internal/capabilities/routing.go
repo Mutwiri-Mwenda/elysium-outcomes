@@ -32,6 +32,15 @@ func SelectRead(network hip4.Network, operation string, available bool, observed
 // ReadPolicy selects the configured adapter before a new read. It does not
 // attest availability or source freshness; SelectRead additionally checks an observation.
 func ReadPolicy(network hip4.Network, operation string) (ReadSelection, error) {
+	// The WebSocket snapshot is a side-specific price read. REST recentTrades stays closed.
+	if operation == "marketActivity" {
+		s, err := ReadPolicy(network, "prices")
+		if err != nil {
+			return ReadSelection{}, err
+		}
+		s.Operation = operation
+		return s, nil
+	}
 	switch operation {
 	case "marketDiscovery", "marketMetadata", "groupedQuestions", "orderBooks", "prices", "liquidityAnalytics", "accountBalances", "outcomeBalances", "positionOwnership", "settlementReporting":
 	default:

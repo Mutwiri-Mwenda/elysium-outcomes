@@ -27,18 +27,22 @@ import (
 )
 
 type market struct {
-	Questions   []questionRef            `json:"questions"`
-	Status      string                   `json:"status"`
-	Catalyst    *catalyst                `json:"catalyst,omitempty"`
-	ID          string                   `json:"id"`
-	Name        string                   `json:"name"`
-	Description string                   `json:"description"`
-	Sides       []string                 `json:"sides"`
-	Quote       hip4.Optional[hip4.Coin] `json:"quote,omitzero"`
-	Groups      []string                 `json:"groups"`
-	Category    string                   `json:"category"`
+	ResolutionDeadline string                      `json:"resolutionDeadline,omitempty"`
+	FeeScale           hip4.Optional[hip4.Decimal] `json:"feeScale,omitzero"`
+	DeployerFeeScale   hip4.Optional[hip4.Decimal] `json:"deployerFeeScale,omitzero"`
+	Questions          []questionRef               `json:"questions"`
+	Status             string                      `json:"status"`
+	Catalyst           *catalyst                   `json:"catalyst,omitempty"`
+	ID                 string                      `json:"id"`
+	Name               string                      `json:"name"`
+	Description        string                      `json:"description"`
+	Sides              []string                    `json:"sides"`
+	Quote              hip4.Optional[hip4.Coin]    `json:"quote,omitzero"`
+	Groups             []string                    `json:"groups"`
+	Category           string                      `json:"category"`
 }
 type api struct {
+	activityEnabled    bool
 	intelligence       *intelligenceService
 	nativeHistoryCache *readCache
 	history            *markethistory.Store
@@ -94,7 +98,7 @@ func run() error {
 		}
 		defer history.Close()
 	}
-	a := api{history: history, clients: map[hip4.Network]*hip4.Client{}, fixture: *mode == "fixture"}
+	a := api{activityEnabled: *mode == "upstream", history: history, clients: map[hip4.Network]*hip4.Client{}, fixture: *mode == "fixture"}
 	// Rebalance the existing 1000-unit aggregate allowance, not a second budget:
 	// 880 sustained + 120 burst = the original 960 + 40, with unchanged queues.
 	sharedConfig := hip4.DefaultRateLimitConfig()
@@ -257,6 +261,8 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 			operation = "marketDiscovery"
 			if len(parts) >= 4 {
 				switch parts[3] {
+				case "activity":
+					operation = "marketActivity"
 				case "book":
 					operation = "orderBooks"
 				case "settlement":
@@ -335,6 +341,31 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 				}
 				envelope["data"] = map[string]any{"id": parts[2], "name": report.Report.Spec.Name, "description": report.Report.Spec.Description, "fraction": report.Report.SettleFraction, "complement": complement, "details": report.Report.Details, "authentication": "HTTP observation"}
 			}
+		} else if parts[3] == "activity" && len(parts) == 5 {
+			if a.fixture || !a.activityEnabled {
+				apiError(w, 404, "Activity unavailable")
+				return
+			}
+			if parts[4] != "0" && parts[4] != "1" {
+				apiError(w, 400, "Invalid side")
+				return
+			}
+			enc, e := hip4.EncodeOutcome(hip4.OutcomeID(id), hip4.SideIndex(parts[4][0]-'0'))
+			if e != nil {
+				apiError(w, 400, "Invalid outcome")
+				return
+			}
+			data, e := activityData(ctx, network, enc)
+			if e == hip4ActivityBusy {
+				w.Header().Set("Retry-After", "12")
+				apiError(w, 429, "Activity capacity reached")
+				return
+			}
+			if e != nil {
+				fail(e)
+				return
+			}
+			envelope["data"] = data
 		} else if parts[3] == "book" && len(parts) == 5 {
 			side, err := strconv.ParseUint(parts[4], 10, 8)
 			if err != nil || side > 1 || (parts[4] != "0" && parts[4] != "1") {
@@ -378,6 +409,9 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 		if stamp, ok := data["time"]; ok {
 			provenance["sourceTimestamp"] = stamp
 		}
+	}
+	if operation == "marketActivity" {
+		provenance["kind"] = "websocket_observation"
 	}
 	if selectedRead != nil {
 		provenance["fallbackReason"] = selectedRead.FallbackReason

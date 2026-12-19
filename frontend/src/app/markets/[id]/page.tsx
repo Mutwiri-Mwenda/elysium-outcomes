@@ -5,7 +5,13 @@ import { useMarketStream } from "@/lib/use-market-stream";
 import { ProbabilityChart } from "@/components/probability-chart";
 import { DepthAnalytics } from "@/components/depth-analytics";
 import { QuoteActivity } from "@/components/quote-activity";
-import { ladder, basisPoints, type Book } from "@/lib/terminal-math";
+import { Executions, useActivity } from "@/components/executions";
+import {
+  midpointWarning,
+  ladder,
+  basisPoints,
+  type Book,
+} from "@/lib/terminal-math";
 import { nativeAsset } from "@/lib/native-order";
 import { probability } from "@/lib/market-stream";
 import { useParams } from "next/navigation";
@@ -61,6 +67,23 @@ export default function Detail() {
       read(`/api/markets?network=${network}`, z.array(marketSchema), signal),
   });
   const market = markets.data?.data.find((m) => m.id === id);
+  const upstream = markets.data?.mode === "upstream" && !!market;
+  const activity = useActivity(network, id, side, upstream);
+  const snapshot = upstream && !activity.isError ? activity.data : undefined;
+  const last = snapshot?.trades?.[0];
+  const tied = snapshot?.multipleLatestPrices;
+  const currentSettlement = useQuery({
+    queryKey: ["settlement", network, id],
+    enabled: upstream,
+    retry: false,
+    refetchInterval: 60000,
+    queryFn: ({ signal }) =>
+      read(
+        `/api/markets/${id}/settlement?network=${network}`,
+        settlementSchema,
+        signal,
+      ),
+  });
   const live = useMarketStream(
     network,
     id,
@@ -93,6 +116,13 @@ export default function Detail() {
     enabled: loadSettlement,
   });
   const b = live.event?.data ?? book.data?.data;
+  const settled =
+    currentSettlement.data?.data?.id === id ||
+    market?.status === "reported-settled" ||
+    settlement.data?.data?.id === id;
+  const fresh =
+    live.state === "live" && !!live.event?.fresh && !!live.event.data;
+  const warning = b ? midpointWarning(b, fresh && !settled) : undefined;
   const bookLabel = live.event?.data
     ? live.state
     : markets.data?.mode === "fixture"
@@ -161,13 +191,44 @@ export default function Detail() {
             <span>{network}</span>
             <span>
               Market status:{" "}
-              {settlement.data?.data?.id === id
+              {settled
                 ? "HTTP-reported settlement"
-                : "Definition observed"}
+                : fresh && b?.bookState !== "empty"
+                  ? "Active book observed"
+                  : upstream
+                    ? "Trading status unconfirmed"
+                    : "Definition observed"}
             </span>
-            <span>Resolution deadline: Not reported</span>
-            <span>24h volume: Unavailable</span>
-            <span>Open interest: Unavailable</span>
+            <span>
+              Resolution deadline:{" "}
+              {market.resolutionDeadline
+                ? market.resolutionDeadline.replace(
+                    /^(....)(..)(..)-(..)(..)$/,
+                    "$1-$2-$3 $4:$5 (venue time, zone unspecified)",
+                  )
+                : "Not reported"}
+            </span>
+            {market.catalyst && (
+              <span>
+                {market.catalyst.kind} ·{" "}
+                {new Date(market.catalyst.time).toUTCString()}
+              </span>
+            )}
+            <span>
+              24h volume ({displaySide(market, market.sides[side])}):{" "}
+              {snapshot?.dayNotional && snapshot.volumeAt
+                ? snapshot.dayNotional + " " + (market.quote || "quote units")
+                : "Unavailable"}
+            </span>
+            <span>
+              Last observed trade:{" "}
+              {last && !tied
+                ? last.price + " · " + new Date(Number(last.time)).toUTCString()
+                : tied
+                  ? "Multiple prices at latest timestamp"
+                  : "Unavailable"}
+            </span>
+            <span>Open interest: Unavailable for outcome tokens</span>
           </div>
           <div className="detail-layout">
             <section className="terminal-main">
@@ -177,6 +238,7 @@ export default function Detail() {
                 outcome={id}
                 side={side}
                 label={displaySide(market, market.sides[side])}
+                warning={warning}
                 event={live.event}
                 state={live.state}
                 related={markets.data?.data
@@ -238,6 +300,7 @@ export default function Detail() {
                         : ""}{" "}
                       · {network}
                     </p>
+                    {warning && <p role="status">{warning}</p>}
                     <div className="book-metrics">
                       {[
                         ["Best bid", b.bestBid],
@@ -398,6 +461,7 @@ export default function Detail() {
                 direction={direction}
                 quote={market.quote || "quote units"}
               />
+              {snapshot && <Executions data={snapshot} />}
               <QuoteActivity
                 key={`${network}:${id}:${side}`}
                 book={b as Book | undefined}
@@ -406,6 +470,22 @@ export default function Detail() {
               <div className="panel metadata">
                 <h2>Market rules &amp; resolution</h2>
                 <p>{title(market)}</p>
+                <p>
+                  Fee scale {market.feeScale ?? "unreported"} · Deployer scale{" "}
+                  {market.deployerFeeScale ?? "unreported"}
+                </p>
+                <p className="small-note">
+                  Hyperliquid charges outcome trading fees on closing or
+                  settlement. Opening a position carries no protocol trading
+                  fee. Scales are multipliers. Actual charges depend on the
+                  account and execution.{" "}
+                  <a
+                    className="text-link"
+                    href="https://hyperliquid.gitbook.io/hyperliquid-docs/trading/fees"
+                  >
+                    Fee rules
+                  </a>
+                </p>
                 <dl className="market-rule-fields">
                   {market.description
                     .split("|")

@@ -32,6 +32,7 @@ import {
 import {
   estimateFill,
   quantityFromQuote,
+  midpointWarning,
   decimalCompare,
   decimalSubtract,
   type Book,
@@ -58,6 +59,14 @@ function useNow() {
 }
 const visibleMetric = (r: Row | undefined, k: string) =>
   r?.state === "historical fixture" ? r.latest?.metrics[k] : metric(r, k);
+function quoteWarning(row?: Row) {
+  return row?.latest?.book && visibleMetric(row, "midpoint")
+    ? midpointWarning(
+        row.latest.book,
+        row.state === "fresh" && row.market.status !== "reported-settled",
+      )
+    : undefined;
+}
 export function DiscoveryNav({
   active,
   network,
@@ -207,6 +216,7 @@ function MarketCard({
   network: string;
 }) {
   const p = visibleMetric(row, "midpoint");
+  const warning = quoteWarning(row);
   return (
     <article className="discovery-card binary-card">
       <div className="card-top">
@@ -238,7 +248,10 @@ function MarketCard({
         >
           {probabilityText(p)}
         </strong>
-        <span>{discoverySide(m, 0)} · indicative midpoint</span>
+        <span>
+          {discoverySide(m, 0)} ·{" "}
+          {warning ? "Unreliable midpoint" : "indicative midpoint"}
+        </span>
       </div>
       <div
         className="probability-track"
@@ -349,6 +362,7 @@ function GroupCard({
                   }}
                 />
               </div>
+              {quoteWarning(row) && <small>Unreliable midpoint</small>}
               <div className="group-actions">
                 {m.sides.map((_, side) => (
                   <Outcome
@@ -456,6 +470,9 @@ function Spotlight({
               >
                 {probabilityText(metric(row, "midpoint"))}
               </strong>
+              {quoteWarning(row) && (
+                <p className="small-note">{quoteWarning(row)}</p>
+              )}
               <div className="card-financials">
                 <span>
                   Bid notional{" "}
@@ -851,7 +868,10 @@ function MarketTable({
                 <td data-outcome={outcomeIdentity(discoverySide(m, 0))}>
                   {discoverySide(m, 0)}
                 </td>
-                <td>{probabilityText(visibleMetric(r, "midpoint"))}</td>
+                <td>
+                  {probabilityText(visibleMetric(r, "midpoint"))}
+                  {quoteWarning(r) && <small> · Unreliable midpoint</small>}
+                </td>
                 {["bestBid", "bestAsk", "spreadBps", "bidNotional"].map((k) => (
                   <td key={k}>{numberText(visibleMetric(r, k), 4)}</td>
                 ))}

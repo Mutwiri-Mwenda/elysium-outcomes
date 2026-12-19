@@ -6,6 +6,12 @@ export const marketSchema = z.object({
   description: z.string(),
   sides: z.array(z.string()).length(2),
   quote: z.string().nullable().optional(),
+  resolutionDeadline: z
+    .string()
+    .regex(/^\d{8}-\d{4}$/)
+    .optional(),
+  feeScale: decimal.nullish(),
+  deployerFeeScale: decimal.nullish(),
   groups: z.array(z.string()),
   category: z.string(),
   status: z
@@ -102,6 +108,7 @@ export const provenanceSchema = z.object({
   fallbackReason: z.string().optional(),
   provider: z.enum(["hyperliquid", "application"]),
   kind: z.enum([
+    "websocket_observation",
     "http_observation",
     "historical_fixture",
     "application_policy",

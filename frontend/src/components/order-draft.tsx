@@ -93,6 +93,7 @@ export function OrderDraft({
           notional: "0",
           vwap: undefined,
           slippageBps: undefined,
+          spreadCost: undefined,
           partial: false,
         }
       : crossing;
@@ -236,7 +237,13 @@ export function OrderDraft({
           ["Estimated unfilled shares", fill?.unfilled],
           ["Estimated VWAP", fill?.vwap],
           [
-            "Estimated slippage",
+            "Spread cost vs midpoint",
+            fill?.spreadCost === undefined
+              ? undefined
+              : fill.spreadCost + " " + (quoteAsset || "quote units"),
+          ],
+          [
+            "Estimated slippage vs best price",
             fill?.slippageBps === undefined
               ? undefined
               : fill.slippageBps + " bps",

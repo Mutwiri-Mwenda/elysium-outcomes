@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   estimateFill,
+  midpointWarning,
   bookAnalytics,
   quantityFromQuote,
   decimalProduct,
@@ -71,4 +72,31 @@ test("empty, one-sided, crossed and invalid books", () => {
   assert.equal(estimateFill(book, "buy", "-1"), null);
   assert.equal(estimateFill(book, "buy", "0"), null);
   assert.equal(quantityFromQuote("1", "0"), null);
+});
+test("half spread and book walking are separate costs for the filled quantity", () => {
+  const top = estimateFill(book, "buy", "2");
+  assert.equal(top.spreadCost, "0.1");
+  assert.equal(top.slippageBps, "0");
+  const walk = estimateFill(book, "buy", "4");
+  assert.equal(walk.spreadCost, "0.2");
+  assert.equal(walk.slippageBps, "500");
+  assert.equal(estimateFill(book, "sell", "10", "0.4").spreadCost, "0.1");
+  assert.equal(
+    estimateFill({ ...book, bids: [] }, "buy", "2").spreadCost,
+    undefined,
+  );
+  assert.equal(estimateFill(book, "buy", "2", "0.2").spreadCost, undefined);
+});
+test("wide and stale midpoint warnings use exact boundaries", () => {
+  const b = {
+    bookState: "two-sided",
+    midpoint: "0.5",
+    spread: "0.099999999999999999",
+  };
+  assert.equal(midpointWarning(b, true), undefined);
+  assert.match(midpointWarning(b, false), /stale/);
+  assert.match(
+    midpointWarning({ ...b, spread: "0.10" }, true),
+    /10 percentage points/,
+  );
 });

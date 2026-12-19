@@ -27,6 +27,7 @@ export function ProbabilityChart({
   label,
   event,
   state,
+  warning,
   related = [],
 }: {
   network: string;
@@ -35,6 +36,7 @@ export function ProbabilityChart({
   label: string;
   event?: MarketEvent;
   state: string;
+  warning?: string;
   related?: { id: string; label: string }[];
 }) {
   const { ref: canvasRef, width } = useChartWidth();
@@ -311,6 +313,9 @@ export function ProbabilityChart({
             : "Unavailable"}
         </span>
       </div>
+      {warning && observed.at(-1)?.midpoint && (
+        <p className="small-note">{warning}</p>
+      )}
       <p className="small-note chart-series-legend">
         <span style={{ color: primaryColour }}>● {label} — primary series</span>
         {comparison && (

@@ -42,6 +42,8 @@ var (
 // streamAdmission coordinates process-local WebSocket
 // resources independently of HTTP request admission.
 type streamAdmission struct {
+	activitySlots *concurrencyLimiter
+	activityRate  *rate.Limiter
 	connections   *concurrencyLimiter
 	subscriptions *concurrencyLimiter
 
@@ -64,7 +66,14 @@ func newStreamAdmission() (*streamAdmission, error) {
 		return nil, err
 	}
 
+	// Keep both long-lived book permits available. Together the two pools
+	// allow at most 4 sockets and 20+2+5+2 attempts per minute including bursts.
+	slots, err := newConcurrencyLimiter(2)
+	if err != nil {
+		return nil, err
+	}
 	return &streamAdmission{
+		activitySlots: slots, activityRate: rate.NewLimiter(rate.Limit(5.0/60), 2),
 		connections:   connections,
 		subscriptions: subscriptions,
 

@@ -157,6 +157,9 @@ func cacheTTL(path string) time.Duration {
 		if e != nil || strconv.FormatUint(id, 10) != p[1] {
 			return 0
 		}
+		if len(p) == 4 && p[2] == "activity" && (p[3] == "0" || p[3] == "1") {
+			return time.Minute
+		}
 		if len(p) == 4 && p[2] == "book" && (p[3] == "0" || p[3] == "1") {
 			return time.Second
 		}

@@ -264,11 +264,19 @@ export function DepthAnalytics({
         </div>
         <p className="small-note">
           Illustrative {direction} size: {amount} {quote}. Requested shares use
-          the current best price.
+          the current best price. Spread cost is half the bid–ask gap times
+          filled shares. Slippage measures additional price movement from the
+          best available quote to the estimated VWAP.
         </p>
         <div className="quality-grid fill-metrics">
           {[
             ["Estimated VWAP", fill?.vwap],
+            [
+              "Spread cost",
+              fill?.spreadCost === undefined
+                ? undefined
+                : fill.spreadCost + " " + quote,
+            ],
             [
               "Slippage",
               fill?.slippageBps === undefined
