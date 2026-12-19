@@ -91,3 +91,14 @@ npm run verify:accessibility
 - Trading readiness is not live trading; production readiness is not deployment.
 - Verify official interfaces, addresses and units before implementing native operations.
 - Preserve provenance and original observation timestamps.
+
+## Token efficiency
+
+- Minimize token usage without compromising correctness or safety.
+- Inspect only files relevant to the task.
+- Avoid repeated file reads, redundant searches and unnecessary tool calls.
+- Reuse existing code, research and documentation.
+- Prefer targeted tests during development.
+- Avoid verbose explanations and unnecessary documentation.
+- Keep delivery reports concise: changes, tests, blockers and commit SHA.
+- Do not expand scope beyond the assigned task.
