@@ -1,0 +1,24 @@
+{
+  "verified": true,
+  "source": "controlled test-only publisher",
+  "path": "Go SSE → built Next rewrite → browser EventSource → visible book and exact probability",
+  "prices": [
+    "0.40",
+    "0.50"
+  ],
+  "screenshots": [
+    "controlled-before.png",
+    "controlled-after.png",
+    "controlled-stale.png"
+  ],
+  "states": [
+    "connecting",
+    "live",
+    "reconnecting",
+    "stale"
+  ],
+  "networkAndSideSwitch": true,
+  "concurrentTabClosedWithoutInterruptingRemainingTab": true,
+  "proxyStayedOpenOver30Seconds": true,
+  "pageErrors": []
+}
