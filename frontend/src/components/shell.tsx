@@ -187,13 +187,10 @@ export function Footer() {
 }
 export function Loading() {
   return (
-    <div
-      aria-busy="true"
-      aria-label="Loading observations"
-      className="skeletons"
-    >
+    <div role="status" className="skeletons">
+      <span className="sr-only">Loading observations</span>
       {[1, 2, 3, 4].map((i) => (
-        <div className="skeleton" key={i} />
+        <div aria-hidden="true" className="skeleton" key={i} />
       ))}
     </div>
   );
