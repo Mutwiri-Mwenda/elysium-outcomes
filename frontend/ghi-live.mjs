@@ -38,9 +38,16 @@ try {
     .toBeGreaterThan(0);
   if (captured.data.observed > 8 || captured.data.concurrentPerNetwork !== 4)
     throw Error("Scanner resource bound changed");
-  await expect(p.locator(".market-spotlight")).toContainText(
-    "selected from fresh observed markets",
-  );
+  const preview = p.getByRole("region", { name: "Featured market" });
+  const trade = preview.getByRole("link", { name: "Trade", exact: true });
+  const freshLinks = captured.data.rows
+    .filter((row) => row.fresh)
+    .map(
+      (row) => `/markets/${row.market.id}?network=mainnet&side=0#trade-ticket`,
+    );
+  await expect
+    .poll(async () => freshLinks.includes(await trade.getAttribute("href")))
+    .toBe(true);
   await p.screenshot({
     path: dir + "/overview-desktop.png",
     fullPage: false,

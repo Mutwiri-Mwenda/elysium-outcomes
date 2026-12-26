@@ -24,37 +24,94 @@ try {
     if (r.url().includes("/api/") && r.method() !== "GET") writes.push(r.url());
   });
   await p.goto(base + "/markets");
-  await expect(p.locator(".coverage-line")).toContainText(
-    "Controlled test scenario",
+  await p.getByText("Data coverage and market tools", { exact: true }).click();
+  await expect(p.getByText(/Controlled test scenario/)).toBeVisible();
+  const feature = p.getByRole("region", { name: "Featured market" });
+  const trade = feature.getByRole("link", { name: "Trade", exact: true });
+  await expect(trade).toHaveAttribute(
+    "href",
+    "/markets/62958?network=mainnet&side=0#trade-ticket",
   );
-  await expect(p.locator(".market-spotlight")).toContainText("55%");
-  await expect(p.locator(".grouped-card").first()).toBeVisible();
-  await p.getByLabel("Search markets").fill("62958");
   await expect(
-    p.locator(".discovery-grid:not(.featured-observed) .binary-card"),
-  ).toHaveCount(1);
-  await p
-    .locator(
-      ".discovery-grid:not(.featured-observed) .binary-card .outcome-chip",
-    )
-    .nth(1)
-    .click();
+    feature.getByRole("term").filter({ hasText: /midpoint/ }),
+  ).toBeVisible();
+  await expect(
+    feature.getByRole("definition").filter({ hasText: /^55%$/ }),
+  ).toBeVisible();
+  const cards = p.getByRole("article");
+  const groups = cards.filter({ hasText: /linked definitions/ });
+  await expect(groups.first()).toBeVisible();
+  const table = p.getByRole("table", {
+    name: "Markets with indicative side prices",
+  });
+  const market = p.getByRole("link", { name: /#62958$/ });
+  const search = p.getByRole("textbox", { name: "Search markets" });
+  await search.fill("62958");
+  await expect(table.getByRole("row")).toHaveCount(2);
+  await expect(
+    table
+      .getByRole("row")
+      .filter({ has: market })
+      .getByRole("cell", { name: /^55%/ }),
+  ).toBeVisible();
+  await p.getByRole("link", { name: "Card view" }).click();
+  await expect(cards).toHaveCount(1);
+  const card = cards.filter({ has: market });
+  await expect(card.getByRole("link", { name: "Yes 55%" })).toBeVisible();
+  const no = card.getByRole("link", { name: /^No / });
+  await expect(no).toHaveAttribute(
+    "href",
+    "/markets/62958?network=mainnet&side=1",
+  );
+  await no.click();
+  await expect(p).toHaveURL(base + "/markets/62958?network=mainnet&side=1");
   await expect(
     p.getByRole("button", { name: "No Side 1", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
   await expect(p.getByLabel("Exact quantity", { exact: true })).toHaveValue("");
-  await p.goto(base + "/markets");
-  await p.getByRole("button", { name: "Sports", exact: true }).click();
-  await expect(p.locator(".grouped-card").first()).toBeVisible();
-  await p.getByRole("button", { name: "All markets", exact: true }).click();
-  await p.getByLabel("Grouped questions").check();
-  await expect(p.locator(".grouped-card").first()).toBeVisible();
-  await p.getByLabel("Grouped questions").uncheck();
-  await p.getByRole("link", { name: "List view", exact: true }).click();
-  await expect(p.locator("table")).toContainText(
-    "Catalogue with observed side-zero financial data",
+  await p.goto(base + "/markets?view=cards");
+  await search.fill("62958");
+  await expect(market).toBeVisible();
+  const categories = p.getByRole("group", { name: "Market categories" });
+  const sports = categories.getByRole("button", {
+    name: "Sports",
+    exact: true,
+  });
+  await sports.click();
+  await expect(sports).toHaveAttribute("aria-pressed", "true");
+  const empty = p.getByRole("heading", {
+    name: "No markets match your search.",
+  });
+  await expect(empty).toBeVisible();
+  await expect(market).toHaveCount(0);
+  await search.clear();
+  await expect(groups.first()).toBeVisible();
+  await search.fill("62958");
+  await categories.getByRole("button", { name: "All markets" }).click();
+  await expect(market).toBeVisible();
+  const grouped = p.getByRole("checkbox", { name: "Grouped questions" });
+  await grouped.check();
+  await expect(empty).toBeVisible();
+  await search.clear();
+  await expect(groups.first()).toBeVisible();
+  await expect(cards.filter({ hasNotText: /linked definitions/ })).toHaveCount(
+    0,
   );
+  await search.fill("62958");
+  await grouped.uncheck();
+  await expect(market).toBeVisible();
+  await search.clear();
+  await p.getByRole("link", { name: "List view", exact: true }).click();
+  await expect(table).toBeVisible();
+  await expect(
+    table.getByRole("columnheader", { name: "Midpoint" }),
+  ).toBeVisible();
   await p.getByLabel("Sort markets").selectOption("depth");
+  const rows = table.getByRole("row");
+  await expect(rows.nth(1).getByRole("cell", { name: /^55%/ })).toBeVisible();
+  await expect(rows.nth(5).getByRole("cell").nth(2)).toContainText(
+    "Unavailable",
+  );
   await p.goto(base + "/markets?view=catalysts");
   await p.getByLabel("Catalyst window").selectOption("24h");
   await expect(p.locator(".catalyst-row")).toContainText(
@@ -170,7 +227,7 @@ try {
   await p.setViewportSize({ width: 390, height: 844 });
   await p.goto(base + "/markets?view=signals");
   await p.getByLabel("Source network").selectOption("testnet");
-  await expect(p.locator(".coverage-line")).toContainText("4 fresh");
+  await expect(p.getByText(/4 fresh \/ 4 observed/)).toBeVisible();
   await expect(
     p.locator(".signal-card").first().locator("h2 a"),
   ).toHaveAttribute("href", /network=testnet/);

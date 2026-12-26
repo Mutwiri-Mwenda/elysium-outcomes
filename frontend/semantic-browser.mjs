@@ -150,11 +150,9 @@ try {
   );
   const observed = [];
   for (let i = 0; i < cases.length; i++) {
-    const card = p
-      .locator(".discovery-grid:not(.featured-observed) .binary-card")
-      .filter({
-        has: p.getByRole("heading", { name: cases[i][0], exact: true }),
-      });
+    const card = p.getByRole("article").filter({
+      has: p.getByRole("heading", { name: cases[i][0], exact: true }),
+    });
     await expect(card).toBeVisible();
     const chip = card.locator(".outcome-chip").first();
     const kind =
@@ -191,14 +189,12 @@ try {
   await p.goto(base + "/markets?view=signals");
   await expect(p.locator(".signal-card")).toHaveCount(4);
   for (let i = 0; i < 4; i++) {
-    const card = p
-      .locator(".signal-card")
-      .filter({
-        has: p.getByRole("heading", {
-          name: "Controlled " + markets[i].name + " evaluation",
-          exact: true,
-        }),
-      });
+    const card = p.locator(".signal-card").filter({
+      has: p.getByRole("heading", {
+        name: "Controlled " + markets[i].name + " evaluation",
+        exact: true,
+      }),
+    });
     const outcome = card.locator(".signal-market [data-outcome]");
     await expect(outcome).toHaveAttribute("data-outcome", i < 2 ? "yes" : "no");
     const performance = card.locator("p.micro .financial-movement");
@@ -270,7 +266,9 @@ try {
         await p.locator("td").filter({ hasText: "+14750" }).first().waitFor();
       }
       if (name === "markets")
-        await expect(p.locator(".discovery-grid").last()).toBeVisible();
+        await expect(
+          p.getByRole("region", { name: "Featured market" }),
+        ).toBeVisible();
       if (name === "terminal")
         await expect(p.locator(".book-tables")).toBeVisible();
       const audit = await new AxeBuilder({ page: p })

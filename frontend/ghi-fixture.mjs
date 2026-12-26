@@ -12,7 +12,9 @@ try {
   });
   await p.goto(base + "/markets");
   await p.getByLabel("Card view").click();
-  await expect(p.locator(".grouped-card").first()).toBeVisible();
+  await expect(
+    p.getByRole("article").filter({ hasText: /linked definitions/ }).first(),
+  ).toBeVisible();
   await expect(p.locator(".coverage-line")).toContainText("0 fresh");
   await p.goto(base + "/markets?view=signals");
   await expect(p.locator("main")).toContainText("No evidence-backed signals");

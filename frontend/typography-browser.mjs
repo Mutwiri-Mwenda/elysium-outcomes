@@ -33,18 +33,14 @@ try {
         fullPage: false,
       });
       if (!before && ["markets", "terminal", "signals"].includes(name)) {
-        const selector =
+        const target =
           name === "markets"
-            ? ".binary-card"
-            : name === "terminal"
-              ? ".book-tables"
-              : "#research-desk";
-        const target = p.locator(selector).first();
-        if (await target.count())
-          await target.screenshot({
-            path: `${dir}/${name}-detail-${width}.png`,
-            animations: "disabled",
-          });
+            ? p.getByRole("region", { name: "Featured market" })
+            : p.locator(name === "terminal" ? ".book-tables" : "#research-desk");
+        await target.screenshot({
+          path: `${dir}/${name}-detail-${width}.png`,
+          animations: "disabled",
+        });
       }
       const metrics = await p.evaluate(() => {
         const sample = (s) => {
