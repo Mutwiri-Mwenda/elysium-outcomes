@@ -1,5 +1,7 @@
 # Elysium HIP-4 compatibility — Track J
 
+> Historical report. See the [December 28 activation matrix](../research/track-j-2026-12-28.md) for current HIP-4 evidence and remaining gates.
+
 Reviewed 19 December 2026. Sources and live evidence: [precompile verification](elysium-precompile-verification.md), `experiments/track-j/manifest.json`, `*-system.json`, and archived official HIP-4 documents. Each row below applies **independently to mainnet and testnet**; no identifier, authorization, collateral or nonce is shared across those networks.
 
 | Operation | Elysium status | Current provider / implementation | Missing native evidence |

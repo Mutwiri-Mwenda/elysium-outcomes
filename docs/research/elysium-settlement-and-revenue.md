@@ -1,5 +1,7 @@
 # Settlement and revenue — Track J
 
+> Historical report. See the [December 28 activation matrix](../research/track-j-2026-12-28.md) for current HIP-4 evidence and remaining gates.
+
 Reviewed 19 December 2026. No financial action or fee activation occurred.
 
 ## Settlement

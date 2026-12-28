@@ -1,5 +1,7 @@
 # Elysium precompile verification — Track J
 
+> Historical report. See the [December 28 activation matrix](../research/track-j-2026-12-28.md) for current HIP-4 evidence and remaining gates.
+
 Reviewed 19 December 2026 UTC. Evidence is in `experiments/track-j/` (raw documents, redirect headers, normalized text, request descriptions, timestamps and SHA-256 hashes). A successful HTTP status is not interface evidence. This updates, rather than replaces, the Track C historical evidence.
 
 ## Authoritative findings

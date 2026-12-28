@@ -60,8 +60,8 @@ export default function ProtocolStatus() {
         </p>
         <p>
           Elysium is preferred where the required operation is verified. Current
-          market reads use Hyperliquid because the required Elysium outcome
-          interfaces are not verified. An unavailable Elysium operation never
+          market reads use Hyperliquid while the Elysium adapter awaits validation.
+          An unavailable Elysium operation never
           authorizes a financial fallback automatically.
         </p>
         <p>

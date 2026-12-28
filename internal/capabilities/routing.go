@@ -48,7 +48,7 @@ func ReadPolicy(network hip4.Network, operation string) (ReadSelection, error) {
 	}
 	for _, op := range ForNetwork(network).Operations {
 		if op.Operation == operation && op.Enabled && op.Provider != nil && *op.Provider == "hyperliquid" {
-			return ReadSelection{"hyperliquid", network, operation, "Elysium HIP-4 interface and live compatibility remain unverified.", "Hyperliquid HTTP/WebSocket observation; no independent state proof."}, nil
+			return ReadSelection{"hyperliquid", network, operation, "Elysium has no validated application adapter for this operation.", "Hyperliquid HTTP/WebSocket observation; no independent state proof."}, nil
 		}
 	}
 	return ReadSelection{}, ErrUnavailable

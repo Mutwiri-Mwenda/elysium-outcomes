@@ -1,5 +1,7 @@
 # Track J native Elysium integration delivery
 
+> Historical report. See the [December 28 activation matrix](../research/track-j-2026-12-28.md) for current HIP-4 evidence and remaining gates.
+
 Starting commit: `a7c811ebafb0743daeb9fbdb1f5b2627e76bc5aa`.
 Branch: `track-j/native-elysium-integration`.
 Worktree: `/private/tmp/kataret-track-j`.

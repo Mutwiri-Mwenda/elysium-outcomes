@@ -3,7 +3,7 @@ package capabilities
 
 import "github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4"
 
-const Version = "2026-12-19.track-j.1"
+const Version = "2026-12-28.track-j.1"
 
 type Capability struct {
 	Operation   string  `json:"operation"`
@@ -14,15 +14,24 @@ type Capability struct {
 	Blocker     string  `json:"blocker,omitempty"`
 }
 
+// Evidence describes individual interfaces, independently of application enablement.
+const (
+	Documented      = "Documented"
+	RuntimeVerified = "Runtime Verified"
+	Alpha           = "Alpha"
+	Unsupported     = "Unsupported"
+)
+
 type NativeEvidence struct {
-	Status         string `json:"status"`
-	ObservedAt     string `json:"observedAt"`
-	ChainID        uint64 `json:"chainId"`
-	BlockNumber    string `json:"blockNumber"`
-	BlockHash      string `json:"blockHash"`
-	ReadStatus     string `json:"readStatus"`
-	WriteStatus    string `json:"writeStatus"`
-	FallbackReason string `json:"fallbackReason"`
+	Interfaces     map[string]string `json:"interfaces"`
+	Status         string            `json:"status"`
+	ObservedAt     string            `json:"observedAt"`
+	ChainID        uint64            `json:"chainId"`
+	BlockNumber    string            `json:"blockNumber"`
+	BlockHash      string            `json:"blockHash"`
+	ReadStatus     string            `json:"readStatus"`
+	WriteStatus    string            `json:"writeStatus"`
+	FallbackReason string            `json:"fallbackReason"`
 }
 
 type Registry struct {
@@ -38,25 +47,52 @@ type Registry struct {
 // ForNetwork cannot enable writes through configuration or research data.
 // An invalid network returns no capabilities.
 func ForNetwork(network hip4.Network) Registry {
-	r := Registry{Version: Version, Network: network, EvidenceDate: "2026-12-19", Evidence: "docs/research/elysium-precompile-verification.md", Execution: "disabled", Operations: []Capability{}}
+	r := Registry{Version: Version, Network: network, EvidenceDate: "2026-12-28", Evidence: "docs/research/track-j-2026-12-28.md", Execution: "disabled", Operations: []Capability{}}
 	if network != hip4.Mainnet && network != hip4.Testnet {
 		return r
 	}
-	r.Native = &NativeEvidence{Status: "Historical RPC connectivity observation; not a live health check", ReadStatus: "Reported general EL1Read; HIP-4 unverified", WriteStatus: "Reported keeper writer; HIP-4 unverified", FallbackReason: "Official HIP-4 ABI, address, units and live compatibility evidence unavailable."}
+	r.Native = &NativeEvidence{Status: "Historical RPC connectivity observation; not a live health check", Interfaces: make(map[string]string)}
+	n := r.Native
+	read, write := Documented, Unsupported
+	n.ReadStatus = "Documented HIP-4 reads returned empty bytes on mainnet."
+	n.WriteStatus = "Unsupported on mainnet. No lane registry response."
+	n.FallbackReason = "No usable native response or validated application adapter."
 	if network == hip4.Testnet {
-		r.Native.ObservedAt = "2026-12-19T06:52:46.816790Z"
-		r.Native.ChainID = 99801
-		r.Native.BlockNumber = "0x23514e2"
-		r.Native.BlockHash = "0xf7b0f3102ae6a1b5f7c88bb3dde70b472bf19363c9339325b5d139a5ca7eda1e"
+		read, write = RuntimeVerified, Alpha
+		n.ReadStatus = "Runtime Verified for sampled HIP-4 reads. Account samples were empty."
+		n.WriteStatus = "Alpha. Lane registry observed. Execution untested."
+		n.FallbackReason = "Live previews can differ from the pin. Native adapter and account coverage remain unverified."
+	}
+	for _, key := range []string{"status", "coreBlock", "l1BlockNumber", "outcomeStatus", "spotBalance", "spotPx", "bbo", "l2BookInfo", "l2Book", "userFillsInfo", "userFills", "openOrders"} {
+		n.Interfaces[key] = read
+	}
+	for _, key := range []string{"limitOrder", "cancelByOid", "cancelByCloid", "splitOutcome", "mergeOutcome", "mergeQuestion", "negateOutcome"} {
+		n.Interfaces[key] = write
+	}
+	n.Interfaces["lanes"] = Unsupported
+	n.Interfaces["revenueSharing"] = Unsupported
+	if network == hip4.Testnet {
+		n.ObservedAt = "2026-12-28T18:14:33.642645Z"
+		n.Interfaces["lanes"] = RuntimeVerified
+		n.ChainID = 99801
+		n.BlockNumber = "0x24fe345"
+		n.BlockHash = "0x1c26eefb4e074ca03671b9b5285fd50e30777f281ee7dc7c22c6c41b6290b739"
 	} else {
-		r.Native.ObservedAt = "2026-12-19T06:52:48.118643Z"
-		r.Native.ChainID = 99901
-		r.Native.BlockNumber = "0x1a5a988"
-		r.Native.BlockHash = "0xe07947ed47aad7d0dbba9996e08ecfca13652d2fa548cc068cdd0f1a7507011e"
+		n.ObservedAt = "2026-12-28T18:14:33.115606Z"
+		n.ChainID = 99901
+		n.BlockNumber = "0x1f4ebd3"
+		n.BlockHash = "0x1a0d0affbc75dea747711ceb9dc5a0553de9c634bd401203e556fae4e8bfcf9b"
 	}
 	provider := "hyperliquid"
 	for _, op := range []string{"marketDiscovery", "marketMetadata", "groupedQuestions", "orderBooks", "prices", "liquidityAnalytics", "accountBalances", "outcomeBalances", "positionOwnership", "settlementReporting"} {
-		r.Operations = append(r.Operations, Capability{op, true, &provider, "Unverified", "Partially verified", ""})
+		native := Unsupported
+		switch op {
+		case "orderBooks", "prices", "outcomeBalances":
+			native = read
+		case "accountBalances", "settlementReporting":
+			native = Documented
+		}
+		r.Operations = append(r.Operations, Capability{op, true, &provider, native, "Partially verified", ""})
 	}
 	for _, op := range []string{"orderSubmission", "orderCancellation", "orderStatus", "executionReconciliation", "settlementExecution", "assetBridging", "builderFees", "ecosystemIncentives", "cryptographicStateVerification"} {
 		blocker := "Not enabled: protocol, authorization and execution verification gates remain open."
@@ -87,7 +123,14 @@ func ForNetwork(network hip4.Network) Registry {
 			status = "Unverified"
 			blocker = "No independent HyperCore state proof interface verified; Elysium data is sequencer-attested."
 		}
-		r.Operations = append(r.Operations, Capability{op, false, nil, "Unverified", status, blocker})
+		native := Unsupported
+		switch op {
+		case "orderSubmission", "orderCancellation":
+			native = write
+		case "orderStatus", "ecosystemIncentives":
+			native = Documented
+		}
+		r.Operations = append(r.Operations, Capability{op, false, nil, native, status, blocker})
 	}
 	return r
 }
