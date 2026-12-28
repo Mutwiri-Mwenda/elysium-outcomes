@@ -1,0 +1,20 @@
+=== RUN   TestOfficialSigningVectors
+=== RUN   TestOfficialSigningVectors/testnet/buy
+=== RUN   TestOfficialSigningVectors/testnet/sell
+=== RUN   TestOfficialSigningVectors/testnet/cancel
+=== RUN   TestOfficialSigningVectors/testnet/cancelByCloid
+=== RUN   TestOfficialSigningVectors/mainnet/buy
+=== RUN   TestOfficialSigningVectors/mainnet/sell
+=== RUN   TestOfficialSigningVectors/mainnet/cancel
+=== RUN   TestOfficialSigningVectors/mainnet/cancelByCloid
+--- PASS: TestOfficialSigningVectors (0.02s)
+    --- PASS: TestOfficialSigningVectors/testnet/buy (0.01s)
+    --- PASS: TestOfficialSigningVectors/testnet/sell (0.00s)
+    --- PASS: TestOfficialSigningVectors/testnet/cancel (0.00s)
+    --- PASS: TestOfficialSigningVectors/testnet/cancelByCloid (0.00s)
+    --- PASS: TestOfficialSigningVectors/mainnet/buy (0.00s)
+    --- PASS: TestOfficialSigningVectors/mainnet/sell (0.00s)
+    --- PASS: TestOfficialSigningVectors/mainnet/cancel (0.00s)
+    --- PASS: TestOfficialSigningVectors/mainnet/cancelByCloid (0.00s)
+PASS
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/internal/hyperliquid	0.262s

@@ -1,0 +1,9 @@
+> elysium-outcomes-web@0.1.0 verify:accessibility
+> node accessibility.mjs
+
+[
+  [ '/', [] ],
+  [ '/markets', [] ],
+  [ '/markets/62958', [] ],
+  [ '/portfolio', [] ]
+]

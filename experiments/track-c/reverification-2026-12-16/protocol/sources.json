@@ -1,0 +1,94 @@
+[
+  {
+    "name": "hip4",
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/hyperliquid-improvement-proposals-hips/hip-4-outcome-markets.md",
+    "observedAt": "2026-12-16T13:09:10.594932+00:00",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "name": "asset-ids",
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/asset-ids.md",
+    "observedAt": "2026-12-16T13:09:10.698017+00:00",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "name": "exchange-endpoint",
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/exchange-endpoint.md",
+    "observedAt": "2026-12-16T13:09:10.881501+00:00",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "name": "info-endpoint",
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint.md",
+    "observedAt": "2026-12-16T13:09:10.946409+00:00",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "name": "signing",
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/signing.md",
+    "observedAt": "2026-12-16T13:09:11.003124+00:00",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "name": "nonces-and-api-wallets",
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/nonces-and-api-wallets.md",
+    "observedAt": "2026-12-16T13:09:11.170528+00:00",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "name": "tick-and-lot-size",
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/tick-and-lot-size.md",
+    "observedAt": "2026-12-16T13:09:11.229407+00:00",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "name": "rate-limits-and-user-limits",
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/rate-limits-and-user-limits.md",
+    "observedAt": "2026-12-16T13:09:11.403273+00:00",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "name": "hip-4-deployer-actions",
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/hip-4-deployer-actions.md",
+    "observedAt": "2026-12-16T13:09:11.861080+00:00",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "name": "builder-codes",
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/trading/builder-codes.md",
+    "observedAt": "2026-12-16T13:09:11.940063+00:00",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "name": "contract-addresses",
+    "url": "https://testnet.elysium.kinetiq.xyz/docs/contract-addresses",
+    "observedAt": "2026-12-16T13:09:12.402131+00:00",
+    "status": 200,
+    "finalURL": "https://testnet.elysium.kinetiq.xyz/docs/contract-addresses",
+    "contentType": "text/html; charset=utf-8",
+    "file": "contract-addresses.html",
+    "sha256": "d1992d47e6f8e18ad041f2c675c697d5b42b26406ce8c92f09c1e8e4017777fc"
+  },
+  {
+    "name": "hackathon-overview",
+    "url": "https://taikai.network/en/kinetiq/hackathons/ElysiumPrecompilesHackathon/overview",
+    "observedAt": "2026-12-16T13:09:13.290984+00:00",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "name": "hackathon-rules",
+    "url": "https://taikai.network/en/kinetiq/hackathons/ElysiumPrecompilesHackathon/rules",
+    "observedAt": "2026-12-16T13:09:13.921007+00:00",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "name": "hackathon-guide",
+    "url": "https://storage.googleapis.com/taikai-storage/others/0c6e1f10-f941-11f1-b8a5-e33cb9dba678hackathon.md",
+    "observedAt": "2026-12-16T13:09:14.409473+00:00",
+    "status": 200,
+    "finalURL": "https://storage.googleapis.com/taikai-storage/others/0c6e1f10-f941-11f1-b8a5-e33cb9dba678hackathon.md",
+    "contentType": "text/markdown",
+    "file": "hackathon-guide.md",
+    "sha256": "290a8fc03daea7e6f4cbf95e8a24eaacc25b80234b91e92dcafc0c4e91eb2b56"
+  }
+]

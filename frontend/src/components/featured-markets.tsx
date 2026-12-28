@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { ArrowUpRight } from "lucide-react";
-import { useNetwork, Loading, ErrorState, Provenance } from "./shell";
+import { useNetwork, Loading, ErrorState } from "./shell";
 import { marketSchema, read, displayMarketTitle, displaySide } from "@/lib/api";
 
 export function useFeaturedMetadata() {
@@ -41,8 +41,8 @@ export function HistoricalPreview() {
         <span className="mini-icon">↗</span>
         <span>
           {query.data?.mode === "fixture"
-            ? "HISTORICAL MARKET PREVIEW"
-            : "SOURCE MARKET PREVIEW"}
+            ? "HISTORICAL MARKET"
+            : "FEATURED MARKET"}
         </span>
         <ArrowUpRight size={16} />
       </div>
@@ -57,7 +57,7 @@ export function HistoricalPreview() {
       </div>
       <div className="preview-bottom">
         {query.data?.network} · Outcome {market.id}
-        <span>Inspect market ↗</span>
+        <span>View market ↗</span>
       </div>
     </Link>
   );
@@ -137,20 +137,20 @@ export function FeaturedMarkets() {
               </div>
               <div className="market-network">
                 {query.data?.network}
-                <small>Source definition</small>
+                <small>Market</small>
               </div>
               <ArrowUpRight size={17} />
             </Link>
           ))}
-          {query.data && <Provenance {...query.data} />}
-          <details className="protocol-labels">
-            <summary>Original protocol labels</summary>
-            {markets.map((m) => (
-              <p key={m.id}>
-                #{m.id} · {m.name} · {m.sides.join(" / ")}
-              </p>
-            ))}
-          </details>
+          {query.data && (
+            <div className="provenance">
+              {query.data.mode === "fixture"
+                ? "Historical data"
+                : "Market data"}{" "}
+              · {query.data.network}{" "}
+              <Link href="/protocol-status">Data status</Link>
+            </div>
+          )}
         </>
       )}
     </section>

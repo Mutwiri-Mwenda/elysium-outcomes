@@ -1146,6 +1146,16 @@ dd {
   border: 1px solid #465a32;
   margin-bottom: 24px;
 }
+.execution-availability {
+  border-top: 1px solid currentColor;
+  margin-top: 24px;
+  padding-top: 12px;
+  overflow-wrap: anywhere;
+}
+.execution-panel .execution-availability p {
+  font-size: 13px;
+  line-height: 1.6;
+}
 .execution-panel h2 {
   font-family: Georgia, serif;
   font-size: 30px;
@@ -2268,5 +2278,130 @@ footer,
   }
   .steps p {
     font-size: 13px;
+  }
+}
+.order-draft {
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+.order-draft label {
+  display: block;
+  font-size: 12px;
+  margin: 14px 0 6px;
+}
+.order-draft input,
+.order-draft select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line, #444);
+  border-radius: 6px;
+  background: #171c19;
+  color: #f1f5ef;
+}
+.order-draft input:focus-visible,
+.order-draft select:focus-visible {
+  outline: 2px solid #c8e6c9;
+  outline-offset: 2px;
+}
+.order-draft dl div {
+  margin: 10px 0;
+}
+.order-draft dd {
+  margin: 4px 0;
+}
+.order-draft summary {
+  cursor: pointer;
+  margin-top: 16px;
+}
+.wallet-connection {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.wallet-button {
+  padding: 10px 14px;
+  white-space: nowrap;
+  font-size: 12px;
+  min-height: 44px;
+}
+.wallet-connection select {
+  max-width: 130px;
+  background: var(--bg, #111510);
+  color: inherit;
+  border: 1px solid var(--line);
+  padding: 8px;
+}
+.wallet-error {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: 260px;
+  padding: 12px;
+  background: #171c19;
+  border: 1px solid var(--line);
+  z-index: 30;
+  font-size: 12px;
+}
+.protocol-status .panel {
+  margin-bottom: 24px;
+}
+.protocol-status .panel > p {
+  max-width: 80ch;
+  line-height: 1.7;
+  margin-top: 14px;
+  color: var(--muted);
+}
+.status-table {
+  overflow-x: auto;
+  margin-top: 20px;
+}
+.status-table th,
+.status-table td {
+  text-align: left;
+  padding: 16px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+.status-table td p {
+  margin-top: 8px;
+  min-width: 200px;
+  max-width: 48ch;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.native-order-data {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}
+@media (max-width: 600px) {
+  .header {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .header-right {
+    gap: 8px;
+  }
+  .header .wordmark {
+    font-size: 24px;
+  }
+  .header .brand-symbol {
+    display: none;
+  }
+  .wallet-button {
+    padding: 8px;
+    font-size: 11px;
+  }
+  .wallet-connection select {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 20;
+    max-width: 180px;
+  }
+  .network {
+    padding: 8px;
   }
 }

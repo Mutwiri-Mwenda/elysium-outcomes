@@ -1,10 +1,10 @@
-# Elysium Outcomes design system
+# Kataret design system
 
 ## Reference study
 
 Both codex.io/launchpads and omnibus.cash were rendered in Chrome at 1440 and 390 pixels and captured for internal review. Codex uses a charcoal canvas, bright lime calls to action, fine rectangular dividers, compact financial rows and a narrower stacked mobile hierarchy. Its launchpad tabs change the adjacent data view. Omnibus uses a left-aligned consumer headline, rounded action links, a prominent sculptural visual, spacious sections and accordion disclosures. Its mobile layout stacks the hero and illustration. Some long-scroll animated sections stayed visually sparse under reduced motion.
 
-The Elysium identity uses a lowercase wordmark, an original italic e mark and concentric CSS forms. These assets were created for this application. The reference screenshots are internal evidence and remain outside the tracked source.
+The Kataret identity uses the Kataret wordmark, an italic k mark and concentric CSS forms. The tagline remains “The future is a market.” These assets were created for this application. The reference screenshots are internal evidence and remain outside the tracked source.
 
 ## Tokens and type
 

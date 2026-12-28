@@ -45,3 +45,7 @@ Continue independent HIP-4 SDK development.
 
 Raw experimental responses are retained in
 experiments/elysium/.
+
+## Track C supplement — 16 December 2026
+
+The original oracle probe describes only that conventional HyperEVM request. It cannot determine the presence of an Elysium-specific interface. Current documented Elysium chain IDs were verified via public RPC. The linked EL1Read quickstart redirects to an overview, and the writer documentation still describes a future upgrade without a callable HIP-4 ABI/address pair. See [deployment evidence](track-c/evidence.md) and experiments/track-c. The older observations remain historical rather than current finality or performance guarantees.

@@ -1,0 +1,10 @@
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/cmd/outcomes-api	2.183s	coverage: 70.0% of statements
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/examples/hip4-discovery	0.899s	coverage: 73.3% of statements
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/examples/hip4-market-data	2.720s	coverage: 72.7% of statements
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/internal/capabilities	0.505s	coverage: 100.0% of statements
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/internal/execution	1.875s	coverage: 74.5% of statements
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/internal/hyperliquid	2.034s	coverage: 81.2% of statements
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4	22.349s	coverage: 92.9% of statements
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4/internal/transport	3.164s	coverage: 98.5% of statements
+	github.com/Mutwiri-Mwenda/elysium-outcomes/tools/check-sdk-docs		coverage: 0.0% of statements
+	github.com/Mutwiri-Mwenda/elysium-outcomes/tools/track-c/observe		coverage: 0.0% of statements

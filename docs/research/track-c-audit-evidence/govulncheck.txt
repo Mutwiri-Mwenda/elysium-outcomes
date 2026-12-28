@@ -1,0 +1,2 @@
+go: golang.org/x/vuln@v1.11.0 requires go >= 1.26.0; switching to go1.26.12
+No vulnerabilities found.

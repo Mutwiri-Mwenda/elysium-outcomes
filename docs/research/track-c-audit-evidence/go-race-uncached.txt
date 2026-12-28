@@ -1,0 +1,8 @@
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/cmd/outcomes-api	1.403s
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/examples/hip4-discovery	3.746s
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/examples/hip4-market-data	2.466s
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/internal/capabilities	2.792s
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/internal/execution	2.911s
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4	24.122s
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4/internal/transport	3.550s
+?   	github.com/Mutwiri-Mwenda/elysium-outcomes/tools/track-c/observe	[no test files]

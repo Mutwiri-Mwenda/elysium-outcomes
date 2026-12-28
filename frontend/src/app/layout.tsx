@@ -6,9 +6,17 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Providers, Header, Footer } from "@/components/shell";
 export const metadata: Metadata = {
-  title: "Elysium — The future is a market.",
+  title: "Kataret — The future is a market.",
+  applicationName: "Kataret",
   description:
-    "Explore Hyperliquid outcomes, built for Elysium. Historical observations with exact financial values.",
+    "Kataret prediction markets across crypto, sports and world events. Compare outcomes and prepare your next order.",
+  openGraph: {
+    siteName: "Kataret",
+    title: "Kataret — The future is a market.",
+    description:
+      "Discover prediction markets across crypto, sports and world events with Kataret.",
+    type: "website",
+  },
 };
 export default function RootLayout({
   children,

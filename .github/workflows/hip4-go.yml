@@ -1,11 +1,25 @@
 name: HIP-4 Go verification
 on:
   push:
-    branches: [main, track-a/hip4-market-data, track-b/frontend, integration/**]
+    branches: [main, track-a/hip4-market-data, track-b/frontend, integration/**, track-c/**]
   pull_request:
 permissions:
   contents: read
 jobs:
+  signing-vectors:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: 3.14.2
+      - run: python -m pip install -r tools/track-c/native-vector-requirements.txt
+      - name: Regenerate official-reference vectors offline
+        run: |
+          curl --fail --silent --show-error --max-time 30 https://raw.githubusercontent.com/hyperliquid-dex/hyperliquid-python-sdk/8d8e554faf30b53be91deb69679aba4ee8cdf626/hyperliquid/utils/signing.py -o /tmp/reference-signing.py
+          python tools/track-c/generate_native_vectors.py --reference /tmp/reference-signing.py --output /tmp/native-vectors.json
+          cmp internal/hyperliquid/testdata/official-vectors.json /tmp/native-vectors.json
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -17,7 +31,7 @@ jobs:
         with:
           go-version-file: go.mod
       - run: go mod verify
-      - run: test -z "$(gofmt -l sdk examples cmd tools)"
+      - run: test -z "$(gofmt -l sdk examples internal cmd tools)"
       - run: go run ./tools/check-sdk-docs
       - run: go build ./...
       - run: go test ./...
@@ -26,6 +40,8 @@ jobs:
       - run: go test -coverprofile=coverage.out ./... && go tool cover -func=coverage.out
       - run: go run ./examples/hip4-discovery
       - run: go run ./examples/hip4-market-data
+      - run: python3 tools/track-c/validate_registry.py
+      - run: python3 -m unittest discover -s tools/track-c -p 'test_*.py'
   frontend:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -45,7 +61,8 @@ jobs:
         working-directory: frontend
       - run: OUTCOMES_API_URL=http://127.0.0.1:8183 npm run build
         working-directory: frontend
-      - run: npx playwright install --with-deps chrome
+      - name: Use system Chrome on the hosted runner
+        run: npx playwright install chrome
         working-directory: frontend
       - name: Application regressions
         shell: bash
@@ -63,6 +80,11 @@ jobs:
           export ARTIFACT_DIR="$GITHUB_WORKSPACE/integration-browser"
           cd frontend
           npm run verify:integration
+          npm run verify:capabilities
+          npm run verify:native
+          npm run verify:wallet
+          npm run verify:orders
+          npm run verify:testnet
           npm run verify:interactions
           npm run verify:browser
           npm run verify:accessibility

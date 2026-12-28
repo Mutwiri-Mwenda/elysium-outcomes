@@ -1,0 +1,18 @@
+{
+  "observedAt": "2026-12-16T14:42:11.688484+00:00",
+  "commit": "8d8e554faf30b53be91deb69679aba4ee8cdf626",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/hyperliquid-dex/hyperliquid-python-sdk/8d8e554faf30b53be91deb69679aba4ee8cdf626/hyperliquid/utils/signing.py",
+      "sha256": "938ec0a1f9611874b423ca946696e19a71d32d14709f521ea5d526f4398c0b85"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/hyperliquid-dex/hyperliquid-python-sdk/8d8e554faf30b53be91deb69679aba4ee8cdf626/hyperliquid/info.py",
+      "sha256": "fc36d225a2b865d474e5682ad4f095d9917e84ef5dba9c80de3d4600467f4882"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/hyperliquid-dex/hyperliquid-python-sdk/8d8e554faf30b53be91deb69679aba4ee8cdf626/hyperliquid/exchange.py",
+      "sha256": "84f5dcccced695b59a1b38b56ead94e83b6c313507c856566b866897752b9ab8"
+    }
+  ]
+}

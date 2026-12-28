@@ -1,0 +1,64 @@
+{
+  "checkedAt": "2026-12-17T09:01:20.907380+00:00",
+  "checkpoint": "44547e8c534539b247c11e50a381b308a52dadf2",
+  "owner": "0x688cba22ff1d23caf9d885f1b14ac19adef2af52",
+  "nativeAccountRole": "missing",
+  "availableSpotUSDC": "0",
+  "rulesVerifiedByOfficialClient": true,
+  "tick": "0.00001",
+  "lot": "1",
+  "minimumQuoteValue": "1",
+  "expectedOutcomeBuyFee": "0",
+  "candidate": {
+    "outcome": "11074",
+    "side": 1,
+    "asset": "100110741",
+    "direction": "buy",
+    "price": "0.1",
+    "quantity": "100",
+    "timeInForce": "Alo",
+    "maxNotional": "10"
+  },
+  "localChecks": {
+    "goTests": "passed",
+    "uncachedRace": "passed",
+    "goBuild": "passed",
+    "goVet": "passed",
+    "sdkDocs": "passed",
+    "moduleVerify": "passed",
+    "registry": "38 entries and 5 tests passed",
+    "referenceSigningVectors": 8,
+    "frontendTypecheck": "passed",
+    "frontendBuild": "passed",
+    "frontendSuites": [
+      "testnet",
+      "integration",
+      "capabilities",
+      "native",
+      "wallet",
+      "orders",
+      "interactions",
+      "browser",
+      "accessibility"
+    ],
+    "responsiveViews": 24,
+    "accessibilityPages": 6,
+    "axeViolations": 0,
+    "boundedFuzzTargets": [
+      "FuzzNativeResponse",
+      "FuzzLifecycleInvariants"
+    ],
+    "govulncheck": "No vulnerabilities found"
+  },
+  "financialActions": {
+    "actualWalletSignatures": 0,
+    "faucetClaims": 0,
+    "fundingTransactions": 0,
+    "nativeOrderSubmissions": 0,
+    "nativeCancellations": 0,
+    "agentRegistrations": 0,
+    "mainnetEnabled": false,
+    "approvedConfigurationCreated": false
+  },
+  "verificationScope": "Real network information reads; deterministic test keys and fully intercepted mocked wallet/exchange lifecycle. Installed Phantom canonical-domain acceptance requires the first explicitly approved real signature."
+}

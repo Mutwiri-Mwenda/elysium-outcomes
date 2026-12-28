@@ -1,0 +1,26 @@
+[
+  {
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/hyperliquid-improvement-proposals-hips/hip-4-outcome-markets.md",
+    "observedAt": "2026-12-17T07:54:25.327194+00:00",
+    "error": "HTTP Error 403: Forbidden",
+    "webReader": "Primary page read successfully via web tool on 2026-12-17; shell Markdown fetch returned 403 as recorded."
+  },
+  {
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/tick-and-lot-size.md",
+    "observedAt": "2026-12-17T07:54:25.464496+00:00",
+    "error": "HTTP Error 403: Forbidden",
+    "webReader": "Primary page read successfully via web tool on 2026-12-17; shell Markdown fetch returned 403 as recorded."
+  },
+  {
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/asset-ids.md",
+    "observedAt": "2026-12-17T07:54:25.556714+00:00",
+    "error": "HTTP Error 403: Forbidden",
+    "webReader": "Primary page read successfully via web tool on 2026-12-17; shell Markdown fetch returned 403 as recorded."
+  },
+  {
+    "url": "https://testnet.elysium.kinetiq.xyz/docs/trading-on-hypercore-from-elysium",
+    "observedAt": "2026-12-17T07:54:25.652080+00:00",
+    "status": 200,
+    "sha256": "c822ad02f63b5422556a801bbf376aeafac2b3fef9686f6ea105c7a1630de6d8"
+  }
+]

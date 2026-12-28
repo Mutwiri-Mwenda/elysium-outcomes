@@ -1,0 +1,9 @@
+Run: https://github.com/Mutwiri-Mwenda/elysium-outcomes/actions/runs/49823214848
+Implementation: 917fd4ea6e05f76627e889e7d200a331f546020b
+Job: signing-vectors, 153511042953
+Selected excerpts from actual job logs:
+2026-12-16T14:43:46.4110392Z Ubuntu
+2026-12-16T14:43:46.4113379Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-16T14:43:48.3552546Z Version 3.14.2 was not found in the local cache
+2026-12-16T14:43:49.2791275Z ##[error]The version '3.14.2' with architecture 'x64' was not found for Ubuntu 26.04.
+Remediation: pin all jobs to Ubuntu 24.04; preserve Python 3.14.2, Node 23.11.0 and Go 1.26.12.

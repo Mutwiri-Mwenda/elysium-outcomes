@@ -1,0 +1,3 @@
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/internal/hyperliquid	1.286s	coverage: 80.6% of statements
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/internal/execution	0.523s	coverage: 74.5% of statements
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4	20.349s	coverage: 93.0% of statements

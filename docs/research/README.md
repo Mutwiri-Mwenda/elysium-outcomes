@@ -1,6 +1,8 @@
 
 # Protocol Research
 
+The tables below are the historical baseline. [Track C](track-c/README.md) contains the operation-specific Elysium-first assessment, current A–F gates and network-qualified evidence; [the continuation review](track-c/reverification-2026-12-16.md) records refreshed deployment checks and qualifications. Do not interpret the older term “Verified” below as experimental execution verification.
+
 ## Evidence Classification
 
 - Verified: Supported by authoritative documentation or reproducible tests.

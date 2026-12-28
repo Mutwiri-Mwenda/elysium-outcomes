@@ -10,9 +10,11 @@ import {
   ErrorState,
   Provenance,
 } from "@/components/shell";
+import { useWallet } from "@/components/wallet";
 import { read, balanceSchema, sampleAddress } from "@/lib/api";
 export default function Portfolio() {
   const { network } = useNetwork();
+  const wallet = useWallet();
   const [address, setAddress] = useState("");
   const [submitted, setSubmitted] = useState("");
   const [error, setError] = useState("");
@@ -48,6 +50,18 @@ export default function Portfolio() {
         <Wallet size={36} strokeWidth={1} />
       </div>
       <section className="lookup-panel">
+        {wallet.owner && (
+          <button
+            className="button secondary"
+            onClick={() => {
+              setAddress(wallet.owner!);
+              setSubmitted(wallet.owner!);
+              setError("");
+            }}
+          >
+            Use connected wallet
+          </button>
+        )}
         <form
           onSubmit={(e) => {
             e.preventDefault();

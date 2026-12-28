@@ -11,7 +11,14 @@ const context = await browser.newContext({
 });
 const page = await context.newPage();
 const results = [];
-for (const path of ["/", "/markets", "/markets/62958", "/portfolio"]) {
+for (const path of [
+  "/",
+  "/markets",
+  "/markets/62958",
+  "/portfolio",
+  "/protocol-status",
+  "/testnet-trading",
+]) {
   await page.goto(baseURL + path);
   await page.waitForTimeout(2000);
   if (path === "/portfolio") {
@@ -24,10 +31,9 @@ for (const path of ["/", "/markets", "/markets/62958", "/portfolio"]) {
   results.push({ path, violations: audit.violations });
 }
 await page.goto(baseURL + "/");
-await page.getByRole("button", { name: "Development status" }).click();
-await page.getByRole("dialog").waitFor();
-await page.keyboard.press("Escape");
-await page.getByRole("dialog").waitFor({ state: "hidden" });
+await page.getByRole("link", { name: "Protocol status", exact: true }).click();
+await page.getByRole("heading", { name: "Protocol status." }).waitFor();
+await page.goto(baseURL + "/");
 await page.setViewportSize({ width: 390, height: 844 });
 await page.getByRole("button", { name: "Open navigation" }).click();
 await page

@@ -1,0 +1,12 @@
+{
+  "request": {
+    "type": "spotClearinghouseState",
+    "user": "0x688cba22ff1d23caf9d885f1b14ac19adef2af52"
+  },
+  "observedAt": "2026-12-17T08:22:28.037571+00:00",
+  "endpoint": "https://api.hyperliquid-testnet.xyz/info",
+  "status": 200,
+  "response": {
+    "balances": []
+  }
+}

@@ -1,11 +1,15 @@
-# Elysium Outcomes frontend
+# Kataret frontend
 
-This directory contains the complete Next.js frontend, styles, runtime API schemas, package manifest, lockfile and Playwright verification scripts.
+**The future is a market.**
 
-From this directory run npm ci, npm run build, then npm start. The application listens on http://127.0.0.1:3000. Use npm run dev during development.
+This directory contains Kataret's Next.js frontend, styles, API schemas, package manifest, lockfile and browser verification scripts. The application retains Instrument Sans, Instrument Serif, its existing charcoal/lime palette and responsive layouts.
 
-The frontend proxies /api requests to the Go application API at http://127.0.0.1:8080. Set OUTCOMES_API_URL before building to select a different application API origin. The API requires the Track A SDK checkpoint inherited by track-b/frontend. Run go run ./cmd/outcomes-api from that branch's repository root. The shared main checkout still awaits coordinated backend integration, so its older SDK source cannot yet build the new API.
+From the repository root, run `./scripts/start-local.sh`. Kataret opens at http://127.0.0.1:3000 and the Go API listens on http://127.0.0.1:8080. Default browsing uses historical fixtures; use `./scripts/start-local.sh upstream` for live Hyperliquid information reads. The script refuses occupied ports without stopping existing processes.
 
-Fixture mode is the API default and is labeled throughout the interface. Go performs all financial calculations. Browser DTOs retain exact decimal and identifier strings. See ../docs/frontend/integration.md for endpoints and capability limits.
+For separate frontend development, run `npm ci --ignore-scripts`, `npm run build`, then `npm start`, or use `npm run dev`. `/api` requests proxy to the Go backend; `OUTCOMES_API_URL` still selects the trusted API origin at build time.
 
-Run npm run typecheck, npm run verify:browser, npm run verify:interactions and npm run verify:accessibility with the frontend and API running. Set ARTIFACT_DIR for verification screenshots and reports. Browser scripts use the installed Chrome channel.
+Elysium and Hyperliquid names are retained for infrastructure and provider identification. The repository, Go module path, API routes and internal compatibility identifiers retain their existing names. The frontend package identity is `kataret-web`; dependencies are unchanged. See the [product identity guide](../docs/product/identity.md).
+
+Financial values and identifiers retain exact text representations. The native testnet flow stays locked behind the existing funding, owner, approval, nonce, signature and reconciliation controls. Rebranding does not authorize financial actions or enable mainnet. See the [native testnet milestone](../docs/integration/native-testnet-trading.md).
+
+With the API and frontend running, the existing verification scripts are `verify:testnet`, `verify:integration`, `verify:capabilities`, `verify:native`, `verify:wallet`, `verify:orders`, `verify:interactions`, `verify:browser` and `verify:accessibility`. Run `npm run typecheck` as well. Set `ARTIFACT_DIR` for browser evidence; browser scripts use the installed Chrome channel.

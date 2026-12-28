@@ -1,0 +1,8 @@
++ main                                         dc1451d (/Users/mac/elysium-outcomes) [origin/main] feat(hip4): implement extensible outcome description parsing
+* track-c/protocol-verification                7896ccc [origin/track-c/protocol-verification] feat(track-c): add capability disclosure and durable execution simulations
+  remotes/origin/HEAD                          -> origin/main
+  remotes/origin/main                          dc1451d feat(hip4): implement extensible outcome description parsing
+  remotes/origin/track-a/hip4-market-data      4a75a85 docs(hip4): record acceptance evidence and add verification CI
+  remotes/origin/track-b/frontend              b08aa08 refine(frontend): expand landing composition and feature source markets
+  remotes/origin/track-c/protocol-integration  15a6d72 docs(track-c): define Elysium-first provider and execution approval gates
+  remotes/origin/track-c/protocol-verification 7896ccc feat(track-c): add capability disclosure and durable execution simulations

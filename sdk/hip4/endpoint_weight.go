@@ -36,6 +36,17 @@ const (
 
 	// OperationOutcomeDeployerLimits names the deployer-limit metadata read.
 	OperationOutcomeDeployerLimits = "outcomeDeployerLimits"
+
+	// OperationOrderStatus names the owner-scoped native order status read.
+	OperationOrderStatus = "orderStatus"
+	// OperationUserRole names the native public-account role read.
+	OperationUserRole = "userRole"
+	// OperationUserAbstraction names the native public-account balance-mode read.
+	OperationUserAbstraction = "userAbstraction"
+	// OperationOpenOrders names the owner-scoped open orders read.
+	OperationOpenOrders = "openOrders"
+	// OperationUserFills names the bounded recent fills read with response-dependent admission.
+	OperationUserFills = "userFills"
 )
 
 // EndpointWeight describes the known cost model
@@ -58,7 +69,7 @@ func LookupEndpointWeight(
 	operation string,
 ) (EndpointWeight, error) {
 	switch operation {
-	case OperationL2Book,
+	case OperationOrderStatus, OperationL2Book,
 		OperationSpotClearinghouseState:
 
 		return EndpointWeight{
@@ -66,7 +77,7 @@ func LookupEndpointWeight(
 			Source:     WeightSourceDocumented,
 		}, nil
 
-	case OperationOutcomeMeta,
+	case OperationUserAbstraction, OperationUserRole, OperationOpenOrders, OperationOutcomeMeta,
 		OperationSettledOutcome,
 		OperationSpotMetaAndAssetCtxs,
 		OperationOutcomeTemplates,
@@ -77,7 +88,7 @@ func LookupEndpointWeight(
 			Source:     WeightSourceGeneralRule,
 		}, nil
 
-	case OperationRecentTrades:
+	case OperationUserFills, OperationRecentTrades:
 
 		return EndpointWeight{
 			BaseWeight:        20,

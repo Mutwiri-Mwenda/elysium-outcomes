@@ -1,0 +1,28 @@
+{
+  "checkedAt": "2026-12-17T07:27:08.629796+00:00",
+  "requests": "GET local API; Hyperliquid information reads only",
+  "observations": [
+    {
+      "network": "mainnet",
+      "markets": 298,
+      "observedAt": "2026-12-17T07:27:06.835076Z",
+      "provenance": {
+        "kind": "http_observation",
+        "provider": "hyperliquid",
+        "sourceTimestamp": null
+      },
+      "execution": "disabled"
+    },
+    {
+      "network": "testnet",
+      "markets": 713,
+      "observedAt": "2026-12-17T07:27:08.62721Z",
+      "provenance": {
+        "kind": "http_observation",
+        "provider": "hyperliquid",
+        "sourceTimestamp": null
+      },
+      "execution": "disabled"
+    }
+  ]
+}

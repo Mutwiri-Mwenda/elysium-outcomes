@@ -1,0 +1,22 @@
+{
+  "request": {
+    "type": "l2Book",
+    "coin": "#110740"
+  },
+  "endpoint": "https://api.hyperliquid-testnet.xyz/info",
+  "observedAt": "2026-12-17T08:25:00.187145+00:00",
+  "response": {
+    "coin": "#110740",
+    "time": 1797495899484,
+    "levels": [
+      [
+        {
+          "px": "0.53",
+          "sz": "82.0",
+          "n": 1
+        }
+      ],
+      []
+    ]
+  }
+}

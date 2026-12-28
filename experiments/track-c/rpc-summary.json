@@ -1,0 +1,20 @@
+[
+  {
+    "network": "testnet",
+    "latestBlock": 36544510,
+    "latestTimestamp": 1797423729,
+    "safeBlock": 36543409,
+    "finalizedBlock": 36543409,
+    "latestToFinalizedTimestampGapSeconds": 835,
+    "limitation": "Sequential tag calls; gap is an observation, not a finality guarantee"
+  },
+  {
+    "network": "mainnet",
+    "latestBlock": 25863958,
+    "latestTimestamp": 1797423734,
+    "safeBlock": 25854771,
+    "finalizedBlock": 25854771,
+    "latestToFinalizedTimestampGapSeconds": 1211,
+    "limitation": "Sequential tag calls; gap is an observation, not a finality guarantee"
+  }
+]

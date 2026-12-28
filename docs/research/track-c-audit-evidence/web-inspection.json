@@ -1,0 +1,17 @@
+{
+  "observedDate": "2026-12-16",
+  "method": "web tool official-page reads; summaries are reviewer paraphrases, not raw HTTP archives",
+  "pages": {
+    "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/asset-ids": "Outcome order/cancel identifiers explicitly documented.",
+    "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/signing": "Official SDK-compatible signing recommended; serialization pitfalls documented.",
+    "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/nonces-and-api-wallets": "Signer nonce ownership and agent pruning/reuse risks documented.",
+    "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/tick-and-lot-size": "Generic spot/perp precision; no outcome-specific policy established.",
+    "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/exchange-endpoint": "Order/cancel/cloid envelopes and per-order responses documented.",
+    "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint": "Owner-address observations and status candidates documented.",
+    "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/rate-limits-and-user-limits": "Shared weighted read admission and response-size surcharges documented.",
+    "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/hip-4-deployer-actions": "Testnet-only; outcome builder exception and settlement constraints documented.",
+    "https://hyperliquid.gitbook.io/hyperliquid-docs/trading/builder-codes": "Separate main-wallet authorization, builder eligibility and fee reporting documented.",
+    "https://hyperliquid.gitbook.io/hyperliquid-docs/hyperliquid-improvement-proposals-hips/hip-4-outcome-markets": "Native complementary shared liquidity and automatic quote conversion documented.",
+    "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/hyperevm": "HyperEVM distinct networks/chain IDs and Core boundary documented."
+  }
+}

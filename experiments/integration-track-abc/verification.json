@@ -1,0 +1,96 @@
+{
+  "checkedAt": "2026-12-17T07:30:18.608971+00:00",
+  "implementationCommit": "72e9fd48e8e78d23c8d9974262715be0b0d11d19",
+  "sourceCheckpoints": {
+    "trackAB": "20c5dada73515ee9bbbba4978beaa361ecc258a1",
+    "trackC": "6db0889ac256cab6af975526f2cc471a48b65702"
+  },
+  "ci": [
+    {
+      "event": "push",
+      "run": 50000537629,
+      "conclusion": "success",
+      "jobs": [
+        "signing-vectors",
+        "verify",
+        "frontend"
+      ]
+    },
+    {
+      "event": "pull_request",
+      "run": 50000646804,
+      "conclusion": "success",
+      "jobs": [
+        "signing-vectors",
+        "verify",
+        "frontend"
+      ]
+    }
+  ],
+  "local": {
+    "goBuild": "passed",
+    "goTest": "passed",
+    "goRaceUncached": "passed",
+    "goVet": "passed",
+    "moduleVerify": "passed",
+    "sdkDocs": "passed",
+    "signingVectors": 8,
+    "registryEntries": 38,
+    "registryTests": 5,
+    "frontendSuites": [
+      "integration",
+      "capabilities",
+      "native",
+      "interactions",
+      "browser",
+      "accessibility"
+    ],
+    "responsiveViews": 24,
+    "axeViolations": 0,
+    "boundedFuzzCampaigns": 4,
+    "govulncheck": "no vulnerabilities found",
+    "npmAudit": "zero vulnerabilities",
+    "fixtureStartup": "passed",
+    "upstreamStartup": "passed",
+    "occupiedPortRefusal": "passed",
+    "financialExecution": "disabled"
+  },
+  "artifacts": {
+    "browser/accessibility.json": "9bb9f83f03869cffb7a73a2f0138054faa5234998d48198f6728efc0e9c5d582",
+    "browser/authorization-preview-1440.png": "943a1404bc3cf88a0768df7bbd4b6b261e8428ad9f36384cc06008df7a2ba2ed",
+    "browser/browser-results.json": "9ad3f29d819d2a29672013a8fc01b5ba0b0acdf0c98280a371b9afa48c6adff0",
+    "browser/detail-1024.png": "301ebd0360afe31891a14dff28b0bd33d47e77e74dc3db4a522a1719b4cef9e4",
+    "browser/detail-1440.png": "28c12116433e11823dc4065946be455337e891ac3a669f04150a935720b36f75",
+    "browser/detail-1920.png": "bd64053a7aed0bd534fe0f47d0b1f685e169f6d3e2c4d40fc59c87c6b8f74ef3",
+    "browser/detail-375.png": "16873b4ed796610107fbc4098f8c7a72e369459996bc7ef603dfcdf59b7cc7a9",
+    "browser/detail-390.png": "275a140371e5bbc8d5bbea99515402bfdf4b160888309320fff5e1e9dc199758",
+    "browser/detail-768.png": "e609e4c11a28e25ab9d07deb8d0955fa270e3d4b9c8ece8b8f44a30d482557a0",
+    "browser/empty.png": "6f786979a761f14c5830cec49b9787703884ef70a75aad3f762274961506a617",
+    "browser/error.png": "4bacf54cd4402dff96946d3013183c59ed8005efb12963f678bbbec412b6377a",
+    "browser/landing-1024.png": "e8c483685f40f5ddfd98a35d45afc2c7f778b718a7ac155f23f6bdce4608d4d8",
+    "browser/landing-1440.png": "5079d58c07615d46f641a217c44c50a9a5098a0b69d5e35a2402ed2b657ced4c",
+    "browser/landing-1920.png": "c5e751f42d1167699f88f0a6babf57a8d886b5cd3052aeaefa1b3fcb7e70e1c1",
+    "browser/landing-375.png": "67c17d26927b88bdfd0bbd7da653fbdb502ddadad94b9d5de66eac5e084df14a",
+    "browser/landing-390.png": "8bf6f26ab13803de296e529d60f53f51023357a52dc1e00452dc27555bc0668c",
+    "browser/landing-768.png": "b5023c3880de1e68659326af9f1656c51e09556dcda5d2b56276f1f5d82a0a49",
+    "browser/live-mainnet-1440.png": "54252f3d0811b03378debc80af4c7414b9096f286baf9f70c8d608a028eab734",
+    "browser/live-testnet-1440.png": "3d53704e1fe181db781c38d2146df2eb6575e244175e54c7e385dbf6b116b674",
+    "browser/loading.png": "fc7b31eb9a1883890f13d765961dafe34df62cd4390f52d253bcdf18e0df5ce0",
+    "browser/markets-1024.png": "8a411fa3a961f7617bfa3cc5107f44dd6f6208fba1258821e79372ff26de7d47",
+    "browser/markets-1440.png": "b23262b0abb863823aa005112a3d55754177b864652279f470343d348491cdef",
+    "browser/markets-1920.png": "b868a496ce5bed8024dd27c45278799f0f635ef04941402e38f31d62cea3056d",
+    "browser/markets-375.png": "a052889024ff6d06d23292d6e8c49be194c0a865523d93e13455ae17b68e6372",
+    "browser/markets-390.png": "e1ba3e6d6362945b9fc0bfc967fd004626b4f86db89973e23f6effbca6d54f53",
+    "browser/markets-768.png": "56e705e17437758741ec1cbb844ab2452ff1f6ba6c87a5f3021387b81cff5e20",
+    "browser/order-draft-preview.png": "fbe2ea883cdeb2dc5f3ebf40b8e5853ac86e486bf4b75634fb11e7d8a447fb54",
+    "browser/portfolio-1024.png": "57dc8ab5ab24b86a9115a9f77f0c7ba241cd43633c4cf30b9720a214ffccf6b4",
+    "browser/portfolio-1440.png": "413a8b7fee86a96d69d2db8ca7b76df785292c097dc9079bc7fcc996b63e16f0",
+    "browser/portfolio-1920.png": "2cd2505f9a41c58dde06fae369cce365cd6479653d89039ed7f8e5518276cc48",
+    "browser/portfolio-375.png": "07127e0a55253e976d28777d5cd5ee3182cd608ccb6f5a96f7d97af9bdce04c3",
+    "browser/portfolio-390.png": "10636b61aad5f9d3007f4ebf48ae342d313e730116bf63e7a17ec94aed6bc2b5",
+    "browser/portfolio-768.png": "082d0f74555dd2f6e3da5522f36d58d67b7131d126550b1c157f3299a72e68a0",
+    "go-coverage.txt": "6ce20218575ed2494f37feaadc109189b1af83fb8ead79d7c8ae050f8100b672",
+    "govulncheck.txt": "3016e51e4eac0d421674d2128bbbdefb2924b4646e0c14a1ab034977ad73fae5",
+    "upstream.json": "5f3ffb53e140d40cd88862cc764917662e2a6e081b875a65c328bf9dc74531ae"
+  }
+}

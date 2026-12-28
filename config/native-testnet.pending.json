@@ -1,0 +1,13 @@
+{
+  "id": "hip4-first-20261217",
+  "approved": false,
+  "owner": "0x688cba22ff1d23caf9d885f1b14ac19adef2af52",
+  "network": "testnet",
+  "outcome": "11074",
+  "side": 1,
+  "price": "0.1",
+  "quantity": "100",
+  "maxNotional": "10",
+  "startsAt": "0001-01-01T00:00:00Z",
+  "endsAt": "0001-01-01T00:00:00Z"
+}

@@ -1,0 +1,31 @@
+{
+  "checkedAt": "2026-12-17T07:57:51.818856+00:00",
+  "frontendBuild": "passed",
+  "typecheck": "passed",
+  "goTests": "passed",
+  "goRace": "passed",
+  "sdkDocs": "passed",
+  "frontendSuites": [
+    "wallet",
+    "orders",
+    "native",
+    "capabilities",
+    "integration",
+    "interactions",
+    "browser",
+    "accessibility"
+  ],
+  "nativeOrderUnitTests": 2,
+  "responsiveViews": 24,
+  "accessibilityPages": 5,
+  "axeViolations": 0,
+  "walletMethodsRequestedInTests": [
+    "eth_requestAccounts"
+  ],
+  "realWalletRequests": 0,
+  "signatureRequests": 0,
+  "transactionSubmissions": 0,
+  "financialExecution": "disabled",
+  "occupiedPortRefusal": "passed",
+  "nativeSafetyModules": "unchanged"
+}

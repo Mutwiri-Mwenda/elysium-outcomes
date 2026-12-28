@@ -1,12 +1,6 @@
 "use client";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  ArrowRight,
-  Layers,
-  ScanLine,
-  MoveUpRight,
-} from "lucide-react";
+import { ArrowUpRight, Layers, ScanLine, MoveUpRight } from "lucide-react";
 import { motion } from "motion/react";
 import {
   FeaturedMarkets,
@@ -26,8 +20,8 @@ export default function Home() {
             is a <em>market.</em>
           </h1>
           <p>
-            See the possibilities. Explore outcomes powered by Hyperliquid,
-            built for Elysium.
+            Discover prediction markets across crypto, sports and the events
+            that matter to you.
           </p>
           <Link className="button primary" href="/markets">
             Explore markets <ArrowUpRight size={19} />
@@ -103,24 +97,24 @@ export default function Home() {
             <ScanLine />
             <h3>Find your question</h3>
             <p>
-              Discover original market definitions and the actual labels for
-              each outcome side.
+              Explore markets, compare outcomes and find the questions you
+              follow.
             </p>
           </article>
           <article>
             <Layers />
             <h3>Look beneath the price</h3>
             <p>
-              Inspect reported bids, asks and depth with exact calculations from
-              the HIP-4 SDK.
+              Compare prices, spreads and available liquidity before choosing an
+              outcome.
             </p>
           </article>
           <article>
             <MoveUpRight />
-            <h3>Know the source</h3>
+            <h3>Make your choice</h3>
             <p>
-              Hyperliquid provides market observations. Elysium execution is
-              under verification.
+              Choose an outcome and review your order details before any
+              authorization.
             </p>
           </article>
         </div>
@@ -130,16 +124,16 @@ export default function Home() {
         <div>
           {[
             [
-              "Can I trade on Elysium today?",
-              "Execution depends on verified asset and liquidity interoperability. This experience supports read-only exploration.",
+              "What is a prediction market?",
+              "A market brings together different views on a future event. Each market defines its outcomes and how the result is decided.",
             ],
             [
-              "Where do these markets come from?",
-              "The application uses historical Hyperliquid captures through the Go HIP-4 SDK. Each observation retains its source network.",
+              "How do I compare outcomes?",
+              "Open a market to see both outcomes, compare prices and inspect the order book.",
             ],
             [
-              "What does a settlement report establish?",
-              "It records a Hyperliquid HTTP observation. Authenticated settlement evidence for Elysium requires further verification.",
+              "Can I review an order first?",
+              "Yes. Choose your outcome, enter a price and quantity, and review the details. Trading availability is shown on each market.",
             ],
           ].map(([q, a]) => (
             <details key={q}>

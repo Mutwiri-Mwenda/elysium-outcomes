@@ -1,0 +1,17 @@
+**
+!Dockerfile
+!go.mod
+!go.sum
+!cmd/
+!cmd/**
+!internal/
+!internal/**
+!sdk/
+!sdk/**
+
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*_test.go
+**/testdata/

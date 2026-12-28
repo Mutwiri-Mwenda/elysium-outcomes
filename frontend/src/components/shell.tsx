@@ -15,14 +15,29 @@ import {
   useQuery,
 } from "@tanstack/react-query";
 import { Menu, X, ArrowUpRight } from "lucide-react";
-import { z } from "zod";
-import { read } from "@/lib/api";
-import { StatusDialog } from "./ui";
+import { read, capabilitySchema } from "@/lib/api";
+import { WalletProvider, WalletConnection } from "./wallet";
 const NetworkContext = createContext({
   network: "mainnet",
   setNetwork: (_v: string) => {},
 });
 export const useNetwork = () => useContext(NetworkContext);
+export function useCapabilities() {
+  const { network } = useNetwork();
+  return useQuery({
+    queryKey: ["capabilities", network],
+    queryFn: async ({ signal }) => {
+      const result = await read(
+        `/api/capabilities?network=${network}`,
+        capabilitySchema,
+        signal,
+      );
+      if (result.network !== network || result.data.network !== network)
+        throw new Error("Capability network mismatch");
+      return result;
+    },
+  });
+}
 export function Providers({ children }: { children: ReactNode }) {
   const [query] = useState(
     () =>
@@ -44,9 +59,11 @@ export function Providers({ children }: { children: ReactNode }) {
   }, []);
   return (
     <QueryClientProvider client={query}>
-      <NetworkContext.Provider value={{ network, setNetwork }}>
-        {children}
-      </NetworkContext.Provider>
+      <WalletProvider>
+        <NetworkContext.Provider value={{ network, setNetwork }}>
+          {children}
+        </NetworkContext.Provider>
+      </WalletProvider>
     </QueryClientProvider>
   );
 }
@@ -54,20 +71,15 @@ export function Header() {
   const path = usePathname();
   const { network, setNetwork } = useNetwork();
   const [open, setOpen] = useState(false);
-  const status = useQuery({
-    queryKey: ["status", network],
-    queryFn: ({ signal }) =>
-      read(
-        `/api/status?network=${network}`,
-        z.object({ execution: z.string() }),
-        signal,
-      ),
-  });
+  const status = useCapabilities();
   return (
     <>
       <header className="header">
-        <Link href="/" className="wordmark" aria-label="Elysium home">
-          <span className="brand-symbol">e</span>elysium
+        <Link href="/" className="wordmark" aria-label="Kataret home">
+          <span className="brand-symbol" aria-hidden="true">
+            k
+          </span>
+          Kataret
           <span className="wordmark-dot">.</span>
         </Link>
         <nav
@@ -88,6 +100,9 @@ export function Header() {
           >
             Portfolio
           </Link>
+          <Link onClick={() => setOpen(false)} href="/testnet-trading">
+            Testnet trading
+          </Link>
           <Link onClick={() => setOpen(false)} href="/#how-it-works">
             How it works <ArrowUpRight size={12} />
           </Link>
@@ -104,6 +119,7 @@ export function Header() {
               <option value="testnet">Testnet</option>
             </select>
           </label>
+          <WalletConnection />
           <button
             className="mobile-toggle"
             aria-label={open ? "Close navigation" : "Open navigation"}
@@ -114,16 +130,20 @@ export function Header() {
           </button>
         </div>
       </header>
-      <div className="source-strip">
-        <span>
-          {status.data?.mode === "fixture"
-            ? "Historical fixture mode"
-            : status.data?.mode === "upstream"
-              ? "Upstream observations"
-              : "Source status pending"}
-        </span>
-        <span>Hyperliquid source · Elysium in development</span>
-      </div>
+      {path !== "/" && (
+        <div className="source-strip">
+          <span>
+            {path === "/testnet-trading"
+              ? "Native testnet review"
+              : status.data?.mode === "fixture"
+                ? "Historical data"
+                : status.data?.mode === "upstream"
+                  ? "Market data"
+                  : "Loading market data"}
+          </span>
+          <span>{network}</span>
+        </div>
+      )}
     </>
   );
 }
@@ -131,11 +151,12 @@ export function Footer() {
   return (
     <footer>
       <Link href="/" className="wordmark small">
-        elysium.
+        Kataret.
       </Link>
       <p>A clearer view of what comes next.</p>
-      <StatusDialog />
-      <span className="footer-note">Read-only research experience</span>
+      <Link className="status-trigger" href="/protocol-status">
+        Protocol status
+      </Link>
     </footer>
   );
 }
@@ -167,18 +188,53 @@ export function Provenance({
   mode,
   network,
   observedAt,
+  provenance,
 }: {
   mode: string;
   network: string;
   observedAt: string | null;
+  provenance?: {
+    provider: string;
+    kind: string;
+    sourceTimestamp: string | null;
+  };
 }) {
   return (
     <div className="provenance">
       <span className="dot" />
+      {provenance?.provider === "hyperliquid" ? "Hyperliquid · " : ""}
       {mode === "fixture"
         ? "Historical capture"
         : "Upstream observation"} · {network} ·{" "}
-      {observedAt ? `Retrieved ${observedAt}` : "Capture time unavailable"}
+      {mode === "fixture"
+        ? "Historical; current freshness unverified"
+        : observedAt
+          ? `Retrieved ${observedAt}; may be cached`
+          : "Retrieval time unavailable"}
+      {provenance?.sourceTimestamp
+        ? ` · Source timestamp ${provenance.sourceTimestamp} ms`
+        : ""}
+    </div>
+  );
+}
+
+export function ExecutionAvailability() {
+  const query = useCapabilities();
+  return (
+    <div className="execution-availability" aria-label="Execution availability">
+      <p>
+        <strong>Trading unavailable</strong>
+      </p>
+      <p>
+        {query.error
+          ? "Trading status unavailable. Please try again later."
+          : !query.data
+            ? "Checking trading availability…"
+            : "You can prepare and review an order. Submission is not available yet."}
+      </p>
+      <Link className="text-link" href="/protocol-status">
+        View trading status
+      </Link>
     </div>
   );
 }
