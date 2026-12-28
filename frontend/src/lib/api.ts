@@ -86,7 +86,7 @@ export const settlementSchema = z
       complement: decimal,
       details: z.string(),
       authentication: z.string(),
-      status: z.undefined(),
+      status: z.undefined().optional(),
     }),
     z.object({
       id: z.string(),
@@ -99,8 +99,8 @@ export const settlementSchema = z
     z.object({
       id: z.string(),
       status: z.literal(3),
-      fraction: z.undefined(),
-      complement: z.undefined(),
+      fraction: z.undefined().optional(),
+      complement: z.undefined().optional(),
       details: z.string(),
       authentication: z.literal("Sequencer-attested"),
     }),

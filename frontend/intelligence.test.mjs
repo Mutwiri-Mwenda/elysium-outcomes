@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { marketSchema } from "./src/lib/api.ts";
+import { marketSchema, settlementSchema } from "./src/lib/api.ts";
 import {
   compareOptional,
   filterMarkets,
@@ -116,4 +116,35 @@ test("intelligence API rejects crossed network responses", async () => {
   } finally {
     global.fetch = saved;
   }
+});
+
+test("settlement reports preserve missing payouts and exact zero", () => {
+  const direct = {
+    id: "1",
+    name: "Example",
+    description: "",
+    authentication: "HTTP observation",
+    details: "",
+    fraction: "1.0",
+    complement: "0.0",
+  };
+  assert.deepEqual(settlementSchema.parse(direct), direct);
+  const native = {
+    id: "20114",
+    authentication: "Sequencer-attested",
+    details: "Settled",
+  };
+  const unavailable = { ...native, status: 3 };
+  assert.deepEqual(settlementSchema.parse(unavailable), unavailable);
+  assert.equal(
+    settlementSchema.safeParse({ ...direct, ...unavailable }).success,
+    false,
+  );
+  const zero = {
+    ...native,
+    status: 2,
+    fraction: "0.00000000",
+    complement: "1",
+  };
+  assert.deepEqual(settlementSchema.parse(zero), zero);
 });
