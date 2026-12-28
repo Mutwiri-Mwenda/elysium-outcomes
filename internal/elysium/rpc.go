@@ -120,32 +120,9 @@ func (c *Client) rpc(ctx context.Context, method string, params any, out any) er
 	if err != nil {
 		return err
 	}
-	url := c.network.URL
-	if c.endpoint != nil {
-		url = c.endpoint()
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(body))
+	b, err := c.post(ctx, body)
 	if err != nil {
 		return err
-	}
-	req.Header.Set("Content-Type", "application/json")
-	resp, err := c.http.Do(req)
-	if err != nil {
-		return &TransportError{err}
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != 200 {
-		return &HTTPError{resp.StatusCode, resp.Header.Get("Retry-After")}
-	}
-	b, err := io.ReadAll(io.LimitReader(resp.Body, (1<<20)+1))
-	if err != nil {
-		return &TransportError{err}
-	}
-	if len(b) > 1<<20 {
-		return ErrMalformed
-	}
-	if !ValidJSON(b, len(b)) {
-		return ErrMalformed
 	}
 	var wire struct {
 		Version string          `json:"jsonrpc"`
@@ -368,4 +345,35 @@ func validateJSON(d *json.Decoder, depth int, remaining *int) error {
 		return ErrMalformed
 	}
 	return nil
+}
+
+func (c *Client) post(ctx context.Context, body []byte) ([]byte, error) {
+	url := c.network.URL
+	if c.endpoint != nil {
+		url = c.endpoint()
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(body))
+	if err != nil {
+		return nil,err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := c.http.Do(req)
+	if err != nil {
+		return nil, &TransportError{err}
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 200 {
+		return nil, &HTTPError{resp.StatusCode, resp.Header.Get("Retry-After")}
+	}
+	b, err := io.ReadAll(io.LimitReader(resp.Body, (1<<20)+1))
+	if err != nil {
+		return nil, &TransportError{err}
+	}
+	if len(b) > 1<<20 {
+		return nil, ErrMalformed
+	}
+	if !ValidJSON(b, len(b)) {
+		return nil, ErrMalformed
+	}
+	return b, nil
 }

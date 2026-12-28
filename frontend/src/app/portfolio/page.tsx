@@ -214,6 +214,16 @@ export default function Portfolio() {
                       ) : (
                         "—"
                       )}
+                      {network === "testnet" &&
+                        query.data?.mode === "upstream" &&
+                        b.outcome &&
+                        b.side && (
+                          <BalanceCheck
+                            owner={submitted}
+                            outcome={b.outcome}
+                            side={b.side}
+                          />
+                        )}
                     </td>
                   </tr>
                 ))}
@@ -257,4 +267,48 @@ function unheld(total: string, hold: string) {
   } catch {
     return "Unavailable";
   }
+}
+
+function BalanceCheck({
+  owner,
+  outcome,
+  side,
+}: {
+  owner: string;
+  outcome: string;
+  side: string;
+}) {
+  const q = useQuery({
+    queryKey: ["outcome-balance", "testnet", owner, outcome, side],
+    enabled: false,
+    retry: false,
+    queryFn: ({ signal }) =>
+      read(
+        `/api/balances/${owner}/${outcome}/${side}?network=testnet`,
+        z.array(balanceSchema),
+        signal,
+      ),
+  });
+  const row = q.data?.data[0];
+  return (
+    <div>
+      <button type="button" disabled={q.isFetching} onClick={() => q.refetch()}>
+        Check this balance
+      </button>
+      {q.isError ? (
+        <small>Check unavailable</small>
+      ) : (
+        q.data && (
+          <>
+            <small>
+              {row
+                ? `Separate snapshot · total ${row.total} · held ${row.hold}`
+                : "No matching row"}
+            </small>
+            <Provenance {...q.data} />
+          </>
+        )
+      )}
+    </div>
+  );
 }

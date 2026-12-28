@@ -3,7 +3,7 @@ package capabilities
 
 import "github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4"
 
-const Version = "2026-12-28.track-j.1"
+const Version = "2026-12-28.track-j.4"
 
 type Capability struct {
 	Operation   string  `json:"operation"`
@@ -23,6 +23,7 @@ const (
 )
 
 type NativeEvidence struct {
+	PreferredReads []string          `json:"preferredReads"`
 	Interfaces     map[string]string `json:"interfaces"`
 	Status         string            `json:"status"`
 	ObservedAt     string            `json:"observedAt"`
@@ -47,21 +48,22 @@ type Registry struct {
 // ForNetwork cannot enable writes through configuration or research data.
 // An invalid network returns no capabilities.
 func ForNetwork(network hip4.Network) Registry {
-	r := Registry{Version: Version, Network: network, EvidenceDate: "2026-12-28", Evidence: "docs/research/track-j-2026-12-28.md", Execution: "disabled", Operations: []Capability{}}
+	r := Registry{Version: Version, Network: network, EvidenceDate: "2026-12-28", Evidence: "docs/integration/track-j-native-el1read.md", Execution: "disabled", Operations: []Capability{}}
 	if network != hip4.Mainnet && network != hip4.Testnet {
 		return r
 	}
 	r.Native = &NativeEvidence{Status: "Historical RPC connectivity observation; not a live health check", Interfaces: make(map[string]string)}
 	n := r.Native
+	n.PreferredReads = []string{}
 	read, write := Documented, Unsupported
 	n.ReadStatus = "Documented HIP-4 reads returned empty bytes on mainnet."
 	n.WriteStatus = "Unsupported on mainnet. No lane registry response."
 	n.FallbackReason = "No usable native response or validated application adapter."
 	if network == hip4.Testnet {
 		read, write = RuntimeVerified, Alpha
-		n.ReadStatus = "Runtime Verified for sampled HIP-4 reads. Account samples were empty."
+		n.ReadStatus = "Runtime Verified for sampled HIP-4 reads. Populated balances and zero settlement matched. Fills and orders remain gated."
 		n.WriteStatus = "Alpha. Lane registry observed. Execution untested."
-		n.FallbackReason = "Live previews can differ from the pin. Native adapter and account coverage remain unverified."
+		n.FallbackReason = "Use direct Hyperliquid on stale, invalid, incomplete or unavailable previews."
 	}
 	for _, key := range []string{"status", "coreBlock", "l1BlockNumber", "outcomeStatus", "spotBalance", "spotPx", "bbo", "l2BookInfo", "l2Book", "userFillsInfo", "userFills", "openOrders"} {
 		n.Interfaces[key] = read
@@ -74,6 +76,7 @@ func ForNetwork(network hip4.Network) Registry {
 	if network == hip4.Testnet {
 		n.ObservedAt = "2026-12-28T18:14:33.642645Z"
 		n.Interfaces["lanes"] = RuntimeVerified
+		n.PreferredReads = []string{"orderBooks", "outcomeBalances", "settlementReporting"}
 		n.ChainID = 99801
 		n.BlockNumber = "0x24fe345"
 		n.BlockHash = "0x1c26eefb4e074ca03671b9b5285fd50e30777f281ee7dc7c22c6c41b6290b739"
@@ -89,7 +92,9 @@ func ForNetwork(network hip4.Network) Registry {
 		switch op {
 		case "orderBooks", "prices", "outcomeBalances":
 			native = read
-		case "accountBalances", "settlementReporting":
+		case "settlementReporting":
+			native = read
+		case "accountBalances":
 			native = Documented
 		}
 		r.Operations = append(r.Operations, Capability{op, true, &provider, native, "Partially verified", ""})

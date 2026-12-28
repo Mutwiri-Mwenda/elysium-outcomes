@@ -313,6 +313,10 @@ func (o *operations) handler(root context.Context, a api) http.Handler {
 			return cachedRead{buffer.body, buffer.header, buffer.code, time.Time{}}
 		}
 		ttl := cacheTTL(r.URL.Path)
+		// A cached preview could outlive its two-second pin freshness budget.
+		if network == "testnet" && a.preview != nil && !a.fixture && (strings.Contains(r.URL.Path, "/book/") || strings.HasSuffix(r.URL.Path, "/settlement")) {
+			ttl = 0
+		}
 		var value cachedRead
 		label := "bypass"
 		if ttl > 0 {

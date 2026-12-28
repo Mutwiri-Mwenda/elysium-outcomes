@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/Mutwiri-Mwenda/elysium-outcomes/internal/capabilities"
+	"github.com/Mutwiri-Mwenda/elysium-outcomes/internal/elysium"
 	"github.com/Mutwiri-Mwenda/elysium-outcomes/internal/execution"
 	"github.com/Mutwiri-Mwenda/elysium-outcomes/internal/hyperliquid"
 	"github.com/Mutwiri-Mwenda/elysium-outcomes/internal/markethistory"
@@ -43,6 +44,7 @@ type market struct {
 	Category           string                      `json:"category"`
 }
 type api struct {
+	preview            previewReader
 	pulse              *pulseFeed
 	gecko              *geckoClient
 	activityEnabled    bool
@@ -102,6 +104,13 @@ func run() error {
 		defer history.Close()
 	}
 	a := api{activityEnabled: *mode == "upstream", history: history, clients: map[hip4.Network]*hip4.Client{}, fixture: *mode == "fixture"}
+	if *mode == "upstream" {
+		reader, e := elysium.New(hip4.Testnet)
+		if e != nil {
+			return e
+		}
+		a.preview = reader
+	}
 	// Rebalance the existing 1000-unit aggregate allowance, not a second budget:
 	// 880 sustained + 120 burst = the original 960 + 40, with unchanged queues.
 	sharedConfig := hip4.DefaultRateLimitConfig()
@@ -264,6 +273,9 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 		switch parts[1] {
 		case "balances":
 			operation = "accountBalances"
+			if len(parts) == 5 {
+				operation = "outcomeBalances"
+			}
 		case "markets":
 			operation = "marketDiscovery"
 			if len(parts) >= 4 {
@@ -287,6 +299,12 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		selectedRead = &selection
+		if !a.fixture && a.preview != nil && capabilities.PreferNative(network, operation) {
+			if a.servePreview(ctx, w, parts, operation) {
+				return
+			}
+			selectedRead.FallbackReason = "Elysium preview unavailable, incomplete, invalid or stale."
+		}
 	}
 	if len(parts) == 2 && parts[1] == "status" {
 		envelope["data"] = map[string]string{"execution": "disabled"}
@@ -300,11 +318,20 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 		}
 		items := catalogue(snapshot)
 		envelope["data"] = items
-	} else if len(parts) == 3 && parts[1] == "balances" {
+	} else if (len(parts) == 3 || len(parts) == 5) && parts[1] == "balances" {
 		address := hip4.Address(parts[2])
 		if address.Validate() != nil {
 			apiError(w, 400, "Invalid address")
 			return
+		}
+		var target hip4.OutcomeToken
+		if len(parts) == 5 {
+			enc, e := parseSide(parts[3], parts[4])
+			if e != nil {
+				apiError(w, 400, "Invalid outcome side")
+				return
+			}
+			target, _ = enc.Token()
 		}
 		balances, err := client.SpotBalances(ctx, address)
 		if err != nil {
@@ -313,6 +340,9 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 		}
 		rows := []map[string]any{}
 		for _, b := range balances.Balances {
+			if target != "" && string(b.Coin) != string(target) {
+				continue
+			}
 			row := map[string]any{"coin": b.Coin, "total": b.Total, "hold": b.Hold, "entryNotional": b.EntryNotional}
 			if !b.Token.IsZero() {
 				if token, ok := b.Token.Get(); ok {

@@ -125,6 +125,10 @@ export function MarketPreview({
       ),
     retry: false,
   });
+  const native =
+    snapshot.data?.provenance?.provider === "elysium"
+      ? snapshot.data
+      : undefined;
   const book = live.event?.data ?? snapshot.data?.data;
   const fresh =
     live.state === "live" &&
@@ -240,7 +244,21 @@ export function MarketPreview({
                   : upstream
                     ? "Snapshot or stale"
                     : "Historical snapshot"}{" "}
-                · {side}
+                · {side}{" "}
+                {upstream &&
+                  (live.event?.data
+                    ? "· Hyperliquid stream"
+                    : native
+                      ? "· Elysium preview"
+                      : "· Hyperliquid")}
+                {native?.data && (
+                  <span>
+                    {" "}
+                    · Elysium spot {native.data.spotPx} · sequencer pin{" "}
+                    {native.provenance?.snapshot?.coreHeight} at{" "}
+                    {native.data.time} ms
+                  </span>
+                )}
               </p>
               {book && (book.bids.length || book.asks.length) ? (
                 <table className="preview-book">

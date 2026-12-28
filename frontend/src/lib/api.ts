@@ -52,6 +52,7 @@ export const bookSchema = z
     asks: z.array(
       z.object({ price: decimal, quantity: decimal, orders: z.string() }),
     ),
+    spotPx: decimal.optional(),
     bestBid: decimal.optional(),
     bestAsk: decimal.optional(),
     midpoint: decimal.optional(),
@@ -76,15 +77,34 @@ export const balanceSchema = z.object({
   side: z.string().optional(),
 });
 export const settlementSchema = z
-  .object({
-    id: z.string(),
-    name: z.string(),
-    description: z.string(),
-    fraction: decimal,
-    complement: decimal,
-    details: z.string(),
-    authentication: z.string(),
-  })
+  .union([
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      description: z.string(),
+      fraction: decimal,
+      complement: decimal,
+      details: z.string(),
+      authentication: z.string(),
+      status: z.undefined(),
+    }),
+    z.object({
+      id: z.string(),
+      status: z.literal(2),
+      fraction: decimal,
+      complement: decimal,
+      details: z.string(),
+      authentication: z.literal("Sequencer-attested"),
+    }),
+    z.object({
+      id: z.string(),
+      status: z.literal(3),
+      fraction: z.undefined(),
+      complement: z.undefined(),
+      details: z.string(),
+      authentication: z.literal("Sequencer-attested"),
+    }),
+  ])
   .nullable();
 export const capabilitySchema = z.object({
   native: z
@@ -94,6 +114,7 @@ export const capabilitySchema = z.object({
       chainId: z.number(),
       blockNumber: z.string(),
       blockHash: z.string(),
+      preferredReads: z.array(z.string()).optional(),
       readStatus: z.string(),
       writeStatus: z.string(),
       fallbackReason: z.string(),
@@ -117,12 +138,22 @@ export const capabilitySchema = z.object({
 });
 export const provenanceSchema = z.object({
   fallbackReason: z.string().optional(),
-  provider: z.enum(["hyperliquid", "application"]),
+  provider: z.enum(["hyperliquid", "application", "elysium"]),
+  outcomeStatus: z.number().optional(),
+  snapshot: z
+    .object({
+      coreHeight: z.string(),
+      coreTimeMs: z.string(),
+      epoch: z.string(),
+      ageMs: z.string(),
+    })
+    .optional(),
   kind: z.enum([
     "websocket_observation",
     "http_observation",
     "historical_fixture",
     "application_policy",
+    "sequencer_attested",
   ]),
   sourceTimestamp: z.string().nullable(),
 });
@@ -154,6 +185,16 @@ export async function read<T>(
     "mainnet";
   if (result.network !== requested)
     throw new Error("Observation network mismatch");
+  if (
+    result.provenance?.provider === "elysium" &&
+    (result.network !== "testnet" ||
+      result.mode !== "upstream" ||
+      result.provenance.kind !== "sequencer_attested" ||
+      !result.provenance.snapshot ||
+      result.provenance.sourceTimestamp !==
+        result.provenance.snapshot.coreTimeMs)
+  )
+    throw new Error("Invalid EL1Read provenance");
   return result;
 }
 export function title(m: Market) {

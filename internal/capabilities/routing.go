@@ -2,6 +2,7 @@ package capabilities
 
 import (
 	"errors"
+	"slices"
 	"time"
 
 	"github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4"
@@ -20,7 +21,7 @@ type ReadSelection struct {
 // SelectRead applies the closed registry to one observation. It cannot select
 // execution or migrate an authorized intent. Availability and freshness belong
 // to the original observation, not the time it was served from a cache.
-// Native selection must be implemented only alongside a verified native adapter;
+// Native preview eligibility is decided separately by PreferNative;
 // caller-supplied booleans cannot establish protocol support.
 func SelectRead(network hip4.Network, operation string, available bool, observedAt, now time.Time, maxAge time.Duration) (ReadSelection, error) {
 	if !available || maxAge <= 0 || observedAt.IsZero() || now.IsZero() || observedAt.After(now) || now.Sub(observedAt) > maxAge {
@@ -48,8 +49,37 @@ func ReadPolicy(network hip4.Network, operation string) (ReadSelection, error) {
 	}
 	for _, op := range ForNetwork(network).Operations {
 		if op.Operation == operation && op.Enabled && op.Provider != nil && *op.Provider == "hyperliquid" {
-			return ReadSelection{"hyperliquid", network, operation, "Elysium has no validated application adapter for this operation.", "Hyperliquid HTTP/WebSocket observation; no independent state proof."}, nil
+			return ReadSelection{"hyperliquid", network, operation, "Direct source for this operation or historical fixture.", "Hyperliquid HTTP/WebSocket observation; no independent state proof."}, nil
 		}
 	}
 	return ReadSelection{}, ErrUnavailable
+}
+
+// PreferNative gates only the scoped preview methods. ReadPolicy continues
+// to describe the complete direct source, including fixture and stream reads.
+func PreferNative(network hip4.Network, operation string) bool {
+	if network != hip4.Testnet {
+		return false
+	}
+	n := ForNetwork(network).Native
+	if !slices.Contains(n.PreferredReads, operation) || n.Interfaces["status"] != RuntimeVerified {
+		return false
+	}
+	var required []string
+	switch operation {
+	case "orderBooks":
+		required = []string{"l2BookInfo", "l2Book", "bbo", "spotPx"}
+	case "outcomeBalances":
+		required = []string{"spotBalance"}
+	case "settlementReporting":
+		required = []string{"outcomeStatus"}
+	default:
+		return false
+	}
+	for _, key := range required {
+		if n.Interfaces[key] != RuntimeVerified {
+			return false
+		}
+	}
+	return true
 }

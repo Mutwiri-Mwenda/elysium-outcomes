@@ -55,14 +55,14 @@ export default function ProtocolStatus() {
           {query.data?.mode === "fixture"
             ? "This application is using historical captures. Prices, liquidity and balances are not current, and captures are available for selected markets and accounts only."
             : query.data?.mode === "upstream"
-              ? "Market information comes from Hyperliquid HTTP reads. Retrieval times may reflect cached observations; data can change between observations."
+              ? "Each observation identifies its source. A sequencer-attested preview can differ from its HyperCore pin."
               : "Source status is unavailable until the capability check completes."}
         </p>
         <p>
-          Elysium is preferred where the required operation is verified. Current
-          market reads use Hyperliquid while the Elysium adapter awaits validation.
-          An unavailable Elysium operation never
-          authorizes a financial fallback automatically.
+          Testnet tries EL1Read first for book snapshots, settlement status and
+          individual outcome balances. Incomplete, invalid or stale reads fall
+          back to Hyperliquid. Market discovery, account lists, streams and
+          mainnet remain direct. EL1Write is disabled.
         </p>
         <p>
           Settlement reports are HTTP observations, not independent
@@ -87,11 +87,11 @@ export default function ProtocolStatus() {
           </p>
           <p>Fallback reason: {query.data.data.native.fallbackReason}</p>
           <p>
-            Current data provider:{" "}
             {query.data.mode === "fixture"
               ? "Historical fixture"
-              : "Hyperliquid direct"}
-            . Elysium native HIP-4 data is unavailable.
+              : query.data.data.native.preferredReads?.length
+                ? "Elysium first · testnet previews with direct fallback"
+                : "Hyperliquid direct"}
           </p>
         </section>
       )}
@@ -129,7 +129,12 @@ export default function ProtocolStatus() {
                         <th scope="row">{op.operation}</th>
                         <td>
                           {op.enabled
-                            ? `Available · ${op.provider}`
+                            ? query.data.mode === "upstream" &&
+                              query.data.data.native?.preferredReads?.includes(
+                                op.operation,
+                              )
+                              ? "Elysium preview · Hyperliquid fallback"
+                              : `Available · ${op.provider}`
                             : "Disabled"}
                           {op.blocker && <p>{op.blocker}</p>}
                         </td>

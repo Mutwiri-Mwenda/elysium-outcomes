@@ -116,6 +116,8 @@ export default function Detail() {
       ),
     enabled: loadSettlement,
   });
+  const native =
+    book.data?.provenance?.provider === "elysium" ? book.data : undefined;
   const b = live.event?.data ?? book.data?.data;
   const settled =
     currentSettlement.data?.data?.id === id ||
@@ -126,9 +128,11 @@ export default function Detail() {
   const warning = b ? midpointWarning(b, fresh && !settled) : undefined;
   const bookLabel = live.event?.data
     ? live.state
-    : markets.data?.mode === "fixture"
-      ? "Historical snapshot"
-      : `REST snapshot · ${live.state}`;
+    : native
+      ? "Elysium preview"
+      : markets.data?.mode === "fixture"
+        ? "Historical snapshot"
+        : `REST snapshot · ${live.state}`;
   const draftIdentity = `${network}:${id}:${side}:${wallet.owner}:${wallet.revision}`;
   const bookRows = (rows: NonNullable<typeof b>["bids"], bid: boolean) => {
     try {
@@ -193,7 +197,9 @@ export default function Detail() {
             <span>
               Market status:{" "}
               {settled
-                ? "HTTP-reported settlement"
+                ? currentSettlement.data?.provenance?.provider === "elysium"
+                  ? "Elysium settlement observed"
+                  : "HTTP-reported settlement"
                 : fresh && b?.bookState !== "empty"
                   ? "Active book observed"
                   : upstream
@@ -278,6 +284,14 @@ export default function Detail() {
                     </button>
                   ))}
                 </div>
+                {native?.data && (
+                  <p className="small-note">
+                    Elysium spot snapshot {native.data.spotPx} ·
+                    sequencer-attested pin{" "}
+                    {native.provenance?.snapshot?.coreHeight} at{" "}
+                    {native.data.time} ms
+                  </p>
+                )}
                 {book.isLoading && !b ? (
                   <Loading />
                 ) : book.error && !b ? (
@@ -442,8 +456,10 @@ export default function Detail() {
                       </span>
                     </div>
                     <div className="small-note">
-                      Wire timestamp {b.time}. Complementary books may expose
-                      shared liquidity.
+                      {native && !live.event?.data
+                        ? "Pin time"
+                        : "Wire timestamp"}{" "}
+                      {b.time}. Complementary books may expose shared liquidity.
                     </div>
                   </>
                 )}
@@ -631,17 +647,30 @@ export default function Detail() {
                   <div className="settlement-result">
                     {settlement.data.data ? (
                       <>
-                        <strong>
-                          Reported fraction {settlement.data.data.fraction}
-                        </strong>
-                        <p>Complement {settlement.data.data.complement}</p>
+                        {settlement.data.data.fraction !== undefined && (
+                          <>
+                            {" "}
+                            <strong>
+                              Reported fraction {settlement.data.data.fraction}
+                            </strong>
+                            <p>Complement {settlement.data.data.complement}</p>
+                          </>
+                        )}
                         <p>{settlement.data.data.details}</p>
                         <span className="small-note">
-                          Unauthenticated HTTP report · {network}
+                          {settlement.data.provenance?.provider === "elysium"
+                            ? `Elysium · sequencer pin ${settlement.data.provenance.snapshot?.coreHeight} · ${settlement.data.provenance.sourceTimestamp} ms`
+                            : "Unauthenticated HTTP report"}{" "}
+                          · {network}
                         </span>
                       </>
                     ) : (
-                      <p>No report returned. Lifecycle remains unknown.</p>
+                      <p>
+                        {settlement.data.provenance?.outcomeStatus === 1
+                          ? "Active at Elysium pin " +
+                            settlement.data.provenance.snapshot?.coreHeight
+                          : "No report returned. Lifecycle remains unknown."}
+                      </p>
                     )}
                   </div>
                 ) : null}

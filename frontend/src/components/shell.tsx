@@ -219,11 +219,14 @@ export function Provenance({
     provider: string;
     kind: string;
     sourceTimestamp: string | null;
+    snapshot?: { coreHeight: string; epoch: string };
   };
 }) {
   return (
     <div className="provenance">
       <span className="dot" />
+      {provenance?.provider === "elysium" &&
+        `Elysium · sequencer-attested preview · pin ${provenance.snapshot?.coreHeight} · epoch ${provenance.snapshot?.epoch} · `}
       {provenance?.provider === "hyperliquid" ? "Hyperliquid · " : ""}
       {mode === "fixture"
         ? "Historical capture"
@@ -234,7 +237,7 @@ export function Provenance({
           ? `Retrieved ${observedAt}; may be cached`
           : "Retrieval time unavailable"}
       {provenance?.sourceTimestamp
-        ? ` · Source timestamp ${provenance.sourceTimestamp} ms`
+        ? ` · ${provenance.provider === "elysium" ? "Pin time" : "Source timestamp"} ${provenance.sourceTimestamp} ms`
         : ""}
     </div>
   );
