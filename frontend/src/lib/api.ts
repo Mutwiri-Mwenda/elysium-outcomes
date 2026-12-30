@@ -27,6 +27,11 @@ export const bookSchema = z
     relativeSpread: decimal.optional(),
     bidDepth: decimal.optional(),
     bidNotional: decimal.optional(),
+    askDepth: decimal.optional(),
+    askNotional: decimal.optional(),
+    bookState: z
+      .enum(["empty", "one-sided", "two-sided", "crossed"])
+      .optional(),
   })
   .nullable();
 export const balanceSchema = z.object({

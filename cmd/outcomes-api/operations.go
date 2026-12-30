@@ -14,6 +14,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4"
 	"golang.org/x/time/rate"
 )
 
@@ -274,6 +275,10 @@ func (o *operations) handler(root context.Context, a api) http.Handler {
 		if err != nil || (network != "mainnet" && network != "testnet") {
 			resultCode = 400
 			jsonError(w, 400, "Invalid query or network")
+			return
+		}
+		if strings.HasSuffix(r.URL.Path, "/stream") {
+			a.serveMarketStream(w, r, hip4.Network(network))
 			return
 		}
 		load := func(ctx context.Context) cachedRead {

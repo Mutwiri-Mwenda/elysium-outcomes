@@ -1,7 +1,7 @@
 name: HIP-4 Go verification
 on:
   push:
-    branches: [main, track-a/hip4-market-data, track-b/frontend, integration/**, track-c/**]
+    branches: [main, track-a/hip4-market-data, track-b/frontend, integration/**, track-c/**, track-d/**]
   pull_request:
 permissions:
   contents: read
@@ -85,6 +85,7 @@ jobs:
           npm run verify:wallet
           npm run verify:orders
           npm run verify:testnet
+          npm run verify:stream
           npm run verify:interactions
           npm run verify:browser
           npm run verify:accessibility
@@ -102,3 +103,38 @@ jobs:
           path: |
             /tmp/api.log
             /tmp/frontend.log
+  realtime-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 23.11.0
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --ignore-scripts
+        working-directory: frontend
+      - run: OUTCOMES_API_URL=http://127.0.0.1:8080 npm run build
+        working-directory: frontend
+      - run: npx playwright install chrome
+        working-directory: frontend
+      - name: Controlled Go SSE through the built Next proxy
+        shell: bash
+        run: |
+          (cd frontend && exec node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000) > /tmp/realtime-next.log 2>&1 &
+          web_pid=$!
+          trap 'kill "$web_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 60); do
+            if curl --silent --fail http://127.0.0.1:3000/ >/dev/null; then break; fi
+            sleep 1
+          done
+          HIP4_SSE_BROWSER=1 ARTIFACT_DIR="$GITHUB_WORKSPACE/realtime-browser" go test ./cmd/outcomes-api -run '^TestMarketSSEBrowserHarness$' -count=1 -timeout 120s -v
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: realtime-browser
+          path: realtime-browser
