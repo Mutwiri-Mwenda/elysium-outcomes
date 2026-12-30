@@ -1,4 +1,6 @@
 "use client";
+import { PortfolioRisk } from "@/components/portfolio-risk";
+import "./risk.css";
 import { SessionOrders } from "@/components/session-orders";
 import { useState } from "react";
 import Link from "next/link";
@@ -11,7 +13,7 @@ import {
   ErrorState,
   Provenance,
 } from "@/components/shell";
-import { decimalSubtract } from "@/lib/terminal-math";
+import { available } from "@/lib/portfolio";
 import { useWallet } from "@/components/wallet";
 import { outcomeIdentity } from "@/lib/semantics";
 import {
@@ -37,6 +39,8 @@ export default function Portfolio() {
         signal,
       ),
     enabled: !!submitted,
+    staleTime: 0,
+    gcTime: 0,
   });
   const metadata = useQuery({
     queryKey: ["markets", network],
@@ -153,6 +157,23 @@ export default function Portfolio() {
         <ErrorState retry={() => query.refetch()} />
       ) : (
         <>
+          {query.data && (
+            <PortfolioRisk
+              key={network + ":" + submitted}
+              network={network}
+              owner={submitted}
+              holdings={query.data.data}
+              markets={metadata.data?.data ?? []}
+              observedAt={query.data.observedAt}
+              fixture={query.data.mode === "fixture"}
+              busy={query.isFetching}
+              refresh={() => {
+                query.refetch();
+                metadata.refetch();
+              }}
+            />
+          )}
+          <h2>Native balances</h2>
           <div className="category-tabs">
             {["All assets", "Outcomes", "Spot"].map((f) => (
               <button
@@ -198,7 +219,7 @@ export default function Portfolio() {
                     </td>
                     <td>{b.total}</td>
                     <td>{b.hold}</td>
-                    <td>{unheld(b.total, b.hold)}</td>
+                    <td>{available(b) ?? "Unavailable"}</td>
                     <td>{b.entryNotional}</td>
                     <td>
                       {b.outcome ? (
@@ -236,11 +257,8 @@ export default function Portfolio() {
             </div>
           )}
           <p className="bottom-note">
-            Unheld is total less reported hold. Refresh before trading. Open
-            orders, historical fills and current valuations require independent
-            account data. Reported totals and holds describe Hyperliquid account
-            observations. Spendability depends on account context. Portfolio P&L
-            is unavailable; balances and entry notional are not P&L.
+            Unheld is total less reported hold. Spendability depends on account
+            context. Entry notional alone cannot establish cost basis.
           </p>
           <div className="panel">
             <h2>Historical settlement</h2>
@@ -248,7 +266,10 @@ export default function Portfolio() {
               Open an outcome to inspect available reports. Reports retain their
               source network and HTTP authentication boundary.
             </p>
-            <Link className="text-link" href="/markets/62958">
+            <Link
+              className="text-link"
+              href={`/markets/62958?network=${network}`}
+            >
               Explore a market <ArrowUpRight size={15} />
             </Link>
           </div>
@@ -256,17 +277,6 @@ export default function Portfolio() {
       )}
     </div>
   );
-}
-
-function unheld(total: string, hold: string) {
-  try {
-    const value = decimalSubtract(total, hold);
-    return hold.startsWith("-") || value.startsWith("-")
-      ? "Unavailable"
-      : value;
-  } catch {
-    return "Unavailable";
-  }
 }
 
 function BalanceCheck({

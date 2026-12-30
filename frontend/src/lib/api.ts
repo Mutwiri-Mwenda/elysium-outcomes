@@ -177,12 +177,16 @@ export async function read<T>(
       mode: z.enum(["fixture", "upstream"]),
       observedAt: z.string().nullable(),
       provenance: provenanceSchema.optional(),
+      owner: z.string().optional(),
       data: schema,
     })
     .parse(await response.json());
   const requested =
     new URL(path, "http://application.local").searchParams.get("network") ||
     "mainnet";
+  const account = path.match(/^\/api\/balances\/([^/?]+)/);
+  if (account && result.owner !== account[1])
+    throw new Error("Observation owner mismatch");
   if (result.network !== requested)
     throw new Error("Observation network mismatch");
   if (

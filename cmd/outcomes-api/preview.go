@@ -104,6 +104,10 @@ func (a api) servePreview(ctx context.Context, w http.ResponseWriter, p []string
 	}
 	source["snapshot"] = snap
 	source["sourceTimestamp"] = strconv.FormatUint(snap.TimeMS, 10)
-	json.NewEncoder(w).Encode(map[string]any{"network": h.Testnet, "mode": "upstream", "observedAt": snap.ObservedAt, "data": data, "provenance": source})
+	envelope := map[string]any{"network": h.Testnet, "mode": "upstream", "observedAt": snap.ObservedAt, "data": data, "provenance": source}
+	if op == "outcomeBalances" {
+		envelope["owner"] = p[2]
+	}
+	json.NewEncoder(w).Encode(envelope)
 	return true
 }

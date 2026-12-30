@@ -288,3 +288,8 @@ export function thresholdMove(spot: string, target: string) {
   const percent = rounded(div(mul(delta, parse("100")), price), 8);
   return { distance, delta: exact(delta), percent };
 }
+
+// Display only. Keep raw amounts for all comparisons and totals.
+export function percentOf(part: string, total: string) {
+  return rounded(mul(div(parse(part), parse(total)), parse("100")), 2);
+}

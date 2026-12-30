@@ -112,10 +112,10 @@ func run() error {
 		a.preview = reader
 	}
 	// Rebalance the existing 1000-unit aggregate allowance, not a second budget:
-	// 880 sustained + 120 burst = the original 960 + 40, with unchanged queues.
+	// NativeUserFills reserves 121 per attempt. Keep sustained + burst at 1000.
 	sharedConfig := hip4.DefaultRateLimitConfig()
-	sharedConfig.WeightPerMinute = 880
-	sharedConfig.BurstWeight = 120
+	sharedConfig.WeightPerMinute = 879
+	sharedConfig.BurstWeight = 121
 	sharedReads, err := hip4.NewRateLimiter(sharedConfig)
 	if err != nil {
 		return err
@@ -267,6 +267,10 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 		slog.Error("source_read_failed", "error_type", fmt.Sprintf("%T", err), "provider", "hyperliquid", "network", network, "request_id", r.Context().Value(requestIDKey{}))
 	}
 	parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+	if len(parts) == 4 && parts[1] == "balances" && (parts[3] == "orders" || parts[3] == "fills") {
+		a.accountActivity(ctx, w, client, network, hip4.Address(parts[2]), parts[3])
+		return
+	}
 	var selectedRead *capabilities.ReadSelection
 	operation := ""
 	if len(parts) >= 2 {
@@ -333,6 +337,7 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 			}
 			target, _ = enc.Token()
 		}
+		envelope["owner"] = address
 		balances, err := client.SpotBalances(ctx, address)
 		if err != nil {
 			fail(err)
