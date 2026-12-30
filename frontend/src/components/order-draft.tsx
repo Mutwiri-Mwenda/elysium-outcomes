@@ -1,7 +1,18 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+import { z } from "zod";
+import { read, balanceSchema } from "@/lib/api";
+import {
+  decimalCompare,
+  decimalProduct,
+  decimalSubtract,
+  estimateFill,
+  quantityFromQuote,
+  type Book,
+} from "@/lib/terminal-math";
 import { useWallet } from "./wallet";
 import { notional, nativeAsset, nativeOrderJSON } from "@/lib/native-order";
 export function OrderDraft({
@@ -9,23 +20,99 @@ export function OrderDraft({
   outcome,
   side,
   label,
+  book,
+  priceRequest,
+  onDirectionChange,
+  freshness,
+  settlementFraction,
+  quoteAsset,
 }: {
   network: string;
   outcome: string;
   side: number;
   label: string;
+  book?: Book;
+  priceRequest?: { price: string; revision: number };
+  onDirectionChange?: (value: string) => void;
+  freshness?: string;
+  settlementFraction?: string;
+  quoteAsset?: string;
 }) {
   const [direction, setDirection] = useState("buy");
   const [price, setPrice] = useState("");
-  const [quantity, setQuantity] = useState("");
+  const [rawQuantity, setQuantity] = useState("");
+  const [amount, setAmount] = useState("");
+  const [entryMode, setEntryMode] = useState("shares");
+  const quantity =
+    entryMode === "quote"
+      ? quantityFromQuote(amount, price) || ""
+      : rawQuantity;
   const [tif, setTif] = useState("Alo");
   const wallet = useWallet();
+  const balances = useQuery({
+    queryKey: ["draft-balances", network, wallet.owner],
+    enabled: !!wallet.owner,
+    queryFn: ({ signal }) =>
+      read(
+        `/api/balances/${wallet.owner}?network=${network}`,
+        z.array(balanceSchema),
+        signal,
+      ),
+    staleTime: 15000,
+  });
   const [review, setReview] = useState<{
     action: string;
     owner: string | null;
     reference: string;
   } | null>(null);
+  useEffect(() => {
+    if (priceRequest) {
+      setPrice(priceRequest.price);
+      setReview(null);
+    }
+  }, [priceRequest]);
   const estimate = notional(price, quantity);
+  let reportedPayout: string | undefined;
+  let reportedProfit: string | undefined;
+  try {
+    if (settlementFraction && quantity) {
+      reportedPayout = decimalProduct(quantity, settlementFraction);
+      if (estimate && direction === "buy")
+        reportedProfit = decimalSubtract(reportedPayout, estimate);
+    }
+  } catch {}
+  const crossing = book ? estimateFill(book, direction, quantity, price) : null;
+  const fill =
+    tif === "Alo" && crossing
+      ? {
+          ...crossing,
+          filled: "0",
+          unfilled: quantity,
+          notional: "0",
+          vwap: undefined,
+          slippageBps: undefined,
+          partial: false,
+        }
+      : crossing;
+  let available: string | undefined;
+  let insufficientBalance = false;
+  try {
+    const coin =
+      direction === "buy"
+        ? quoteAsset
+        : `+${BigInt(outcome) * 10n + BigInt(side)}`;
+    const balance = balances.data?.data.find((b) => b.coin === coin);
+    if (balance) {
+      const value = decimalSubtract(balance.total, balance.hold);
+      if (!value.startsWith("-")) {
+        available = value;
+        insufficientBalance =
+          !!estimate &&
+          decimalCompare(direction === "buy" ? estimate : quantity, value) > 0;
+      }
+    }
+  } catch {}
+
   const asset = nativeAsset(outcome, side);
   const update = (setter: (value: string) => void, value: string) => {
     setter(value);
@@ -51,7 +138,10 @@ export function OrderDraft({
     if (action) setReview({ action, reference, owner: wallet.owner });
   };
   return (
-    <div className="panel order-draft" aria-label="Offline order preparation">
+    <div
+      className="panel order-draft terminal-draft"
+      aria-label="Offline order preparation"
+    >
       <h2>Prepare an order</h2>
       <p className="small-note">
         Choose your price and quantity, then review your order.
@@ -63,7 +153,10 @@ export function OrderDraft({
       <select
         id="order-direction"
         value={direction}
-        onChange={(e) => update(setDirection, e.target.value)}
+        onChange={(e) => {
+          update(setDirection, e.target.value);
+          onDirectionChange?.(e.target.value);
+        }}
       >
         <option value="buy">Buy</option>
         <option value="sell">Sell</option>
@@ -77,13 +170,45 @@ export function OrderDraft({
         onChange={(e) => update(setPrice, e.target.value)}
         autoComplete="off"
       />
+      <label htmlFor="order-amount">Quote amount</label>
+      <input
+        id="order-amount"
+        inputMode="decimal"
+        maxLength={128}
+        value={amount}
+        onChange={(e) => {
+          setEntryMode("quote");
+          update(setAmount, e.target.value);
+        }}
+        placeholder="Optional · derives shares at limit price"
+      />
+      <div
+        className="size-presets"
+        role="group"
+        aria-label="Order amount presets"
+      >
+        {["25", "100", "250", "500"].map((value) => (
+          <button
+            key={value}
+            onClick={() => {
+              setEntryMode("quote");
+              update(setAmount, value);
+            }}
+          >
+            {value}
+          </button>
+        ))}
+      </div>
       <label htmlFor="order-quantity">Exact quantity</label>
       <input
         id="order-quantity"
         inputMode="decimal"
         maxLength={257}
         value={quantity}
-        onChange={(e) => update(setQuantity, e.target.value)}
+        onChange={(e) => {
+          setEntryMode("shares");
+          update(setQuantity, e.target.value);
+        }}
         autoComplete="off"
       />
       <label htmlFor="order-tif">Time in force</label>
@@ -103,9 +228,77 @@ export function OrderDraft({
         </b>
         . Excludes fees; does not establish spendability.
       </p>
+      <dl className="draft-estimates">
+        {[
+          ["Estimated filled shares", fill?.filled],
+          ["Estimated unfilled shares", fill?.unfilled],
+          ["Estimated VWAP", fill?.vwap],
+          [
+            "Estimated slippage",
+            fill?.slippageBps === undefined
+              ? undefined
+              : fill.slippageBps + " bps",
+          ],
+          [
+            direction === "buy" ? "Displayed cost" : "Displayed proceeds",
+            fill?.notional,
+          ],
+          ["Fees", "Unknown · excluded"],
+          [
+            direction === "buy"
+              ? "Potential reported settlement payout"
+              : "Settlement value of sold shares",
+            reportedPayout
+              ? `${reportedPayout} · HTTP-reported fraction`
+              : "Depends on resolution fraction",
+          ],
+          [
+            "Reported payout less limit cost",
+            reportedProfit ? `${reportedProfit} · excludes fees` : undefined,
+          ],
+          [
+            "Maximum quote commitment",
+            direction === "buy"
+              ? (estimate ?? undefined)
+              : "Held shares; balance not verified",
+          ],
+          [
+            "Reported available after holds",
+            available ?? "Not verified for this draft",
+          ],
+          ["Data freshness", freshness || "Snapshot"],
+          ["Source timestamp", book?.time],
+          ["Execution provider", "Hyperliquid"],
+        ].map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value ?? "Unavailable"}</dd>
+          </div>
+        ))}
+      </dl>
+      {tif === "Alo" && crossing && (
+        <p className="small-note">
+          Post-only: no immediate fill is assumed.
+          {crossing.filled !== "0"
+            ? " This price would cross the observed book and may be rejected."
+            : ""}
+        </p>
+      )}
+      {insufficientBalance && (
+        <p role="alert" className="small-note">
+          Draft exceeds the reported available balance. Fees are excluded.
+        </p>
+      )}
+      {fill?.partial && (
+        <p role="status" className="small-note">
+          Insufficient displayed liquidity at this limit · {fill.unfilled}{" "}
+          shares would remain unfilled.
+        </p>
+      )}
+      <p className="small-note">Draft only. Trading unavailable.</p>
       <button
         className="button secondary"
-        disabled={estimate === null || asset === null}
+        disabled={estimate === null || asset === null || insufficientBalance}
         onClick={preview}
       >
         Preview authorization
@@ -141,10 +334,17 @@ export function OrderDraft({
               <dd>{review.reference}</dd>
             </div>
             <div>
+              <dt>Market constraints</dt>
+              <dd>
+                Precision and minimums require verified execution validation;
+                this export is non-executable.
+              </dd>
+            </div>
+            <div>
               <dt>Fees</dt>
               <dd>
-                Estimated notional excludes fees. No application fee is
-                requested.
+                Fees are unknown; estimated notional excludes fees. No
+                application fee is requested.
               </dd>
             </div>
           </dl>
@@ -179,6 +379,9 @@ export function OrderDraft({
           Save draft
         </button>
       )}
+      <button className="button primary" type="button" disabled>
+        Trading unavailable
+      </button>
       <p className="small-note">
         <Link href="/protocol-status">
           Trading availability and protocol status

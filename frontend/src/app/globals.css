@@ -2405,3 +2405,548 @@ footer,
     padding: 8px;
   }
 }
+
+/* Market-specific terminal. Landing/editorial layouts retain their own scale. */
+.terminal.workspace {
+  max-width: 1520px;
+  padding-top: 28px;
+}
+.terminal .back {
+  margin-bottom: 20px;
+}
+.terminal .detail-heading {
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.terminal .detail-heading h1 {
+  font-family: var(--font-sans);
+  font-size: clamp(21px, 2.3vw, 32px);
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+.terminal .detail-heading p {
+  font-size: 11px;
+  margin-top: 5px;
+}
+.terminal .market-emblem.large {
+  width: 48px;
+  height: 48px;
+  font-size: 28px;
+  flex-shrink: 0;
+}
+.terminal-statusline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  font-size: 10px;
+  color: var(--muted);
+  padding: 12px 0 18px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 20px;
+}
+.terminal-statusline span:first-child {
+  color: var(--accent);
+  text-transform: uppercase;
+}
+.terminal .detail-layout {
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 18px;
+  align-items: start;
+}
+.terminal-main {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+}
+.terminal .panel {
+  padding: 20px;
+  margin-bottom: 0;
+  min-width: 0;
+}
+.terminal .panel h2 {
+  font-size: 15px;
+  font-family: var(--font-sans);
+  letter-spacing: -0.02em;
+}
+.terminal .panel-heading {
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.terminal-sidebar {
+  position: sticky;
+  top: 96px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.terminal-order-heading {
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.terminal-order-heading h2 {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  margin: 8px 0 14px;
+}
+.terminal .side-tabs {
+  margin: 0 0 14px;
+  gap: 8px;
+}
+.terminal .side-tabs button {
+  padding: 10px 12px;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.terminal .side-tabs button span {
+  font-size: 9px;
+}
+.terminal .book-metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 12px 0;
+}
+.terminal .book-metrics strong {
+  font-size: clamp(15px, 1.5vw, 22px);
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.terminal .spread-strip {
+  padding: 12px 0;
+  margin-bottom: 0;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.terminal .book-tables {
+  gap: 16px;
+  margin-top: 14px;
+}
+.terminal .depth-row {
+  margin: 14px 0 8px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.terminal .depth-row b {
+  overflow-wrap: anywhere;
+}
+.book-price {
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 3px 0;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cumulative-cell {
+  position: relative;
+  isolation: isolate;
+}
+.depth-bar {
+  position: absolute;
+  right: 0;
+  top: 1px;
+  bottom: 1px;
+  background: var(--accent);
+  opacity: 0.08;
+  z-index: -1;
+  max-width: 100%;
+}
+.terminal .book-tables table {
+  font-size: 10px;
+  min-width: 280px;
+}
+.terminal .book-tables th,
+.terminal .book-tables td {
+  padding: 10px 5px;
+}
+.chart-timeframes,
+.size-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.chart-timeframes button,
+.size-presets button {
+  border: 1px solid var(--line);
+  color: var(--muted);
+  background: transparent;
+  border-radius: 4px;
+  font-size: 10px;
+  padding: 6px 8px;
+}
+.chart-timeframes button[aria-pressed="true"],
+.size-presets button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: #d5f6a00a;
+}
+.chart-readout {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 14px;
+  min-height: 40px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.chart-readout strong {
+  font-size: 28px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.chart-readout .outline-tag {
+  margin-left: auto;
+  padding: 5px 8px;
+  font-size: 9px;
+}
+.probability-canvas {
+  position: relative;
+  min-height: 235px;
+  touch-action: pan-y;
+}
+.probability-canvas svg,
+.depth-panel svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 220px;
+}
+.chart-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text);
+  text-align: center;
+  padding: 20px;
+}
+.chart-empty small {
+  max-width: 360px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.chart-scrubber {
+  width: 100%;
+  accent-color: var(--accent);
+  height: 14px;
+  cursor: crosshair;
+}
+.chart-footnote {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.quality-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  margin: 12px 0;
+}
+.quality-grid > div {
+  padding: 12px;
+  background: var(--bg);
+  min-width: 0;
+}
+.quality-grid span {
+  font-size: 10px;
+  color: var(--muted);
+  display: block;
+  margin-bottom: 7px;
+}
+.quality-grid strong {
+  font-family: monospace;
+  font-size: 13px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.slippage-curve {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  margin-top: 16px;
+}
+.slippage-curve div {
+  background: var(--surface);
+  padding: 10px 5px;
+  display: grid;
+  gap: 5px;
+  font: 10px monospace;
+  min-width: 0;
+}
+.slippage-curve b {
+  font-size: 10px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+  color: var(--accent);
+}
+.slippage-curve small {
+  color: var(--muted);
+  font: 9px var(--font-sans);
+}
+.terminal .order-draft {
+  padding: 18px;
+}
+.terminal .order-draft h2 {
+  font-size: 15px;
+}
+.terminal .order-draft input,
+.terminal .order-draft select {
+  width: 100%;
+  padding: 10px;
+  font-size: 12px;
+  height: 39px;
+}
+.terminal .order-draft label {
+  margin-top: 14px;
+  font-size: 11px;
+}
+.terminal .order-draft .size-presets {
+  margin-top: 8px;
+}
+.draft-estimates {
+  margin: 14px 0;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  display: grid;
+  gap: 8px;
+}
+.terminal .draft-estimates div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 10px;
+  line-height: 1.5;
+  min-width: 0;
+}
+.draft-estimates dt {
+  color: var(--muted);
+  flex: 1;
+}
+.draft-estimates dd {
+  margin: 0;
+  flex: 1;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.terminal .small-note {
+  font-size: 10px;
+  line-height: 1.65;
+}
+.terminal .metadata details {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.terminal .metadata summary {
+  cursor: pointer;
+  font-size: 11px;
+  color: var(--muted);
+}
+.terminal .metadata .raw-description {
+  font-size: 12px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.terminal .terminal-availability {
+  padding: 14px 18px;
+}
+.terminal .terminal-availability h2 {
+  font-size: 13px;
+}
+.terminal .terminal-availability p {
+  font-size: 11px;
+}
+@media (max-width: 1100px) {
+  .terminal .detail-layout {
+    grid-template-columns: minmax(0, 1fr) 295px;
+  }
+  .terminal .book-tables {
+    grid-template-columns: 1fr;
+  }
+  .terminal .book-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .chart-timeframes {
+    max-width: 190px;
+    justify-content: flex-end;
+  }
+  .quality-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 800px) {
+  .terminal .detail-layout {
+    grid-template-columns: 1fr;
+  }
+  .terminal-sidebar {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    grid-row: 2;
+  }
+  .terminal .panel {
+    padding: 16px;
+  }
+  .terminal .book-tables {
+    grid-template-columns: 1fr 1fr;
+  }
+  .probability-canvas {
+    min-height: 220px;
+  }
+}
+@media (max-width: 540px) {
+  .terminal.workspace {
+    padding-top: 20px;
+  }
+  .terminal .detail-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .terminal .detail-heading .outline-tag {
+    margin-left: 0;
+  }
+  .terminal .book-tables {
+    grid-template-columns: 1fr;
+  }
+  .terminal-statusline {
+    gap: 8px 14px;
+  }
+  .probability-panel .panel-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .chart-timeframes {
+    max-width: none;
+    justify-content: flex-start;
+  }
+  .chart-readout .outline-tag {
+    margin-left: 0;
+  }
+  .probability-canvas svg {
+    min-height: 200px;
+  }
+  .slippage-curve {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .quality-grid strong {
+    font-size: 12px;
+  }
+  .terminal .detail-heading h1 {
+    font-size: 23px;
+  }
+}
+.terminal strong,
+.terminal td,
+.terminal dd {
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
+}
+.terminal .book-metrics strong {
+  font-family: monospace;
+  letter-spacing: -0.02em;
+}
+.terminal .book-tables {
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 3px;
+  scrollbar-width: thin;
+}
+.terminal .draft-estimates div {
+  padding: 0;
+  border: 0;
+}
+.terminal .draft-estimates dd {
+  padding: 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.terminal .terminal-sidebar {
+  gap: 12px;
+}
+.fill-metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.terminal-quicktrade {
+  display: none;
+}
+#trade-ticket {
+  scroll-margin-top: 96px;
+}
+.comparison-control {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 10px;
+  color: var(--muted);
+}
+.comparison-control select {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: 5px;
+  max-width: 300px;
+  font-size: 10px;
+}
+@media (max-width: 800px) {
+  .terminal-quicktrade {
+    display: inline-block;
+    float: right;
+    color: var(--accent);
+    font-size: 12px;
+  }
+  .fill-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 540px) {
+  .terminal .book-tables {
+    max-height: 500px;
+  }
+  .comparison-control select {
+    max-width: 100%;
+  }
+  .probability-canvas svg,
+  .depth-panel svg {
+    min-height: 0;
+  }
+}
+.chart-source-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.chart-source-tabs button {
+  font-size: 10px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+}
+.chart-source-tabs button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}

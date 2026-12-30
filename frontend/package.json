@@ -16,7 +16,8 @@
     "verify:wallet": "node wallet.mjs",
     "verify:orders": "node --experimental-strip-types --test native-order.test.mjs",
     "verify:testnet": "node --experimental-strip-types --test testnet-signing.test.mjs && node testnet.mjs",
-    "verify:stream": "node --experimental-strip-types --test market-stream.test.mjs && node realtime.mjs"
+    "verify:stream": "node --experimental-strip-types --test market-stream.test.mjs && node realtime.mjs",
+    "verify:terminal": "node --experimental-strip-types --test terminal-math.test.mjs quote-history.test.mjs && node terminal.mjs"
   },
   "dependencies": {
     "@fontsource/instrument-sans": "^5.3.1",

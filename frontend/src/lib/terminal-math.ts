@@ -1,0 +1,251 @@
+// All financial operations use bounded exact rationals. Conversion to Number is
+// permitted only by chart components at their rendering boundary.
+export type Level = { price: string; quantity: string; orders: string };
+export type Book = {
+  coin: string;
+  time: string;
+  bids: Level[];
+  asks: Level[];
+  bestBid?: string;
+  bestAsk?: string;
+  midpoint?: string;
+  spread?: string;
+  relativeSpread?: string;
+  bidDepth?: string;
+  bidNotional?: string;
+  askDepth?: string;
+  askNotional?: string;
+  bookState?: string;
+};
+type Q = { n: bigint; d: bigint };
+const zero: Q = { n: 0n, d: 1n };
+function parse(text: string): Q {
+  if (!/^-?(0|[1-9]\d{0,511})(\.\d{1,512})?$/.test(text))
+    throw Error("Invalid exact value");
+  const negative = text.startsWith("-");
+  const [whole, fraction = ""] = (negative ? text.slice(1) : text).split(".");
+  return {
+    n: BigInt(whole + fraction) * (negative ? -1n : 1n),
+    d: 10n ** BigInt(fraction.length),
+  };
+}
+function normal(a: Q): Q {
+  let x = a.n < 0n ? -a.n : a.n,
+    y = a.d < 0n ? -a.d : a.d;
+  while (y) {
+    const r = x % y;
+    x = y;
+    y = r;
+  }
+  const g = x || 1n;
+  return {
+    n: (a.n / g) * (a.d < 0n ? -1n : 1n),
+    d: (a.d < 0n ? -a.d : a.d) / g,
+  };
+}
+const add = (a: Q, b: Q): Q =>
+  normal({ n: a.n * b.d + b.n * a.d, d: a.d * b.d });
+const sub = (a: Q, b: Q): Q =>
+  normal({ n: a.n * b.d - b.n * a.d, d: a.d * b.d });
+const mul = (a: Q, b: Q): Q => normal({ n: a.n * b.n, d: a.d * b.d });
+const div = (a: Q, b: Q): Q => {
+  if (b.n === 0n) throw Error("Zero divisor");
+  return normal({ n: a.n * b.d, d: a.d * b.n });
+};
+const compare = (a: Q, b: Q) =>
+  a.n * b.d === b.n * a.d ? 0 : a.n * b.d < b.n * a.d ? -1 : 1;
+const min = (a: Q, b: Q) => (compare(a, b) <= 0 ? a : b);
+const trim = (s: string) =>
+  s.includes(".") ? s.replace(/0+$/, "").replace(/\.$/, "") : s;
+function exact(a: Q): string {
+  let d = a.d;
+  let twos = 0,
+    fives = 0;
+  while (d % 2n === 0n) {
+    d /= 2n;
+    twos++;
+  }
+  while (d % 5n === 0n) {
+    d /= 5n;
+    fives++;
+  }
+  if (d !== 1n) return rounded(a, 18);
+  const scale = Math.max(twos, fives);
+  const n = (a.n * 10n ** BigInt(scale)) / a.d;
+  const abs = (n < 0n ? -n : n).toString().padStart(scale + 1, "0");
+  return trim(
+    (n < 0n ? "-" : "") +
+      (scale ? abs.slice(0, -scale) + "." + abs.slice(-scale) : abs),
+  );
+}
+function rounded(a: Q, scale = 8, floor = false): string {
+  const negative = a.n < 0n;
+  const numerator = (negative ? -a.n : a.n) * 10n ** BigInt(scale);
+  const denominator = a.d < 0n ? -a.d : a.d;
+  let n = numerator / denominator;
+  const rest = numerator % denominator;
+  if (
+    !floor &&
+    (rest * 2n > denominator || (rest * 2n === denominator && n % 2n !== 0n))
+  )
+    n++;
+  const digits = n.toString().padStart(scale + 1, "0");
+  return trim(
+    (negative && n ? "-" : "") +
+      (scale ? digits.slice(0, -scale) + "." + digits.slice(-scale) : digits),
+  );
+}
+export function decimalAdd(a: string, b: string) {
+  return exact(add(parse(a), parse(b)));
+}
+export function decimalSubtract(a: string, b: string) {
+  return exact(sub(parse(a), parse(b)));
+}
+export function decimalProduct(a: string, b: string) {
+  return exact(mul(parse(a), parse(b)));
+}
+export function decimalCompare(a: string, b: string) {
+  return compare(parse(a), parse(b));
+}
+export function quantityFromQuote(
+  amount: string,
+  price: string,
+): string | null {
+  try {
+    const a = parse(amount),
+      p = parse(price);
+    if (
+      compare(a, zero) <= 0 ||
+      compare(p, zero) <= 0 ||
+      compare(p, parse("1")) >= 0
+    )
+      return null;
+    return rounded(div(a, p), 18, true);
+  } catch {
+    return null;
+  }
+}
+export function basisPoints(relative?: string): string | undefined {
+  try {
+    return relative === undefined
+      ? undefined
+      : exact(mul(parse(relative), parse("10000")));
+  } catch {
+    return;
+  }
+}
+export function ladder(levels: Level[], direction: "bid" | "ask") {
+  let quantity = zero,
+    notional = zero;
+  return [...levels]
+    .sort(
+      (a, b) =>
+        compare(parse(a.price), parse(b.price)) *
+        (direction === "bid" ? -1 : 1),
+    )
+    .map((level) => {
+      const p = parse(level.price),
+        q = parse(level.quantity);
+      if (compare(q, zero) < 0 || compare(p, zero) < 0)
+        throw Error("Invalid book level");
+      quantity = add(quantity, q);
+      notional = add(notional, mul(p, q));
+      return {
+        ...level,
+        cumulativeQuantity: exact(quantity),
+        cumulativeNotional: exact(notional),
+      };
+    });
+}
+export function bookAnalytics(book: Book) {
+  const bids = ladder(book.bids, "bid"),
+    asks = ladder(book.asks, "ask");
+  const bid = bids.at(-1)?.cumulativeQuantity || "0",
+    ask = asks.at(-1)?.cumulativeQuantity || "0";
+  const total = add(parse(bid), parse(ask));
+  const largest = [...bids, ...asks].reduce(
+    (a, b) => (compare(parse(b.quantity), a) > 0 ? parse(b.quantity) : a),
+    zero,
+  );
+  return {
+    bids,
+    asks,
+    bidQuantity: bid,
+    askQuantity: ask,
+    bidNotional: bids.at(-1)?.cumulativeNotional || "0",
+    askNotional: asks.at(-1)?.cumulativeNotional || "0",
+    imbalance: total.n
+      ? rounded(mul(div(sub(parse(bid), parse(ask)), total), parse("100")), 4)
+      : undefined,
+    concentration: total.n
+      ? rounded(mul(div(largest, total), parse("100")), 4)
+      : undefined,
+    crossed:
+      bids.length > 0 &&
+      asks.length > 0 &&
+      decimalCompare(bids[0].price, asks[0].price) > 0,
+  };
+}
+export function estimateFill(
+  book: Book,
+  direction: string,
+  quantity: string,
+  limit?: string,
+) {
+  try {
+    const requested = parse(quantity);
+    if (compare(requested, zero) <= 0 || !["buy", "sell"].includes(direction))
+      return null;
+    const analytics = bookAnalytics(book);
+    if (analytics.crossed) return null;
+    const levels = direction === "buy" ? analytics.asks : analytics.bids;
+    const maximum = limit ? parse(limit) : undefined;
+    if (
+      maximum &&
+      (compare(maximum, zero) <= 0 || compare(maximum, parse("1")) >= 0)
+    )
+      return null;
+    let remaining = requested,
+      filled = zero,
+      notional = zero;
+    for (const level of levels) {
+      const p = parse(level.price);
+      if (
+        maximum &&
+        (direction === "buy"
+          ? compare(p, maximum) > 0
+          : compare(p, maximum) < 0)
+      )
+        continue;
+      const taken = min(parse(level.quantity), remaining);
+      filled = add(filled, taken);
+      notional = add(notional, mul(taken, p));
+      remaining = sub(remaining, taken);
+      if (remaining.n === 0n) break;
+    }
+    const average = filled.n ? div(notional, filled) : undefined;
+    const best = levels[0] ? parse(levels[0].price) : undefined;
+    const slippage =
+      average && best?.n
+        ? mul(
+            div(
+              direction === "buy" ? sub(average, best) : sub(best, average),
+              best,
+            ),
+            parse("10000"),
+          )
+        : undefined;
+    return {
+      requested: exact(requested),
+      filled: exact(filled),
+      unfilled: exact(remaining),
+      notional: exact(notional),
+      vwap: average ? rounded(average, 18) : undefined,
+      slippageBps: slippage ? rounded(slippage, 4) : undefined,
+      partial: remaining.n !== 0n,
+      sourceTime: book.time,
+    };
+  } catch {
+    return null;
+  }
+}

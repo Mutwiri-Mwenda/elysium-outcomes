@@ -7,6 +7,8 @@ See the [combined integration report](docs/integration/track-a-track-b-track-c-r
 
 Live mode now streams HIP-4 books into market details automatically, including exact prices, indicative probability, depth, spread and freshness. Fixture mode remains historical. See the [Track D delivery and verification report](docs/integration/track-d-realtime-market-data.md) for the SSE contract, tests, screenshots and operating limits.
 
+Market details include native outcome candles where available, bounded recorded quote history, interactive probability charts, cumulative depth and exact offline order calculations. See the [historical data report](docs/integration/track-e-historical-market-data.md) and [trading terminal report](docs/integration/track-f-trading-terminal.md). To run alongside another checkout, use `API_PORT=8092 WEB_PORT=3103 ./scripts/start-local.sh upstream` and open http://127.0.0.1:3103. Recorded history starts with collection; fixture mode does not manufacture a price history.
+
 **The future is a market.**
 
 Kataret is the application brand. Elysium and Hyperliquid identify its underlying infrastructure and execution providers. The repository name `elysium-outcomes`, Go module path and existing technical identifiers remain unchanged. See the [product identity guide](docs/product/identity.md).

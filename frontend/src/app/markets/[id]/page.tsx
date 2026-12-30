@@ -1,9 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useMarketStream } from "@/lib/use-market-stream";
+import { ProbabilityChart } from "@/components/probability-chart";
+import { DepthAnalytics } from "@/components/depth-analytics";
+import { QuoteActivity } from "@/components/quote-activity";
+import { ladder, basisPoints, type Book } from "@/lib/terminal-math";
+import { nativeAsset } from "@/lib/native-order";
 import { probability } from "@/lib/market-stream";
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { ArrowLeft, ArrowUpRight, Clock3, BookOpen } from "lucide-react";
@@ -23,12 +28,23 @@ import {
   bookSchema,
   settlementSchema,
   title,
+  displaySide,
 } from "@/lib/api";
 export default function Detail() {
   const { id } = useParams<{ id: string }>();
   const { network } = useNetwork();
   const [side, setSide] = useState(0);
+  const [direction, setDirection] = useState("buy");
+  const [priceRequest, setPriceRequest] = useState<{
+    price: string;
+    revision: number;
+    identity: string;
+  }>();
   const wallet = useWallet();
+  useEffect(() => {
+    setPriceRequest(undefined);
+    setDirection("buy");
+  }, [network, id, side, wallet.owner, wallet.revision]);
   const [settleId, setSettleId] = useState(id);
   const [loadSettlement, setLoadSettlement] = useState(false);
   const markets = useQuery({
@@ -41,7 +57,7 @@ export default function Detail() {
     network,
     id,
     side,
-    markets.data?.mode === "upstream",
+    markets.data?.mode === "upstream" && !!market,
   );
   const book = useQuery({
     queryKey: ["book", network, id, side],
@@ -74,11 +90,26 @@ export default function Detail() {
     : markets.data?.mode === "fixture"
       ? "Historical snapshot"
       : `REST snapshot · ${live.state}`;
+  const draftIdentity = `${network}:${id}:${side}:${wallet.owner}:${wallet.revision}`;
+  const bookRows = (rows: NonNullable<typeof b>["bids"], bid: boolean) => {
+    try {
+      return ladder(rows, bid ? "bid" : "ask");
+    } catch {
+      return rows.map((r) => ({
+        ...r,
+        cumulativeQuantity: "Unavailable",
+        cumulativeNotional: "Unavailable",
+      }));
+    }
+  };
   return (
-    <div className="workspace detail">
+    <div className="workspace detail terminal">
       <Link className="back" href="/markets">
         <ArrowLeft size={15} /> All markets
       </Link>
+      <a className="terminal-quicktrade" href="#trade-ticket">
+        Prepare an order ↗
+      </a>
       {markets.isLoading ? (
         <Loading />
       ) : markets.error ? (
@@ -90,6 +121,16 @@ export default function Detail() {
             This outcome is absent from the selected metadata capture.
             Historical reports may still exist.
           </p>
+          {/^(0|[1-9]\d{0,18})$/.test(id) && (
+            <ProbabilityChart
+              key={`${network}:${id}:unavailable`}
+              network={network}
+              outcome={id}
+              side={0}
+              label={`Outcome ${id} · side 0 (definition unavailable)`}
+              state="unavailable"
+            />
+          )}
         </div>
       ) : (
         <>
@@ -108,8 +149,40 @@ export default function Detail() {
                 : "Observed definition"}
             </span>
           </div>
+          <div className="terminal-statusline">
+            <span>{network}</span>
+            <span>
+              Market status:{" "}
+              {settlement.data?.data?.id === id
+                ? "HTTP-reported settlement"
+                : "Definition observed"}
+            </span>
+            <span>Resolution deadline: Not reported</span>
+            <span>24h volume: Unavailable</span>
+            <span>Open interest: Unavailable</span>
+          </div>
           <div className="detail-layout">
-            <section>
+            <section className="terminal-main">
+              <ProbabilityChart
+                key={`${network}:${id}:${side}`}
+                network={network}
+                outcome={id}
+                side={side}
+                label={displaySide(market, market.sides[side])}
+                event={live.event}
+                state={live.state}
+                related={markets.data?.data
+                  .filter(
+                    (m) =>
+                      m.id !== id &&
+                      m.groups.some((g) => market.groups.includes(g)),
+                  )
+                  .map((m) => ({
+                    id: m.id,
+                    label: title(m) + " · " + m.sides[0],
+                  }))}
+              />
+
               <div className="panel">
                 <div className="panel-heading">
                   <h2>Order book</h2>
@@ -128,7 +201,7 @@ export default function Detail() {
                       aria-pressed={side === i}
                       onClick={() => setSide(i)}
                     >
-                      {label}
+                      {displaySide(market, label)}
                       <span>Side {i}</span>
                     </button>
                   ))}
@@ -160,7 +233,10 @@ export default function Detail() {
                       {[
                         ["Best bid", b.bestBid],
                         ["Best ask", b.bestAsk],
-                        ["Midpoint", b.midpoint],
+                        [
+                          "Midpoint",
+                          b.bookState === "crossed" ? undefined : b.midpoint,
+                        ],
                         [
                           "Implied probability",
                           b.bookState === "crossed"
@@ -197,7 +273,12 @@ export default function Detail() {
                       </span>
                       <span>
                         Relative spread{" "}
-                        <b>{b.relativeSpread ?? "Unavailable"}</b>
+                        <b>{b.relativeSpread ?? "Unavailable"}</b>{" "}
+                        <span>
+                          {basisPoints(b.relativeSpread)
+                            ? `(${basisPoints(b.relativeSpread)} bps)`
+                            : ""}
+                        </span>
                         <Help>
                           Spread divided by midpoint, rounded half-even to six
                           fractional digits.
@@ -221,24 +302,47 @@ export default function Detail() {
                                   <th>Price</th>
                                   <th>Quantity</th>
                                   <th>Orders</th>
+                                  <th>Cumulative</th>
                                 </tr>
                               </thead>
                               <tbody>
-                                {(rows as NonNullable<typeof b>["bids"]).map(
-                                  (r, i) => (
-                                    <tr key={i}>
-                                      <td
-                                        className={
-                                          label === "Bids" ? "bid" : "ask"
+                                {bookRows(
+                                  rows as NonNullable<typeof b>["bids"],
+                                  label === "Bids",
+                                ).map((r, i) => (
+                                  <tr key={i}>
+                                    <td
+                                      className={
+                                        label === "Bids" ? "bid" : "ask"
+                                      }
+                                    >
+                                      <button
+                                        className="book-price"
+                                        aria-label={`Use ${label === "Bids" ? "bid" : "ask"} price ${r.price}`}
+                                        onClick={() =>
+                                          setPriceRequest({
+                                            price: r.price,
+                                            revision: Date.now(),
+                                            identity: draftIdentity,
+                                          })
                                         }
                                       >
                                         {r.price}
-                                      </td>
-                                      <td>{r.quantity}</td>
-                                      <td>{r.orders}</td>
-                                    </tr>
-                                  ),
-                                )}
+                                      </button>
+                                    </td>
+                                    <td>{r.quantity}</td>
+                                    <td>{r.orders}</td>
+                                    <td className="cumulative-cell">
+                                      <span
+                                        className="depth-bar"
+                                        style={{
+                                          width: `${Math.min(100, (Number(r.cumulativeQuantity) / Math.max(1, Number(bookRows(rows as NonNullable<typeof b>["bids"], label === "Bids").at(-1)?.cumulativeQuantity || 1))) * 100)}%`,
+                                        }}
+                                      />
+                                      {r.cumulativeQuantity}
+                                    </td>
+                                  </tr>
+                                ))}
                               </tbody>
                             </table>
                             {rows.length === 0 && (
@@ -274,11 +378,51 @@ export default function Detail() {
                   book.data && <Provenance {...book.data} />
                 )}
               </div>
+              <DepthAnalytics
+                key={`${network}:${id}:${side}`}
+                book={b as Book | undefined}
+                direction={direction}
+                quote={market.quote || "quote units"}
+              />
+              <QuoteActivity
+                key={`${network}:${id}:${side}`}
+                book={b as Book | undefined}
+                mode={markets.data?.mode}
+              />
               <div className="panel metadata">
-                <h2>Market definition</h2>
-                <p className="raw-description">
-                  {market.description || "No description reported."}
-                </p>
+                <h2>Market rules &amp; resolution</h2>
+                <p>{title(market)}</p>
+                <dl className="market-rule-fields">
+                  {market.description
+                    .split("|")
+                    .filter(Boolean)
+                    .map((field, i) => {
+                      const split = field.indexOf(":");
+                      const key =
+                        split < 0 ? "Description" : field.slice(0, split);
+                      const value = split < 0 ? field : field.slice(split + 1);
+                      const labels: Record<string, string> = {
+                        perp: "Reference asset",
+                        threshold: "Reported threshold",
+                        priceDescription: "Reference price",
+                        time: "Reported template time",
+                        seconds: "Reported sampling window",
+                        participant: "Participant",
+                      };
+                      return (
+                        <div key={i}>
+                          <dt>{labels[key] || key}</dt>
+                          <dd>{value || "Not reported"}</dd>
+                        </div>
+                      );
+                    })}
+                </dl>
+                <details>
+                  <summary>Original definition text</summary>
+                  <p className="raw-description">
+                    {market.description || "No description reported."}
+                  </p>
+                </details>
                 <dl>
                   <div>
                     <dt>Quote asset</dt>
@@ -299,24 +443,51 @@ export default function Detail() {
                     </dd>
                   </div>
                 </dl>
+                <details>
+                  <summary>Native identity &amp; data provenance</summary>
+                  <dl>
+                    {[
+                      ["Native outcome", id],
+                      ["Selected side", `${side} · ${market.sides[side]}`],
+                      ["Side encoding", `${BigInt(id) * 10n + BigInt(side)}`],
+                      [
+                        "HyperCore asset",
+                        nativeAsset(id, side) || "Unavailable",
+                      ],
+                      ["Quote asset", market.quote || "Not reported"],
+                      ["Data provider", "Hyperliquid"],
+                      ["Execution provider", "Hyperliquid fallback"],
+                      ["Source timestamp", b?.time || "Unavailable"],
+                    ].map(([name, value]) => (
+                      <div key={name}>
+                        <dt>{name}</dt>
+                        <dd>{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </details>
+                {market.groups.length > 0 && (
+                  <nav aria-label="Related question outcomes">
+                    <h3>Related definitions</h3>
+                    {markets.data?.data
+                      .filter(
+                        (m) =>
+                          m.id !== id &&
+                          m.groups.some((g) => market.groups.includes(g)),
+                      )
+                      .slice(0, 8)
+                      .map((m) => (
+                        <Link
+                          key={m.id}
+                          className="text-link"
+                          href={`/markets/${m.id}`}
+                        >
+                          {title(m)}
+                        </Link>
+                      ))}
+                  </nav>
+                )}
               </div>
-            </section>
-            <aside>
-              <div className="execution-panel">
-                <span className="eyebrow">YOUR ORDER</span>
-                <h2>Choose your outcome.</h2>
-                <button disabled className="button primary">
-                  Trading unavailable <ArrowUpRight size={17} />
-                </button>
-                <ExecutionAvailability />
-              </div>
-              <OrderDraft
-                key={`${network}:${id}:${side}:${wallet.owner}:${wallet.revision}`}
-                network={network}
-                outcome={id}
-                side={side}
-                label={market.sides[side]}
-              />
               <div className="panel settlement">
                 <div className="panel-heading">
                   <h2>Settlement report</h2>
@@ -379,9 +550,58 @@ export default function Detail() {
                   </div>
                 ) : null}
               </div>
-              <div className="chart-placeholder">
-                <span>Price history</span>
-                <p>Awaiting a verified history source.</p>
+            </section>
+            <aside
+              className="terminal-sidebar"
+              id="trade-ticket"
+              aria-label="Order entry"
+              tabIndex={-1}
+            >
+              <div className="terminal-order-heading">
+                <span className="eyebrow">YOUR ORDER</span>
+                <h2>Limit order</h2>
+                <div
+                  className="side-tabs"
+                  role="group"
+                  aria-label="Order outcome"
+                >
+                  {market.sides.map((label, i) => (
+                    <button
+                      key={i}
+                      aria-pressed={side === i}
+                      onClick={() => setSide(i)}
+                    >
+                      {displaySide(market, label)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <OrderDraft
+                key={`${network}:${id}:${side}:${wallet.owner}:${wallet.revision}`}
+                network={network}
+                outcome={id}
+                side={side}
+                label={displaySide(market, market.sides[side])}
+                quoteAsset={market.quote || undefined}
+                book={b as Book | undefined}
+                freshness={bookLabel}
+                settlementFraction={
+                  settlement.data?.data?.id === id
+                    ? side === 0
+                      ? settlement.data.data.fraction
+                      : settlement.data.data.complement
+                    : undefined
+                }
+                onDirectionChange={setDirection}
+                priceRequest={
+                  priceRequest?.identity === draftIdentity
+                    ? priceRequest
+                    : undefined
+                }
+              />
+
+              <div className="panel terminal-availability">
+                <ExecutionAvailability />
               </div>
             </aside>
           </div>

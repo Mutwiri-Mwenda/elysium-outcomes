@@ -9,7 +9,7 @@ await p.getByRole("link", { name: /#62958/ }).waitFor();
 await p.getByLabel("Card view").click();
 await p.getByRole("link", { name: /#62958/ }).click();
 await p.getByText("0.548685", { exact: true }).waitFor();
-await p.getByRole("button", { name: "template:No Side 1" }).click();
+await p.getByRole("button", { name: "No Side 1" }).click();
 await p.getByText("0.452995", { exact: true }).waitFor();
 await p.getByText("Load historical example").click();
 await p.getByText("Reported fraction 1.0").waitFor();

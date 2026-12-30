@@ -1,0 +1,85 @@
+{
+  "verified": true,
+  "source": "actual Hyperliquid testnet public observations",
+  "network": "testnet",
+  "outcome": "11074",
+  "side": "0",
+  "coin": "#110740",
+  "observations": [
+    {
+      "time": "1797599612020",
+      "receivedAt": "2026-12-18T13:13:32.459156Z",
+      "bestBid": "0.53",
+      "bestAsk": null,
+      "bidDepth": "82",
+      "connectionGeneration": "1",
+      "interestGeneration": "1"
+    },
+    {
+      "time": "1797599612020",
+      "receivedAt": "2026-12-18T13:13:32.459156Z",
+      "bestBid": "0.53",
+      "bestAsk": null,
+      "bidDepth": "82",
+      "connectionGeneration": "1",
+      "interestGeneration": "1"
+    },
+    {
+      "time": "1797599612020",
+      "receivedAt": "2026-12-18T13:13:32.459156Z",
+      "bestBid": "0.53",
+      "bestAsk": null,
+      "bidDepth": "82",
+      "connectionGeneration": "1",
+      "interestGeneration": "1"
+    },
+    {
+      "time": "1797599612020",
+      "receivedAt": "2026-12-18T13:13:32.459156Z",
+      "bestBid": "0.53",
+      "bestAsk": null,
+      "bidDepth": "82",
+      "connectionGeneration": "1",
+      "interestGeneration": "1"
+    },
+    {
+      "time": "1797599612020",
+      "receivedAt": "2026-12-18T13:13:32.459156Z",
+      "bestBid": "0.53",
+      "bestAsk": null,
+      "bidDepth": "82",
+      "connectionGeneration": "1",
+      "interestGeneration": "1"
+    },
+    {
+      "time": "1797599616726",
+      "receivedAt": "2026-12-18T13:13:37.001102Z",
+      "bestBid": "0.53",
+      "bestAsk": null,
+      "bidDepth": "82",
+      "connectionGeneration": "1",
+      "interestGeneration": "1"
+    },
+    {
+      "time": "1797599616726",
+      "receivedAt": "2026-12-18T13:13:37.001102Z",
+      "bestBid": "0.53",
+      "bestAsk": null,
+      "bidDepth": "82",
+      "connectionGeneration": "1",
+      "interestGeneration": "1"
+    }
+  ],
+  "distinctSourceTimestamps": [
+    "1797599612020",
+    "1797599616726"
+  ],
+  "distinctPrices": [
+    "[\"0.53\",null]"
+  ],
+  "twoTabsSharedIdentity": true,
+  "remainingTabUpdatedAfterOtherClosed": true,
+  "pageErrors": [],
+  "financialApiWrites": [],
+  "actualPriceMovementObserved": false
+}

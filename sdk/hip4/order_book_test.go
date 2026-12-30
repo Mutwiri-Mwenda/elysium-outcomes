@@ -37,7 +37,18 @@ func marketReadClient(t *testing.T, network Network, operation, key string, valu
 		_, _ = w.Write(body)
 	}))
 	t.Cleanup(server.Close)
-	client, err := NewClient(Config{Network: network, BaseURL: server.URL})
+	config := Config{Network: network, BaseURL: server.URL}
+	if operation == OperationUserRole {
+		policy := DefaultRateLimitConfig()
+		policy.WeightPerMinute = 940
+		policy.BurstWeight = 60
+		limiter, err := NewRateLimiter(policy)
+		if err != nil {
+			t.Fatal(err)
+		}
+		config.RateLimiter = limiter
+	}
+	client, err := NewClient(config)
 	if err != nil {
 		t.Fatal(err)
 	}

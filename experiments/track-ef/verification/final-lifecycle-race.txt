@@ -1,0 +1,2 @@
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/internal/markethistory	1.778s
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/cmd/outcomes-api	(cached)
