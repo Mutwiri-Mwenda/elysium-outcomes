@@ -296,6 +296,10 @@ func TestCancelledUnknownAndMismatchedReconciliation(t *testing.T) {
 	if _, e = a.Reconcile(context.Background(), rd, r.Intent.Binding.ClientOrderID, clock()); !errors.Is(e, ErrAuthorization) {
 		t.Fatal(e)
 	}
+	rd.result = status(t, "rejected", "15")
+	if prior, err := a.Reconcile(context.Background(), rd, r.Intent.Binding.ClientOrderID, clock()); !errors.Is(err, ErrResponse) || prior.State != execution.Unknown {
+		t.Fatal("contradictory rejection resolved an unknown order", prior, err)
+	}
 	rd.result = status(t, "futureCanceled", "15")
 	r, e = a.Reconcile(context.Background(), rd, r.Intent.Binding.ClientOrderID, clock())
 	if !errors.Is(e, ErrUnknown) || r.State != execution.Unknown {
@@ -492,6 +496,11 @@ func TestFillWindowAndFeePreparation(t *testing.T) {
 	if e != nil || total != "2" {
 		t.Fatal(total, e)
 	}
+	foreign := r
+	foreign.Intent.Binding.Provider = "elysium"
+	if _, err := MatchFills(foreign, hip4.Testnet, hip4.Address(r.Intent.Binding.Owner), []hip4.NativeFill{fill}); !errors.Is(err, ErrAuthorization) {
+		t.Fatal("foreign provider accepted")
+	}
 	altered := fill
 	altered.Quantity = "3"
 	if _, e = MatchFills(r, hip4.Testnet, hip4.Address(r.Intent.Binding.Owner), []hip4.NativeFill{fill, altered}); e == nil {
@@ -562,4 +571,12 @@ func FuzzNativeResponse(f *testing.F) {
 			}
 		}
 	})
+}
+
+func TestJournalTransportIsolation(t *testing.T) {
+	for _, a := range []*Adapter{{}, {fixture: true}, {liveTestnet: true}, {fixture: true, liveTestnet: true}} {
+		if a.acceptsMode("testnet_native") != (a.liveTestnet && !a.fixture) || a.acceptsMode("offline_native") != (a.fixture && !a.liveTestnet) || a.acceptsMode("") {
+			t.Fatal("mode isolation")
+		}
+	}
 }

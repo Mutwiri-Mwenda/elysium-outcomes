@@ -27,7 +27,7 @@ func (a *Adapter) Reconcile(ctx context.Context, reader StatusReader, id string,
 	if e != nil {
 		return r, e
 	}
-	if (r.Mode == "testnet_native") != a.liveTestnet || (r.Mode != "offline_native" && r.Mode != "testnet_native") || r.Intent.Binding.Provider != "hyperliquid" || reader.Network() != r.Intent.Binding.Network {
+	if !a.acceptsMode(r.Mode) || r.Intent.Binding.Provider != "hyperliquid" || reader.Network() != r.Intent.Binding.Network {
 		return r, ErrAuthorization
 	}
 	switch r.State {
@@ -96,6 +96,11 @@ func (a *Adapter) Reconcile(ctx context.Context, reader StatusReader, id string,
 	case "canceled", "scheduledCancel", "marginCanceled", "vaultWithdrawalCanceled", "openInterestCapCanceled", "selfTradeCanceled", "reduceOnlyCanceled", "siblingFilledCanceled", "delistedCanceled", "liquidatedCanceled":
 		event.State = execution.Cancelled
 	case "rejected", "tickRejected", "minTradeNtlRejected", "perpMarginRejected", "reduceOnlyRejected", "badAloPxRejected", "iocCancelRejected", "badTriggerPxRejected", "marketOrderNoLiquidityRejected", "positionIncreaseAtOpenInterestCapRejected", "positionFlipAtOpenInterestCapRejected", "tooAggressiveAtOpenInterestCapRejected", "openInterestIncreaseRejected", "insufficientSpotBalanceRejected", "oracleRejected", "perpMaxPositionRejected":
+		// A rejection cannot erase an apparent fill. Preserve the journal
+		// until the original venue provides consistent evidence.
+		if cmp, err := cumulative.Cmp("0"); err != nil || cmp != 0 {
+			return r, ErrResponse
+		}
 		event.State = execution.Rejected
 		event.OrderID = ""
 		event.Filled = "0"
@@ -113,14 +118,17 @@ func (a *Adapter) Reconcile(ctx context.Context, reader StatusReader, id string,
 // Missing fills never establish zero execution or complete historical coverage.
 // Trade IDs are deduplicated by owner-scoped oid/tid; conflicting duplicates fail.
 func MatchFills(r execution.Record, network hip4.Network, owner hip4.Address, rows []hip4.NativeFill) (hip4.Decimal, error) {
-	if (r.Mode != "offline_native" && r.Mode != "testnet_native") || network != r.Intent.Binding.Network || string(owner) != r.Intent.Binding.Owner || r.OrderID == "" {
+	if (r.Mode != "offline_native" && r.Mode != "testnet_native") || r.Intent.Binding.Provider != "hyperliquid" || (r.Intent.Direction != "buy" && r.Intent.Direction != "sell") || network != r.Intent.Binding.Network || string(owner) != r.Intent.Binding.Owner || r.OrderID == "" {
 		return "", ErrAuthorization
 	}
 	oid, e := strconv.ParseUint(r.OrderID, 10, 64)
-	if e != nil {
+	if e != nil || oid == 0 || strconv.FormatUint(oid, 10) != r.OrderID {
 		return "", ErrAuthorization
 	}
-	outcome, _ := strconv.ParseUint(r.Intent.Binding.OutcomeID, 10, 64)
+	outcome, err := strconv.ParseUint(r.Intent.Binding.OutcomeID, 10, 64)
+	if err != nil {
+		return "", ErrAuthorization
+	}
 	enc, e := hip4.EncodeOutcome(hip4.OutcomeID(outcome), hip4.SideIndex(r.Intent.Binding.Side))
 	if e != nil {
 		return "", ErrAuthorization
