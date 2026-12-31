@@ -32,6 +32,7 @@ export function OrderDraft({
   settlementFraction,
   quoteAsset,
   settled,
+  grouped,
 }: {
   network: string;
   outcome: string;
@@ -44,6 +45,7 @@ export function OrderDraft({
   settlementFraction?: string;
   quoteAsset?: string;
   settled: boolean;
+  grouped: boolean;
 }) {
   const [direction, setDirection] = useState("buy");
   const [price, setPrice] = useState("");
@@ -56,13 +58,16 @@ export function OrderDraft({
       : rawQuantity;
   const [capital, setCapital] = useState("");
   const [percent, setPercent] = useState("");
-  const [fraction, setFraction] = useState("0.5");
+  const [fraction, setFraction] = useState(grouped ? "1" : "0.5");
   const size = riskSize(capital, percent, price);
-  const payout = scenario(
-    side === 0 ? quantity : "0",
-    side === 1 ? quantity : "0",
-    fraction,
-  );
+  const payout =
+    grouped && !["0", "1"].includes(fraction)
+      ? undefined
+      : scenario(
+          side === 0 ? quantity : "0",
+          side === 1 ? quantity : "0",
+          fraction,
+        );
   const units = outcomeUnits(network, outcome, quantity);
   const [tif, setTif] = useState("Alo");
   const wallet = useWallet();
@@ -282,7 +287,7 @@ export function OrderDraft({
           </>
         )}
         <label>
-          Side 0 payout fraction
+          Side 0 payout fraction{grouped && " (question outcome · 0 or 1 only)"}
           <input
             inputMode="decimal"
             maxLength={34}
@@ -292,7 +297,10 @@ export function OrderDraft({
         </label>
         <p>
           Hypothetical settlement for the full quantity ·{" "}
-          {payout ?? "Enter a positive quantity and a fraction from 0 to 1"}
+          {payout ??
+            (grouped
+              ? "Enter a positive quantity and 0 or 1"
+              : "Enter a positive quantity and a fraction from 0 to 1")}
         </p>
         {payout && estimate && (
           <p>
