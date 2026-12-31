@@ -120,10 +120,13 @@ export default function Detail() {
   const native =
     book.data?.provenance?.provider === "elysium" ? book.data : undefined;
   const b = live.event?.data ?? book.data?.data;
-  const settled =
-    currentSettlement.data?.data?.id === id ||
-    market?.status === "reported-settled" ||
-    settlement.data?.data?.id === id;
+  const report =
+    currentSettlement.data?.data?.id === id
+      ? currentSettlement.data
+      : settlement.data?.data?.id === id
+        ? settlement.data
+        : undefined;
+  const settled = !!report || market?.status === "reported-settled";
   const fresh =
     live.state === "live" && !!live.event?.fresh && !!live.event.data;
   const warning = b ? midpointWarning(b, fresh && !settled) : undefined;
@@ -194,12 +197,16 @@ export default function Detail() {
             </span>
           </div>
           <div className="terminal-statusline">
-            <Watchlist markets={[market]} selection={{id, side}} live={upstream} />
+            <Watchlist
+              markets={[market]}
+              selection={{ id, side }}
+              live={upstream}
+            />
             <span>{network}</span>
             <span>
               Market status:{" "}
               {settled
-                ? currentSettlement.data?.provenance?.provider === "elysium"
+                ? report?.provenance?.provider === "elysium"
                   ? "Elysium settlement observed"
                   : "HTTP-reported settlement"
                 : fresh && b?.bookState !== "empty"
@@ -659,6 +666,10 @@ export default function Detail() {
                           </>
                         )}
                         <p>{settlement.data.data.details}</p>
+                        <p>
+                          HIP-4 settlement converts shares automatically. This
+                          report cannot confirm an account credit.
+                        </p>
                         <span className="small-note">
                           {settlement.data.provenance?.provider === "elysium"
                             ? `Elysium · sequencer pin ${settlement.data.provenance.snapshot?.coreHeight} · ${settlement.data.provenance.sourceTimestamp} ms`
@@ -711,15 +722,14 @@ export default function Detail() {
                 side={side}
                 label={displaySide(market, market.sides[side])}
                 settled={settled}
+                grouped={
+                  market.questions.length > 0 || market.groups.length > 0
+                }
                 quoteAsset={market.quote || undefined}
                 book={b as Book | undefined}
                 freshness={bookLabel}
                 settlementFraction={
-                  settlement.data?.data?.id === id
-                    ? side === 0
-                      ? settlement.data.data.fraction
-                      : settlement.data.data.complement
-                    : undefined
+                  side === 0 ? report?.data?.fraction : report?.data?.complement
                 }
                 onDirectionChange={setDirection}
                 priceRequest={

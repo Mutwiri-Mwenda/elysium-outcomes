@@ -86,6 +86,11 @@ func (a api) servePreview(ctx context.Context, w http.ResponseWriter, p []string
 				if status.Payout == nil {
 					return false
 				}
+				low, loErr := status.Payout.Cmp("0")
+				high, hiErr := status.Payout.Cmp("1")
+				if loErr != nil || hiErr != nil || low < 0 || high > 0 || (status.Question != nil && low != 0 && high != 0) {
+					return false
+				}
 				complement, e := h.Decimal("1").Sub(*status.Payout)
 				if e != nil {
 					return false

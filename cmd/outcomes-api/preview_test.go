@@ -48,6 +48,18 @@ func (f *fakePreview) L2Book(context.Context, h.OutcomeEncoding) (elysium.Book, 
 
 func (f *fakePreview) OutcomeStatus(context.Context, h.OutcomeID) (elysium.Status, elysium.Snapshot, error) {
 	p := h.Decimal("0.5")
+	switch f.mode {
+	case "active":
+		return elysium.Status{Code: 1}, f.snapshot(), nil
+	case "scalar":
+		return elysium.Status{Code: 2, Payout: &p}, f.snapshot(), nil
+	case "outside":
+		p = "1.01"
+		return elysium.Status{Code: 2, Payout: &p}, f.snapshot(), nil
+	case "question":
+		q := uint32(1)
+		return elysium.Status{Code: 2, Payout: &p, Question: &q}, f.snapshot(), nil
+	}
 	return elysium.Status{Code: 3, Payout: &p}, f.snapshot(), nil
 }
 
@@ -120,6 +132,29 @@ func TestWholeProviderFallback(t *testing.T) {
 		} else {
 			if (mode == "fixture" || mode == "mainnet") != (f.calls == 0) || env.Provenance.Provider != "hyperliquid" || env.Provenance.Snapshot != nil || env.Provenance.FallbackReason == "" || strings.Contains(data, "spotPx") || !strings.Contains(data, `"bestBid":"0.1"`) {
 				t.Fatal(mode, w.Body)
+			}
+		}
+	}
+}
+
+func TestSettlementPreviewBoundaries(t *testing.T) {
+	for _, mode := range []string{"active", "scalar", "outside", "question"} {
+		w := httptest.NewRecorder()
+		a := api{preview: &fakePreview{mode: mode}}
+		ok := a.servePreview(context.Background(), w, []string{"api", "markets", "1", "settlement"}, "settlementReporting")
+		body := w.Body.String()
+		switch mode {
+		case "active":
+			if !ok || !strings.Contains(body, `"data":null`) || !strings.Contains(body, `"outcomeStatus":1`) {
+				t.Fatal(body)
+			}
+		case "scalar":
+			if !ok || !strings.Contains(body, `"fraction":"0.5"`) || !strings.Contains(body, `"complement":"0.5"`) {
+				t.Fatal(body)
+			}
+		default:
+			if ok || body != "" {
+				t.Fatal("invalid native report leaked", body)
 			}
 		}
 	}
