@@ -27,7 +27,7 @@ type Snapshot struct {
 
 func (s Snapshot) Fresh(now time.Time) bool {
 	ms := now.UnixMilli()
-	return s.Height > 0 && s.TimeMS > 0 && ms > 0 && s.TimeMS <= uint64(ms) && uint64(ms)-s.TimeMS < 2000 && s.AgeMS < 2000
+	return !s.ObservedAt.IsZero() && !s.ObservedAt.After(now) && now.Sub(s.ObservedAt) < 2*time.Second && s.Height > 0 && s.TimeMS > 0 && ms > 0 && s.TimeMS <= uint64(ms) && uint64(ms)-s.TimeMS < 2000 && s.AgeMS < 2000
 }
 
 type call struct {

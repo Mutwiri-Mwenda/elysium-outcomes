@@ -24,7 +24,14 @@ func (f *fakePreview) snapshot() elysium.Snapshot {
 	if f.mode == "stale" {
 		now = now.Add(-3 * time.Second)
 	}
-	return elysium.Snapshot{Height: 123, TimeMS: uint64(now.UnixMilli()), ObservedAt: now}
+	receipt := now
+	if f.mode == "futureReceipt" {
+		receipt = now.Add(time.Hour)
+	}
+	if f.mode == "oldReceipt" {
+		receipt = now.Add(-time.Hour)
+	}
+	return elysium.Snapshot{Height: 123, TimeMS: uint64(now.UnixMilli()), ObservedAt: receipt}
 }
 
 func (f *fakePreview) L2Book(context.Context, h.OutcomeEncoding) (elysium.Book, elysium.Snapshot, error) {
@@ -66,7 +73,7 @@ func TestWholeProviderFallback(t *testing.T) {
 		w.Write([]byte(`{"coin":"#10","time":99,"levels":[[{"px":"0.1","sz":"9","n":1}],[{"px":"0.2","sz":"7","n":1}]]}`))
 	}))
 	defer srv.Close()
-	for _, mode := range []string{"native", "stale", "invalid", "unavailable", "fixture", "mainnet", "status", "balance"} {
+	for _, mode := range []string{"native", "stale", "oldReceipt", "futureReceipt", "invalid", "unavailable", "fixture", "mainnet", "status", "balance"} {
 		n := h.Testnet
 		if mode == "mainnet" {
 			n = h.Mainnet

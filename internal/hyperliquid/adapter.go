@@ -129,10 +129,10 @@ func (a *Adapter) Submit(ctx context.Context, p Prepared, s Signature, now time.
 	if e != nil {
 		return execution.Record{}, e
 	}
-	if (r.Mode != "offline_native" && !(a.liveTestnet && r.Mode == "testnet_native")) || r.Intent != i {
+	if !a.acceptsMode(r.Mode) || r.Intent != i {
 		return r, ErrAuthorization
 	}
-	if a.liveTestnet && (r.Mode != "testnet_native" || r.Intent.Native != nativeCommitment(p)) {
+	if a.liveTestnet && (r.Intent.Native != nativeCommitment(p)) {
 		return r, ErrAuthorization
 	}
 	if r.State == execution.Draft {
@@ -174,7 +174,7 @@ func (a *Adapter) Cancel(ctx context.Context, p Prepared, s Signature, now time.
 	original := r.Intent
 	original.Native = execution.NativeAuthorization{}
 	original.ExpiresAt = p.intent.ExpiresAt
-	if (r.Mode != "offline_native" && !(a.liveTestnet && r.Mode == "testnet_native")) || original != p.intent || (p.cancelID != "" && p.cancelID != r.OrderID) {
+	if !a.acceptsMode(r.Mode) || original != p.intent || (p.cancelID != "" && p.cancelID != r.OrderID) {
 		return r, ErrAuthorization
 	}
 	auth := nativeCommitment(p)
@@ -434,4 +434,12 @@ func (a *Adapter) authorizationPrefix() string {
 		return "testnet:verified:"
 	}
 	return "offline:verified:"
+}
+
+// Never dispatch or reconcile a journal record through a different transport.
+func (a *Adapter) acceptsMode(mode string) bool {
+	if a.liveTestnet {
+		return !a.fixture && mode == "testnet_native"
+	}
+	return a.fixture && mode == "offline_native"
 }
