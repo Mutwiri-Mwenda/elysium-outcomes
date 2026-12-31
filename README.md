@@ -31,6 +31,15 @@ Upstream mode needs network access. Select mainnet or testnet in the header. The
 | [Portfolio](http://127.0.0.1:3106/portfolio) | Enter a public address or select a connected wallet. Inspect balances, open orders, recent fills, exposure, concentration, depth-limited proceeds and payout scenarios. Local session orders are scoped to the connected owner and network. |
 | [Protocol status](http://127.0.0.1:3106/protocol-status) | Check operation-level availability, network, evidence and provider routing. The local testnet review flow is closed by default. |
 
+Use **Watch side** on a market to compare up to four sides on Markets.
+Thresholds stay in browser storage by network and connected address or guest.
+Anyone with access to the browser profile can read them. Alerts require an
+open overview and a fresh, consistent two-sided stream. Under **Size &
+settlement scenarios**, size whole shares against a buy budget, inspect
+hypothetical payouts and preview testnet split or merge amounts offline.
+
+See the [three-minute walkthrough and release gates](docs/product/track-q-demo.md).
+
 ### Reading the numbers
 
 - A midpoint is an indicative price. Recorded quotes, executed trades and reported settlements are distinct observations. Check source and age before comparing them. Quote history begins when collection starts. Scanner coverage is bounded and gaps remain visible.
