@@ -186,3 +186,43 @@ func TestRetentionAndNonceExpiry(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestRefuseUnsafeRestore(t *testing.T) {
+	for _, damage := range []string{"missing source", "missing replay state", "empty file", "shared permissions", "blank token"} {
+		t.Run(damage, func(t *testing.T) {
+			dir := t.TempDir()
+			r := fixture(t, dir)
+			if err := r.db.Update(func(tx *bolt.Tx) error {
+				switch damage {
+				case "missing source":
+					return tx.Bucket(metadata).Delete([]byte("source"))
+				case "missing replay state":
+					return tx.DeleteBucket(nonces)
+				}
+				return nil
+			}); err != nil {
+				t.Fatal(err)
+			}
+			if err := r.db.Close(); err != nil {
+				t.Fatal(err)
+			}
+			token := secret
+			switch damage {
+			case "empty file":
+				if err := os.Truncate(dir+"/index.db", 0); err != nil {
+					t.Fatal(err)
+				}
+			case "shared permissions":
+				if err := os.Chmod(dir+"/index.db", 0644); err != nil {
+					t.Fatal(err)
+				}
+			case "blank token":
+				token = " "
+			}
+			if reopened, err := openIndex(dir, "fixture", token); err == nil {
+				reopened.db.Close()
+				t.Fatal("unsafe startup")
+			}
+		})
+	}
+}
