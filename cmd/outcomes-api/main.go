@@ -20,25 +20,41 @@ import (
 	"time"
 
 	"github.com/Mutwiri-Mwenda/elysium-outcomes/internal/capabilities"
+	"github.com/Mutwiri-Mwenda/elysium-outcomes/internal/elysium"
 	"github.com/Mutwiri-Mwenda/elysium-outcomes/internal/execution"
 	"github.com/Mutwiri-Mwenda/elysium-outcomes/internal/hyperliquid"
+	"github.com/Mutwiri-Mwenda/elysium-outcomes/internal/markethistory"
 	"github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4"
 )
 
 type market struct {
-	ID          string                   `json:"id"`
-	Name        string                   `json:"name"`
-	Description string                   `json:"description"`
-	Sides       []string                 `json:"sides"`
-	Quote       hip4.Optional[hip4.Coin] `json:"quote,omitzero"`
-	Groups      []string                 `json:"groups"`
-	Category    string                   `json:"category"`
+	Underlying         *referenceAsset             `json:"underlying,omitempty"`
+	ResolutionDeadline string                      `json:"resolutionDeadline,omitempty"`
+	FeeScale           hip4.Optional[hip4.Decimal] `json:"feeScale,omitzero"`
+	DeployerFeeScale   hip4.Optional[hip4.Decimal] `json:"deployerFeeScale,omitzero"`
+	Questions          []questionRef               `json:"questions"`
+	Status             string                      `json:"status"`
+	Catalyst           *catalyst                   `json:"catalyst,omitempty"`
+	ID                 string                      `json:"id"`
+	Name               string                      `json:"name"`
+	Description        string                      `json:"description"`
+	Sides              []string                    `json:"sides"`
+	Quote              hip4.Optional[hip4.Coin]    `json:"quote,omitzero"`
+	Groups             []string                    `json:"groups"`
+	Category           string                      `json:"category"`
 }
 type api struct {
-	marketStream *marketStreamService
-	testnet      *testnetAPI
-	clients      map[hip4.Network]*hip4.Client
-	fixture      bool
+	preview            previewReader
+	pulse              *pulseFeed
+	gecko              *geckoClient
+	activityEnabled    bool
+	intelligence       *intelligenceService
+	nativeHistoryCache *readCache
+	history            *markethistory.Store
+	marketStream       *marketStreamService
+	testnet            *testnetAPI
+	clients            map[hip4.Network]*hip4.Client
+	fixture            bool
 }
 
 func main() {
@@ -52,20 +68,60 @@ func run() error {
 	root := flag.String("fixtures", "experiments/hip4", "capture directory")
 	planPath := flag.String("testnet-plan", "", "local bounded testnet approval file; default is unapproved")
 	journalDir := flag.String("testnet-journal", ".local/testnet-journal", "private durable native testnet journal")
-	readOnly := flag.Bool("read-only", true, "disable all financial execution")
+	historyDir := flag.String("history-dir", ".local/market-history", "private bounded quote-history directory")
+	intelligenceDir := flag.String("intelligence-dir", ".local/intelligence", "private bounded signal ledger")
 	flag.Parse()
-	if *readOnly && *planPath != "" {
-		return fmt.Errorf("testnet plan forbidden in read-only mode")
-	}
-	if !*readOnly && *addr != "127.0.0.1:8080" {
-		return fmt.Errorf("execution requires fixed loopback address")
+	public := productionBuild || os.Getenv("PORT") != ""
+	if public {
+		if flag.NArg() != 0 || flag.NFlag() != 0 {
+			return fmt.Errorf("public service rejects CLI overrides")
+		}
+		port := os.Getenv("PORT")
+		if port == "" {
+			port = "8080"
+		}
+		n, e := strconv.ParseUint(port, 10, 16)
+		if e != nil || n == 0 || strconv.Itoa(int(n)) != port {
+			return fmt.Errorf("invalid PORT")
+		}
+		*addr = "0.0.0.0:" + port
+		*mode = "upstream"
+		*historyDir = "/data/history"
+		*intelligenceDir = "/data/signals"
+	} else if host, _, e := net.SplitHostPort(*addr); e != nil || host != "127.0.0.1" {
+		return fmt.Errorf("local mode requires IPv4 loopback")
 	}
 	if *mode != "fixture" && *mode != "upstream" {
 		return fmt.Errorf("invalid mode")
 	}
-	a := api{clients: map[hip4.Network]*hip4.Client{}, fixture: *mode == "fixture"}
+	var history *markethistory.Store
+	if *mode == "upstream" {
+		var err error
+		history, err = markethistory.Open(*historyDir, "kataret_recorded", nil)
+		if err != nil {
+			return fmt.Errorf("open quote history: %w", err)
+		}
+		defer history.Close()
+	}
+	a := api{activityEnabled: *mode == "upstream", history: history, clients: map[hip4.Network]*hip4.Client{}, fixture: *mode == "fixture"}
+	if *mode == "upstream" {
+		reader, e := elysium.New(hip4.Testnet)
+		if e != nil {
+			return e
+		}
+		a.preview = reader
+	}
+	// Rebalance the existing 1000-unit aggregate allowance, not a second budget:
+	// NativeUserFills reserves 121 per attempt. Keep sustained + burst at 1000.
+	sharedConfig := hip4.DefaultRateLimitConfig()
+	sharedConfig.WeightPerMinute = 879
+	sharedConfig.BurstWeight = 121
+	sharedReads, err := hip4.NewRateLimiter(sharedConfig)
+	if err != nil {
+		return err
+	}
 	for _, network := range []hip4.Network{hip4.Mainnet, hip4.Testnet} {
-		cfg := hip4.Config{Network: network}
+		cfg := hip4.Config{Network: network, RateLimiter: sharedReads}
 		if a.fixture {
 			network := network
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -116,7 +172,7 @@ func run() error {
 		defer client.CloseIdleConnections()
 		a.clients[network] = client
 	}
-	if !*readOnly {
+	if !public {
 		plan, err := hyperliquid.LoadTestnetPlan(*planPath)
 		if err != nil {
 			return err
@@ -124,7 +180,7 @@ func run() error {
 		if plan.Approved && *addr != "127.0.0.1:8080" {
 			return fmt.Errorf("approved testnet session requires the fixed loopback application")
 		}
-		nativeClient, err := hip4.NewClient(hip4.Config{Network: hip4.Testnet})
+		nativeClient, err := hip4.NewClient(hip4.Config{Network: hip4.Testnet, RateLimiter: sharedReads})
 		if err != nil {
 			return err
 		}
@@ -144,6 +200,25 @@ func run() error {
 		}
 	}
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stderr, nil)))
+	a.intelligence = newIntelligence(a.fixture)
+	a.intelligence.thresholds, err = configuredThresholds()
+	if err != nil {
+		return err
+	}
+	if !a.fixture {
+		if err := a.intelligence.open(*intelligenceDir); err != nil {
+			a.intelligence.close()
+			return err
+		}
+		defer a.intelligence.close()
+	}
+	if !public {
+		a.intelligence.provider = configuredResearchProvider()
+	}
+	if !a.fixture {
+		a.pulse = &pulseFeed{client: a.clients[hip4.Mainnet], cache: newReadCache()}
+		a.gecko = newGecko(os.Getenv("COINGECKO_API_KEY"))
+	}
 	app := newApplication(a)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -151,7 +226,11 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	server := &http.Server{Handler: app, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
+	var handler http.Handler = app
+	if public {
+		handler = publicReads(app)
+	}
+	server := &http.Server{Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10}
 	log.Printf("outcomes API %s mode on %s", *mode, *addr)
 	return serveHTTP(ctx, server, listener, app)
 }
@@ -188,6 +267,49 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 		slog.Error("source_read_failed", "error_type", fmt.Sprintf("%T", err), "provider", "hyperliquid", "network", network, "request_id", r.Context().Value(requestIDKey{}))
 	}
 	parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+	if len(parts) == 4 && parts[1] == "balances" && (parts[3] == "orders" || parts[3] == "fills") {
+		a.accountActivity(ctx, w, client, network, hip4.Address(parts[2]), parts[3])
+		return
+	}
+	var selectedRead *capabilities.ReadSelection
+	operation := ""
+	if len(parts) >= 2 {
+		switch parts[1] {
+		case "balances":
+			operation = "accountBalances"
+			if len(parts) == 5 {
+				operation = "outcomeBalances"
+			}
+		case "markets":
+			operation = "marketDiscovery"
+			if len(parts) >= 4 {
+				switch parts[3] {
+				case "activity":
+					operation = "marketActivity"
+				case "book":
+					operation = "orderBooks"
+				case "settlement":
+					operation = "settlementReporting"
+				default:
+					operation = ""
+				}
+			}
+		}
+	}
+	if operation != "" {
+		selection, err := capabilities.ReadPolicy(network, operation)
+		if err != nil || selection.Provider != "hyperliquid" {
+			apiError(w, 503, "No verified read adapter available")
+			return
+		}
+		selectedRead = &selection
+		if !a.fixture && a.preview != nil && capabilities.PreferNative(network, operation) {
+			if a.servePreview(ctx, w, parts, operation) {
+				return
+			}
+			selectedRead.FallbackReason = "Elysium preview unavailable, incomplete, invalid or stale."
+		}
+	}
 	if len(parts) == 2 && parts[1] == "status" {
 		envelope["data"] = map[string]string{"execution": "disabled"}
 	} else if len(parts) == 2 && parts[1] == "capabilities" {
@@ -198,30 +320,24 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 			fail(err)
 			return
 		}
-		items := []market{}
-		for _, o := range snapshot.Metadata.Outcomes {
-			groups := []string{}
-			for _, link := range snapshot.QuestionLinks(o.ID) {
-				if q, ok := snapshot.FindQuestion(link.Question); ok {
-					groups = append(groups, q.Name+" · "+strconv.FormatUint(uint64(q.ID), 10))
-				}
-			}
-			category := "Other"
-			if strings.Contains(o.Description, "perp:") || strings.Contains(o.Description, "class:price") {
-				category = "Crypto"
-			}
-			if strings.Contains(o.Name, "sports") {
-				category = "Sports"
-			}
-			items = append(items, market{strconv.FormatUint(uint64(o.ID), 10), o.Name, o.Description, []string{o.SideSpecs[0].Name, o.SideSpecs[1].Name}, o.QuoteToken, groups, category})
-		}
+		items := catalogue(snapshot)
 		envelope["data"] = items
-	} else if len(parts) == 3 && parts[1] == "balances" {
+	} else if (len(parts) == 3 || len(parts) == 5) && parts[1] == "balances" {
 		address := hip4.Address(parts[2])
 		if address.Validate() != nil {
 			apiError(w, 400, "Invalid address")
 			return
 		}
+		var target hip4.OutcomeToken
+		if len(parts) == 5 {
+			enc, e := parseSide(parts[3], parts[4])
+			if e != nil {
+				apiError(w, 400, "Invalid outcome side")
+				return
+			}
+			target, _ = enc.Token()
+		}
+		envelope["owner"] = address
 		balances, err := client.SpotBalances(ctx, address)
 		if err != nil {
 			fail(err)
@@ -229,6 +345,9 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 		}
 		rows := []map[string]any{}
 		for _, b := range balances.Balances {
+			if target != "" && string(b.Coin) != string(target) {
+				continue
+			}
 			row := map[string]any{"coin": b.Coin, "total": b.Total, "hold": b.Hold, "entryNotional": b.EntryNotional}
 			if !b.Token.IsZero() {
 				if token, ok := b.Token.Get(); ok {
@@ -264,6 +383,31 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 				}
 				envelope["data"] = map[string]any{"id": parts[2], "name": report.Report.Spec.Name, "description": report.Report.Spec.Description, "fraction": report.Report.SettleFraction, "complement": complement, "details": report.Report.Details, "authentication": "HTTP observation"}
 			}
+		} else if parts[3] == "activity" && len(parts) == 5 {
+			if a.fixture || !a.activityEnabled {
+				apiError(w, 404, "Activity unavailable")
+				return
+			}
+			if parts[4] != "0" && parts[4] != "1" {
+				apiError(w, 400, "Invalid side")
+				return
+			}
+			enc, e := hip4.EncodeOutcome(hip4.OutcomeID(id), hip4.SideIndex(parts[4][0]-'0'))
+			if e != nil {
+				apiError(w, 400, "Invalid outcome")
+				return
+			}
+			data, e := activityData(ctx, network, enc)
+			if e == hip4ActivityBusy {
+				w.Header().Set("Retry-After", "12")
+				apiError(w, 429, "Activity capacity reached")
+				return
+			}
+			if e != nil {
+				fail(e)
+				return
+			}
+			envelope["data"] = data
 		} else if parts[3] == "book" && len(parts) == 5 {
 			side, err := strconv.ParseUint(parts[4], 10, 8)
 			if err != nil || side > 1 || (parts[4] != "0" && parts[4] != "1") {
@@ -307,6 +451,12 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 		if stamp, ok := data["time"]; ok {
 			provenance["sourceTimestamp"] = stamp
 		}
+	}
+	if operation == "marketActivity" {
+		provenance["kind"] = "websocket_observation"
+	}
+	if selectedRead != nil {
+		provenance["fallbackReason"] = selectedRead.FallbackReason
 	}
 	envelope["provenance"] = provenance
 	json.NewEncoder(w).Encode(envelope)

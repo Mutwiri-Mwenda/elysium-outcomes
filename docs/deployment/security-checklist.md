@@ -1,0 +1,7 @@
+# Release checks
+
+- Verify the production image, UID 10001, read-only root, CA trust, writable private volume and no local secrets, fixtures or journal. Verify malformed PORT and CLI overrides fail.
+- Check both origins. No permissive CORS, public metrics, write routes, arbitrary RPC forwarding or client-selected upstream. Inspect response headers and bundle for secrets. Redact balance paths and research queries at host log sinks. The CSP allows inline framework scripts and styles. Move to per-request nonces before relying on CSP for inline injection protection.
+- Inspect structured request duration, read-load duration, cache labels and minute health logs. Watch request and rejection deltas, source failures, connected network count, SSE slots, scan age, storage alerts and uptime. Investigate sustained 429/503, no scans for five minutes or any persistence error. Read-load latency includes application work. A connected socket does not establish fresh data. Detailed tracing can wait until cross-service diagnosis requires it.
+- Keep paid research unconfigured. Use edge abuse controls before launch. The process-wide admission limits do not ensure client fairness. Confirm browser CSP and injection behavior with intended wallets and ensure no actual signing prompts.
+- Check dependency scans and controlled streaming, terminal and accessibility jobs. Exercise rollback and restore. Require independent security and legal review before any change to financial gates.

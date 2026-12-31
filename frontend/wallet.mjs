@@ -128,13 +128,14 @@ try {
   expect(errors).toEqual([]);
   const landing = await browser.newPage();
   await landing.goto(base);
-  await expect(
-    landing.getByRole("link", { name: "Protocol status", exact: true }),
-  ).toBeVisible();
+  const protocol = landing
+    .getByRole("navigation", { name: "Primary" })
+    .getByRole("link", { name: "Protocol", exact: true });
+  await expect(protocol).toBeVisible();
+  await expect(protocol).toHaveAttribute("href", "/protocol-status");
   await expect(landing.locator("main")).not.toContainText("HIP-4 SDK");
-  await landing
-    .getByRole("link", { name: "Protocol status", exact: true })
-    .click();
+  await protocol.click();
+  await expect(landing).toHaveURL(base + "/protocol-status");
   await expect(
     landing.getByRole("heading", { name: "Protocol status." }),
   ).toBeVisible();

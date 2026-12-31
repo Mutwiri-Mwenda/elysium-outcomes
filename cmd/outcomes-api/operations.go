@@ -157,6 +157,9 @@ func cacheTTL(path string) time.Duration {
 		if e != nil || strconv.FormatUint(id, 10) != p[1] {
 			return 0
 		}
+		if len(p) == 4 && p[2] == "activity" && (p[3] == "0" || p[3] == "1") {
+			return time.Minute
+		}
 		if len(p) == 4 && p[2] == "book" && (p[3] == "0" || p[3] == "1") {
 			return time.Second
 		}
@@ -186,7 +189,7 @@ func (o *operations) handler(root context.Context, a api) http.Handler {
 			o.durationMicros.Add(uint64(time.Since(started).Microseconds()))
 			o.log.Info("application_request", "request_id", hex.EncodeToString(id[:]), "status", resultCode, "duration_ms", time.Since(started).Milliseconds())
 		}()
-		if r.Method != "GET" && !(a.testnet != nil && strings.HasPrefix(r.URL.Path, "/api/testnet/") && r.Method == "POST") {
+		if r.Method != "GET" && !(r.URL.Path == "/api/research" && r.Method == "POST") && !(a.testnet != nil && strings.HasPrefix(r.URL.Path, "/api/testnet/") && r.Method == "POST") {
 			resultCode = 405
 			w.Header().Set("Allow", "GET")
 			jsonError(w, 405, "GET required")
@@ -257,6 +260,14 @@ func (o *operations) handler(root context.Context, a api) http.Handler {
 			w.Write(buffer.body)
 			return
 		}
+		if r.URL.Path == "/api/intelligence" || r.URL.Path == "/api/research" {
+			a.serveIntelligence(w, r)
+			return
+		}
+		if strings.HasSuffix(r.URL.Path, "/history") {
+			a.serveHistory(w, r)
+			return
+		}
 		if len(r.URL.RawQuery) > 64 || len(r.URL.Path) > 256 {
 			resultCode = 400
 			jsonError(w, 400, "Invalid query or path")
@@ -277,11 +288,23 @@ func (o *operations) handler(root context.Context, a api) http.Handler {
 			jsonError(w, 400, "Invalid query or network")
 			return
 		}
+		if r.URL.Path == "/api/underlyings" || strings.HasPrefix(r.URL.Path, "/api/underlyings/") {
+			if parts := strings.Split(r.URL.Path, "/"); len(parts) == 7 && parts[4] == "perp" {
+				a.pulse.serve(root, w, r, parts[3], parts[5], parts[6])
+			} else {
+				a.gecko.serve(root, w, r)
+			}
+			return
+		}
 		if strings.HasSuffix(r.URL.Path, "/stream") {
 			a.serveMarketStream(w, r, hip4.Network(network))
 			return
 		}
 		load := func(ctx context.Context) cachedRead {
+			loadStart := time.Now()
+			defer func() {
+				o.log.Info("read_load", "network", network, "duration_ms", time.Since(loadStart).Milliseconds())
+			}()
 			buffer := &capture{header: make(http.Header)}
 			a.serve(buffer, r.Clone(context.WithValue(ctx, requestIDKey{}, hex.EncodeToString(id[:]))))
 			if buffer.overflow {
@@ -290,6 +313,10 @@ func (o *operations) handler(root context.Context, a api) http.Handler {
 			return cachedRead{buffer.body, buffer.header, buffer.code, time.Time{}}
 		}
 		ttl := cacheTTL(r.URL.Path)
+		// A cached preview could outlive its two-second pin freshness budget.
+		if network == "testnet" && a.preview != nil && !a.fixture && (strings.Contains(r.URL.Path, "/book/") || strings.HasSuffix(r.URL.Path, "/settlement")) {
+			ttl = 0
+		}
 		var value cachedRead
 		label := "bypass"
 		if ttl > 0 {
@@ -308,6 +335,7 @@ func (o *operations) handler(root context.Context, a api) http.Handler {
 				w.Header().Add(k, v)
 			}
 		}
+		o.log.Info("observation_cache", "result", label)
 		w.Header().Set("X-Observation-Cache", label)
 		w.Header().Set("Cache-Control", "no-store")
 		resultCode = value.code
@@ -317,4 +345,35 @@ func (o *operations) handler(root context.Context, a api) http.Handler {
 		w.WriteHeader(value.code)
 		w.Write(value.body)
 	})
+}
+
+func (o *operations) report(ctx context.Context, a api) {
+	start := time.Now()
+	tick := time.NewTicker(time.Minute)
+	defer tick.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+			connected := 0
+			if a.marketStream.stream != nil {
+				for _, network := range []hip4.Network{hip4.Mainnet, hip4.Testnet} {
+					status, err := a.marketStream.stream.Status(network)
+					if err == nil && status.Connected {
+						connected++
+					}
+				}
+			}
+			var scan time.Time
+			storageAlert := false
+			if s := a.intelligence; s != nil {
+				s.mu.Lock()
+				scan = s.lastScan
+				storageAlert = s.lastError != "" || s.historyError != ""
+				s.mu.Unlock()
+			}
+			o.log.Info("service_health", "uptime_seconds", int64(time.Since(start)/time.Second), "requests", o.requests.Load(), "errors", o.errors.Load(), "rejected", o.rejected.Load(), "connected_networks", connected, "sse_clients", len(a.marketStream.slots), "last_scan", scan, "storage_alert", storageAlert)
+		}
+	}
 }

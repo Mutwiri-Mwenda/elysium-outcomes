@@ -1,0 +1,6 @@
+=== RUN   TestMarketSSEBrowserHarness
+    market_stream_browser_test.go:159: Controlled Go SSE → Next proxy → browser updates, exact probability, side/network switching and staleness passed.
+
+--- PASS: TestMarketSSEBrowserHarness (36.38s)
+PASS
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/cmd/outcomes-api	36.645s

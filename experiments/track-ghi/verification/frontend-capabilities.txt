@@ -1,0 +1,5 @@
+
+> kataret-web@0.1.0 verify:capabilities
+> node capabilities.mjs
+
+Capability networks, source disclosure, failed-policy disablement, zero wallet requests and zero writes passed.

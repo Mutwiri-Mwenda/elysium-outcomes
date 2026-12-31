@@ -1,0 +1,45 @@
+event: market
+data: {"network":"testnet","outcome":"11074","side":"1","encoding":"110741","coin":"#110741","state":"connected","connected":true,"fresh":false,"connectionGeneration":"1","interestGeneration":"","receivedAt":null,"mode":"upstream","provenance":{"kind":"websocket_observation","provider":"hyperliquid","sourceTimestamp":null},"data":null}
+
+event: market
+data: {"network":"testnet","outcome":"11074","side":"1","encoding":"110741","coin":"#110741","state":"live","connected":true,"fresh":true,"connectionGeneration":"1","interestGeneration":"9","receivedAt":"2026-12-19T07:39:19.145147003Z","mode":"upstream","provenance":{"kind":"websocket_observation","provider":"hyperliquid","sourceTimestamp":"1797665958587"},"data":{"askDepth":"82","askNotional":"38.54","asks":[{"orders":"1","price":"0.47","quantity":"82.0"}],"bestAsk":"0.47","bidDepth":"0","bidNotional":"0","bids":[],"bookState":"one-sided","coin":"#110741","time":"1797665958587"}}
+
+event: market
+data: {"network":"testnet","outcome":"11074","side":"1","encoding":"110741","coin":"#110741","state":"live","connected":true,"fresh":true,"connectionGeneration":"1","interestGeneration":"9","receivedAt":"2026-12-19T07:39:19.145147003Z","mode":"upstream","provenance":{"kind":"websocket_observation","provider":"hyperliquid","sourceTimestamp":"1797665958587"},"data":{"askDepth":"82","askNotional":"38.54","asks":[{"orders":"1","price":"0.47","quantity":"82.0"}],"bestAsk":"0.47","bidDepth":"0","bidNotional":"0","bids":[],"bookState":"one-sided","coin":"#110741","time":"1797665958587"}}
+
+event: market
+data: {"network":"testnet","outcome":"11074","side":"1","encoding":"110741","coin":"#110741","state":"live","connected":true,"fresh":true,"connectionGeneration":"1","interestGeneration":"9","receivedAt":"2026-12-19T07:39:19.145147003Z","mode":"upstream","provenance":{"kind":"websocket_observation","provider":"hyperliquid","sourceTimestamp":"1797665958587"},"data":{"askDepth":"82","askNotional":"38.54","asks":[{"orders":"1","price":"0.47","quantity":"82.0"}],"bestAsk":"0.47","bidDepth":"0","bidNotional":"0","bids":[],"bookState":"one-sided","coin":"#110741","time":"1797665958587"}}
+
+event: market
+data: {"network":"testnet","outcome":"11074","side":"1","encoding":"110741","coin":"#110741","state":"live","connected":true,"fresh":true,"connectionGeneration":"1","interestGeneration":"9","receivedAt":"2026-12-19T07:39:19.145147003Z","mode":"upstream","provenance":{"kind":"websocket_observation","provider":"hyperliquid","sourceTimestamp":"1797665958587"},"data":{"askDepth":"82","askNotional":"38.54","asks":[{"orders":"1","price":"0.47","quantity":"82.0"}],"bestAsk":"0.47","bidDepth":"0","bidNotional":"0","bids":[],"bookState":"one-sided","coin":"#110741","time":"1797665958587"}}
+
+event: market
+data: {"network":"testnet","outcome":"11074","side":"1","encoding":"110741","coin":"#110741","state":"live","connected":true,"fresh":true,"connectionGeneration":"1","interestGeneration":"9","receivedAt":"2026-12-19T07:39:19.145147003Z","mode":"upstream","provenance":{"kind":"websocket_observation","provider":"hyperliquid","sourceTimestamp":"1797665958587"},"data":{"askDepth":"82","askNotional":"38.54","asks":[{"orders":"1","price":"0.47","quantity":"82.0"}],"bestAsk":"0.47","bidDepth":"0","bidNotional":"0","bids":[],"bookState":"one-sided","coin":"#110741","time":"1797665958587"}}
+
+event: market
+data: {"network":"testnet","outcome":"11074","side":"1","encoding":"110741","coin":"#110741","state":"live","connected":true,"fresh":true,"connectionGeneration":"1","interestGeneration":"9","receivedAt":"2026-12-19T07:39:19.145147003Z","mode":"upstream","provenance":{"kind":"websocket_observation","provider":"hyperliquid","sourceTimestamp":"1797665958587"},"data":{"askDepth":"82","askNotional":"38.54","asks":[{"orders":"1","price":"0.47","quantity":"82.0"}],"bestAsk":"0.47","bidDepth":"0","bidNotional":"0","bids":[],"bookState":"one-sided","coin":"#110741","time":"1797665958587"}}
+
+event: market
+data: {"network":"testnet","outcome":"11074","side":"1","encoding":"110741","coin":"#110741","state":"live","connected":true,"fresh":true,"connectionGeneration":"1","interestGeneration":"9","receivedAt":"2026-12-19T07:39:23.819020088Z","mode":"upstream","provenance":{"kind":"websocket_observation","provider":"hyperliquid","sourceTimestamp":"1797665963432"},"data":{"askDepth":"82","askNotional":"38.54","asks":[{"orders":"1","price":"0.47","quantity":"82.0"}],"bestAsk":"0.47","bidDepth":"0","bidNotional":"0","bids":[],"bookState":"one-sided","coin":"#110741","time":"1797665963432"}}
+
+event: market
+data: {"network":"testnet","outcome":"11074","side":"1","encoding":"110741","coin":"#110741","state":"live","connected":true,"fresh":true,"connectionGeneration":"1","interestGeneration":"9","receivedAt":"2026-12-19T07:39:23.819020088Z","mode":"upstream","provenance":{"kind":"websocket_observation","provider":"hyperliquid","sourceTimestamp":"1797665963432"},"data":{"askDepth":"82","askNotional":"38.54","asks":[{"orders":"1","price":"0.47","quantity":"82.0"}],"bestAsk":"0.47","bidDepth":"0","bidNotional":"0","bids":[],"bookState":"one-sided","coin":"#110741","time":"1797665963432"}}
+
+event: market
+data: {"network":"testnet","outcome":"11074","side":"1","encoding":"110741","coin":"#110741","state":"live","connected":true,"fresh":true,"connectionGeneration":"1","interestGeneration":"9","receivedAt":"2026-12-19T07:39:23.819020088Z","mode":"upstream","provenance":{"kind":"websocket_observation","provider":"hyperliquid","sourceTimestamp":"1797665963432"},"data":{"askDepth":"82","askNotional":"38.54","asks":[{"orders":"1","price":"0.47","quantity":"82.0"}],"bestAsk":"0.47","bidDepth":"0","bidNotional":"0","bids":[],"bookState":"one-sided","coin":"#110741","time":"1797665963432"}}
+
+event: market
+data: {"network":"testnet","outcome":"11074","side":"1","encoding":"110741","coin":"#110741","state":"live","connected":true,"fresh":true,"connectionGeneration":"1","interestGeneration":"9","receivedAt":"2026-12-19T07:39:23.819020088Z","mode":"upstream","provenance":{"kind":"websocket_observation","provider":"hyperliquid","sourceTimestamp":"1797665963432"},"data":{"askDepth":"82","askNotional":"38.54","asks":[{"orders":"1","price":"0.47","quantity":"82.0"}],"bestAsk":"0.47","bidDepth":"0","bidNotional":"0","bids":[],"bookState":"one-sided","coin":"#110741","time":"1797665963432"}}
+
+event: market
+data: {"network":"testnet","outcome":"11074","side":"1","encoding":"110741","coin":"#110741","state":"live","connected":true,"fresh":true,"connectionGeneration":"1","interestGeneration":"9","receivedAt":"2026-12-19T07:39:23.819020088Z","mode":"upstream","provenance":{"kind":"websocket_observation","provider":"hyperliquid","sourceTimestamp":"1797665963432"},"data":{"askDepth":"82","askNotional":"38.54","asks":[{"orders":"1","price":"0.47","quantity":"82.0"}],"bestAsk":"0.47","bidDepth":"0","bidNotional":"0","bids":[],"bookState":"one-sided","coin":"#110741","time":"1797665963432"}}
+
+event: market
+data: {"network":"testnet","outcome":"11074","side":"1","encoding":"110741","coin":"#110741","state":"live","connected":true,"fresh":true,"connectionGeneration":"1","interestGeneration":"9","receivedAt":"2026-12-19T07:39:23.819020088Z","mode":"upstream","provenance":{"kind":"websocket_observation","provider":"hyperliquid","sourceTimestamp":"1797665963432"},"data":{"askDepth":"82","askNotional":"38.54","asks":[{"orders":"1","price":"0.47","quantity":"82.0"}],"bestAsk":"0.47","bidDepth":"0","bidNotional":"0","bids":[],"bookState":"one-sided","coin":"#110741","time":"1797665963432"}}
+
+event: market
+data: {"network":"testnet","outcome":"11074","side":"1","encoding":"110741","coin":"#110741","state":"live","connected":true,"fresh":true,"connectionGeneration":"1","interestGeneration":"9","receivedAt":"2026-12-19T07:39:29.098751174Z","mode":"upstream","provenance":{"kind":"websocket_observation","provider":"hyperliquid","sourceTimestamp":"1797665968679"},"data":{"askDepth":"82","askNotional":"38.54","asks":[{"orders":"1","price":"0.47","quantity":"82.0"}],"bestAsk":"0.47","bidDepth":"0","bidNotional":"0","bids":[],"bookState":"one-sided","coin":"#110741","time":"1797665968679"}}
+
+event: market
+data: {"network":"testnet","outcome":"11074","side":"1","encoding":"110741","coin":"#110741","state":"live","connected":true,"fresh":true,"connectionGeneration":"1","interestGeneration":"9","receivedAt":"2026-12-19T07:39:29.098751174Z","mode":"upstream","provenance":{"kind":"websocket_observation","provider":"hyperliquid","sourceTimestamp":"1797665968679"},"data":{"askDepth":"82","askNotional":"38.54","asks":[{"orders":"1","price":"0.47","quantity":"82.0"}],"bestAsk":"0.47","bidDepth":"0","bidNotional":"0","bids":[],"bookState":"one-sided","coin":"#110741","time":"1797665968679"}}
+

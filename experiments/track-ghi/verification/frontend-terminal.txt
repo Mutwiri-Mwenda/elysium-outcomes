@@ -1,0 +1,33 @@
+
+> kataret-web@0.1.0 verify:terminal
+> node --experimental-strip-types --test terminal-math.test.mjs quote-history.test.mjs && node terminal.mjs
+
+(node:7511) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7511) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/kataret-track-ghi/frontend/src/lib/quote-history.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/kataret-track-ghi/frontend/package.json.
+✔ history isolates network, identity and chronology (4.3545ms)
+✔ delayed history cannot replace a newer stream and memory is bounded (1.888375ms)
+✔ native trade candles remain distinct from quote midpoints (1.909417ms)
+✔ live updates replace only the current sampled interval (0.118125ms)
+(node:7512) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7512) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/kataret-track-ghi/frontend/src/lib/terminal-math.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/kataret-track-ghi/frontend/package.json.
+✔ exact cumulative depth and unsorted input (0.953125ms)
+✔ buy VWAP, exact notional and slippage (0.200541ms)
+✔ partial fills never extrapolate liquidity (0.2135ms)
+✔ limit and sell semantics (0.732958ms)
+✔ exact quantities exceed JS safe integer (0.237292ms)
+✔ empty, one-sided, crossed and invalid books (0.201208ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 134.843792
+Empty/native-unavailable charts, timeframe selection, book-to-limit input, exact quote/share drafts and disabled execution passed.

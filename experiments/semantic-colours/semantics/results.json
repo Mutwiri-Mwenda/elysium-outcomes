@@ -1,0 +1,160 @@
+{
+  "verified": true,
+  "controlledCases": [
+    {
+      "name": "Yes positive",
+      "identity": "yes",
+      "movement": "positive",
+      "identityColour": "rgb(34, 197, 94)",
+      "movementColour": "rgb(34, 197, 94)"
+    },
+    {
+      "name": "Yes negative",
+      "identity": "yes",
+      "movement": "negative",
+      "identityColour": "rgb(34, 197, 94)",
+      "movementColour": "rgb(255, 112, 112)"
+    },
+    {
+      "name": "No positive",
+      "identity": "no",
+      "movement": "positive",
+      "identityColour": "rgb(255, 112, 112)",
+      "movementColour": "rgb(34, 197, 94)"
+    },
+    {
+      "name": "No negative",
+      "identity": "no",
+      "movement": "negative",
+      "identityColour": "rgb(255, 112, 112)",
+      "movementColour": "rgb(255, 112, 112)"
+    },
+    {
+      "name": "Unchanged",
+      "identity": "yes",
+      "movement": "unchanged",
+      "identityColour": "rgb(34, 197, 94)",
+      "movementColour": "rgb(164, 170, 158)"
+    },
+    {
+      "name": "Unavailable",
+      "identity": "no",
+      "movement": "unavailable",
+      "identityColour": "rgb(255, 112, 112)",
+      "movementColour": "rgb(164, 170, 158)"
+    },
+    {
+      "name": "Non-binary",
+      "identity": "other",
+      "movement": "unchanged",
+      "identityColour": "rgb(164, 170, 158)",
+      "movementColour": "rgb(164, 170, 158)"
+    }
+  ],
+  "bookColours": {
+    "noBook": {
+      "bid": "rgb(34, 197, 94)",
+      "ask": "rgb(239, 68, 68)"
+    },
+    "yesBook": {
+      "bid": "rgb(34, 197, 94)",
+      "ask": "rgb(239, 68, 68)"
+    }
+  },
+  "a11y": [
+    {
+      "name": "markets",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "name": "terminal",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "name": "signals",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "name": "liquidity",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "name": "portfolio",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "name": "markets",
+      "width": 390,
+      "violations": []
+    },
+    {
+      "name": "terminal",
+      "width": 390,
+      "violations": []
+    },
+    {
+      "name": "signals",
+      "width": 390,
+      "violations": []
+    },
+    {
+      "name": "liquidity",
+      "width": 390,
+      "violations": []
+    },
+    {
+      "name": "portfolio",
+      "width": 390,
+      "violations": []
+    }
+  ],
+  "screens": [
+    {
+      "name": "markets",
+      "width": 1440
+    },
+    {
+      "name": "terminal",
+      "width": 1440
+    },
+    {
+      "name": "signals",
+      "width": 1440
+    },
+    {
+      "name": "liquidity",
+      "width": 1440
+    },
+    {
+      "name": "portfolio",
+      "width": 1440
+    },
+    {
+      "name": "markets",
+      "width": 390
+    },
+    {
+      "name": "terminal",
+      "width": 390
+    },
+    {
+      "name": "signals",
+      "width": 390
+    },
+    {
+      "name": "liquidity",
+      "width": 390
+    },
+    {
+      "name": "portfolio",
+      "width": 390
+    }
+  ],
+  "pageErrors": [],
+  "financialWrites": []
+}

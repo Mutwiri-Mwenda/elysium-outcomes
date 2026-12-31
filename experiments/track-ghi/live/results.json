@@ -1,0 +1,55 @@
+{
+  "verified": true,
+  "source": "actual public Hyperliquid observations",
+  "network": "mainnet",
+  "catalogueCount": 328,
+  "observed": 4,
+  "fresh": 1,
+  "selected": [
+    "77255",
+    "77256",
+    "77257",
+    "77259",
+    "77260",
+    "77261",
+    "77241",
+    "77242"
+  ],
+  "signals": 3,
+  "sourceTimestamps": [
+    {
+      "id": "77255",
+      "encoding": "772550",
+      "time": "1797603963980",
+      "receivedAt": "2026-12-18T17:26:04.294629+03:00",
+      "bookState": "two-sided"
+    },
+    {
+      "id": "77256",
+      "encoding": "772560",
+      "time": "1797603945505",
+      "receivedAt": "2026-12-18T17:25:45.767495+03:00",
+      "bookState": "two-sided"
+    },
+    {
+      "id": "77257",
+      "encoding": "772570",
+      "time": "1797603945505",
+      "receivedAt": "2026-12-18T17:25:45.767793+03:00",
+      "bookState": "two-sided"
+    },
+    {
+      "id": "77259",
+      "encoding": "772590",
+      "time": "1797603945505",
+      "receivedAt": "2026-12-18T17:25:45.767816+03:00",
+      "bookState": "empty"
+    }
+  ],
+  "deterministicResearch": true,
+  "terminalSharedStream": true,
+  "mainnetExecution": "disabled",
+  "pageErrors": [],
+  "financialWrites": [],
+  "aiCalls": 0
+}

@@ -1,0 +1,5 @@
+
+> kataret-web@0.1.0 verify:wallet
+> node wallet.mjs
+
+Wallet consent, cancellation, rejection, invalid accounts, stale responses, account/chain invalidation, native draft export and protocol status passed; zero signatures/transactions/API writes.

@@ -1,4 +1,7 @@
 "use client";
+import { PortfolioRisk } from "@/components/portfolio-risk";
+import "./risk.css";
+import { SessionOrders } from "@/components/session-orders";
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
@@ -10,8 +13,16 @@ import {
   ErrorState,
   Provenance,
 } from "@/components/shell";
+import { available } from "@/lib/portfolio";
 import { useWallet } from "@/components/wallet";
-import { read, balanceSchema, sampleAddress } from "@/lib/api";
+import { outcomeIdentity } from "@/lib/semantics";
+import {
+  read,
+  marketSchema,
+  displaySide,
+  balanceSchema,
+  sampleAddress,
+} from "@/lib/api";
 export default function Portfolio() {
   const { network } = useNetwork();
   const wallet = useWallet();
@@ -28,7 +39,21 @@ export default function Portfolio() {
         signal,
       ),
     enabled: !!submitted,
+    staleTime: 0,
+    gcTime: 0,
   });
+  const metadata = useQuery({
+    queryKey: ["markets", network],
+    queryFn: ({ signal }) =>
+      read(`/api/markets?network=${network}`, z.array(marketSchema), signal),
+    enabled: !!query.data?.data.some((b) => b.outcome !== undefined),
+  });
+  const outcomeLabel = (outcome: string, side?: string) => {
+    const m = metadata.data?.data.find((m) => m.id === outcome);
+    return m && (side === "0" || side === "1")
+      ? displaySide(m, m.sides[Number(side)])
+      : `Side ${side ?? "unavailable"}`;
+  };
   const rows =
     query.data?.data.filter(
       (b) =>
@@ -109,6 +134,14 @@ export default function Portfolio() {
           Public lookup · Native Hyperliquid balances
         </p>
       </section>
+      <SessionOrders
+        network={network}
+        owner={
+          submitted && submitted.toLowerCase() === wallet.owner?.toLowerCase()
+            ? wallet.owner
+            : null
+        }
+      />
       {!submitted ? (
         <div className="empty portfolio-empty">
           <Wallet size={32} />
@@ -124,6 +157,23 @@ export default function Portfolio() {
         <ErrorState retry={() => query.refetch()} />
       ) : (
         <>
+          {query.data && (
+            <PortfolioRisk
+              key={network + ":" + submitted}
+              network={network}
+              owner={submitted}
+              holdings={query.data.data}
+              markets={metadata.data?.data ?? []}
+              observedAt={query.data.observedAt}
+              fixture={query.data.mode === "fixture"}
+              busy={query.isFetching}
+              refresh={() => {
+                query.refetch();
+                metadata.refetch();
+              }}
+            />
+          )}
+          <h2>Native balances</h2>
           <div className="category-tabs">
             {["All assets", "Outcomes", "Spot"].map((f) => (
               <button
@@ -136,13 +186,19 @@ export default function Portfolio() {
             ))}
           </div>
           {query.data && <Provenance {...query.data} />}
-          <div className="table-scroll portfolio-table">
+          <div
+            className="table-scroll portfolio-table"
+            tabIndex={0}
+            role="region"
+            aria-label="Account balances"
+          >
             <table>
               <thead>
                 <tr>
                   <th>Asset</th>
                   <th>Total balance</th>
                   <th>Reported hold</th>
+                  <th>Unheld balance</th>
                   <th>Entry notional</th>
                   <th>Outcome</th>
                 </tr>
@@ -163,16 +219,32 @@ export default function Portfolio() {
                     </td>
                     <td>{b.total}</td>
                     <td>{b.hold}</td>
+                    <td>{available(b) ?? "Unavailable"}</td>
                     <td>{b.entryNotional}</td>
                     <td>
                       {b.outcome ? (
-                        <Link href={`/markets/${b.outcome}`}>
-                          #{b.outcome} · Side {b.side}
+                        <Link
+                          data-outcome={outcomeIdentity(
+                            outcomeLabel(b.outcome, b.side),
+                          )}
+                          href={`/markets/${b.outcome}?network=${network}&side=${b.side ?? 0}`}
+                        >
+                          #{b.outcome} · {outcomeLabel(b.outcome, b.side)}
                           <ArrowUpRight size={12} />
                         </Link>
                       ) : (
                         "—"
                       )}
+                      {network === "testnet" &&
+                        query.data?.mode === "upstream" &&
+                        b.outcome &&
+                        b.side && (
+                          <BalanceCheck
+                            owner={submitted}
+                            outcome={b.outcome}
+                            side={b.side}
+                          />
+                        )}
                     </td>
                   </tr>
                 ))}
@@ -185,8 +257,8 @@ export default function Portfolio() {
             </div>
           )}
           <p className="bottom-note">
-            Reported totals and holds describe Hyperliquid account observations.
-            Spendability depends on account context.
+            Unheld is total less reported hold. Spendability depends on account
+            context. Entry notional alone cannot establish cost basis.
           </p>
           <div className="panel">
             <h2>Historical settlement</h2>
@@ -194,11 +266,58 @@ export default function Portfolio() {
               Open an outcome to inspect available reports. Reports retain their
               source network and HTTP authentication boundary.
             </p>
-            <Link className="text-link" href="/markets/62958">
+            <Link
+              className="text-link"
+              href={`/markets/62958?network=${network}`}
+            >
               Explore a market <ArrowUpRight size={15} />
             </Link>
           </div>
         </>
+      )}
+    </div>
+  );
+}
+
+function BalanceCheck({
+  owner,
+  outcome,
+  side,
+}: {
+  owner: string;
+  outcome: string;
+  side: string;
+}) {
+  const q = useQuery({
+    queryKey: ["outcome-balance", "testnet", owner, outcome, side],
+    enabled: false,
+    retry: false,
+    queryFn: ({ signal }) =>
+      read(
+        `/api/balances/${owner}/${outcome}/${side}?network=testnet`,
+        z.array(balanceSchema),
+        signal,
+      ),
+  });
+  const row = q.data?.data[0];
+  return (
+    <div>
+      <button type="button" disabled={q.isFetching} onClick={() => q.refetch()}>
+        Check this balance
+      </button>
+      {q.isError ? (
+        <small>Check unavailable</small>
+      ) : (
+        q.data && (
+          <>
+            <small>
+              {row
+                ? `Separate snapshot · total ${row.total} · held ${row.hold}`
+                : "No matching row"}
+            </small>
+            <Provenance {...q.data} />
+          </>
+        )
       )}
     </div>
   );

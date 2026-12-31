@@ -25,6 +25,7 @@ func TestNativeReadAdmissionAndRetry(t *testing.T) {
 			return e
 		}},
 		{OperationOpenOrders, 20, `[]`, func(ctx context.Context, c *Client) error { _, e := c.NativeOpenOrders(ctx, owner); return e }},
+		{OperationUserRole, 60, `{"role":"user"}`, func(ctx context.Context, c *Client) error { _, e := c.NativeAccountRole(ctx, owner); return e }},
 		{OperationUserFills, 121, `[]`, func(ctx context.Context, c *Client) error { _, e := c.NativeUserFills(ctx, owner); return e }},
 	} {
 		t.Run(tc.operation, func(t *testing.T) {
@@ -155,7 +156,12 @@ func TestNativeRoleAndAbstractionReadContracts(t *testing.T) {
 		t.Fatal("missing native role accepted")
 	}
 	for _, op := range []string{OperationUserRole, OperationUserAbstraction} {
-		if weight, e := FixedEndpointWeight(op); e != nil || weight != 20 {
+		if weight, e := FixedEndpointWeight(op); e != nil || weight != func() int {
+			if op == OperationUserRole {
+				return 60
+			}
+			return 20
+		}() {
 			t.Fatal(op, weight, e)
 		}
 	}

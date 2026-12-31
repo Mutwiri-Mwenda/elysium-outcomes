@@ -102,6 +102,10 @@ type NativeFill struct {
 	Fee Decimal `json:"fee"`
 	// FeeToken identifies the fee denomination.
 	FeeToken Coin `json:"feeToken"`
+	// StartPosition retains the optional native pre-fill quantity for continuity checks.
+	StartPosition Optional[Decimal] `json:"startPosition,omitzero"`
+	// ClosedPnL retains the optional venue-reported gross realized amount.
+	ClosedPnL Optional[Decimal] `json:"closedPnl,omitzero"`
 	// BuilderFee contains the optional reported builder fee.
 	BuilderFee Optional[Decimal] `json:"builderFee,omitzero"`
 }
@@ -109,7 +113,8 @@ type NativeFill struct {
 // UnmarshalJSON validates required native fill fields.
 func (f *NativeFill) UnmarshalJSON(b []byte) error {
 	var n NativeFill
-	if err := decodeDomainObject(b, requiredField("coin", &n.Coin), requiredField("side", &n.Side), requiredField("px", &n.Price), requiredField("sz", &n.Quantity), requiredField("oid", &n.OrderID), requiredField("tid", &n.TradeID), requiredField("time", &n.Time), requiredField("fee", &n.Fee), requiredField("feeToken", &n.FeeToken), optionalField("builderFee", &n.BuilderFee)); err != nil {
+	if err := decodeDomainObject(b, requiredField("coin", &n.Coin), requiredField("side", &n.Side), requiredField("px", &n.Price), requiredField("sz", &n.Quantity), requiredField("oid", &n.OrderID), requiredField("tid", &n.TradeID), requiredField("time", &n.Time), requiredField("fee", &n.Fee), requiredField("feeToken", &n.FeeToken), optionalField("builderFee", &n.BuilderFee),
+		optionalField("startPosition", &n.StartPosition), optionalField("closedPnl", &n.ClosedPnL)); err != nil {
 		return err
 	}
 	if n.OrderID == 0 || (n.Side != "A" && n.Side != "B") {
@@ -215,7 +220,9 @@ func (c *Client) NativeUserFills(ctx context.Context, owner Address) ([]NativeFi
 	return *rows, nil
 }
 
-// NativeAccountRole reads the native owner role through the client's shared admission budget.
+// NativeAccountRole reads the native owner role through shared admission.
+// The documented cost is 60 units, requiring a rebalanced limiter whose burst
+// admits 60; the default 40-unit burst fails closed.
 func (c *Client) NativeAccountRole(ctx context.Context, owner Address) (string, error) {
 	if err := owner.Validate(); err != nil {
 		return "", err

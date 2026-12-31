@@ -1,0 +1,72 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 649B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/golang:1.26.12-alpine
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 139B done
+#3 DONE 0.0s
+
+#4 [builder 1/9] FROM docker.io/library/golang:1.26.12-alpine@sha256:4d2cf55d41880773be5cf6ad35fbdd53d3555d44e476a7892594482eac973bbe
+#4 resolve docker.io/library/golang:1.26.12-alpine@sha256:4d2cf55d41880773be5cf6ad35fbdd53d3555d44e476a7892594482eac973bbe done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 5.66kB done
+#5 DONE 0.0s
+
+#6 [builder 4/9] RUN go mod download && go mod verify
+#6 CACHED
+
+#7 [builder 3/9] COPY go.mod go.sum ./
+#7 CACHED
+
+#8 [builder 7/9] COPY sdk/ ./sdk/
+#8 CACHED
+
+#9 [builder 5/9] COPY cmd/ ./cmd/
+#9 CACHED
+
+#10 [builder 2/9] WORKDIR /src
+#10 CACHED
+
+#11 [builder 6/9] COPY internal/ ./internal/
+#11 CACHED
+
+#12 [builder 8/9] RUN CGO_ENABLED=0 go build -tags production -trimpath -ldflags="-s -w" -o /api ./cmd/outcomes-api
+#12 CACHED
+
+#13 [builder 9/9] RUN mkdir /data && test -s /etc/ssl/certs/ca-certificates.crt
+#13 DONE 0.1s
+
+#14 [stage-1 1/3] COPY --from=builder --chown=10001:10001 /data /data
+#14 DONE 0.0s
+
+#15 [stage-1 2/3] COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+#15 DONE 0.0s
+
+#16 [stage-1 3/3] COPY --from=builder /api /api
+#16 DONE 0.0s
+
+#17 exporting to image
+#17 exporting layers
+#17 exporting layers 0.2s done
+#17 exporting manifest sha256:439324dd4918727991494435851c3ef43668e76fdaab30d2e46cb9c4a21d2277 done
+#17 exporting config sha256:6436566eb7a0c1bd3d1e3c72e2bd7e3c8d5b426d8480cf529d463eb4f54af0d4 done
+#17 exporting attestation manifest sha256:4a6e9b3231b944b197c03275565e8199a0bbd3599b1cce710baef7befdb6fb47 done
+#17 exporting manifest list sha256:4c54ee02238faecea5b7af2a90afd95e24a824d412080aa64e127e461875eaed done
+#17 naming to docker.io/library/kataret-kl:check done
+#17 unpacking to docker.io/library/kataret-kl:check 0.0s done
+#17 DONE 0.3s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/qa5r7iee2zoc5m30tkehkuq2j
+2026/12/19 07:39:46 public service rejects CLI overrides
+{"status":"ready"}
+{"status":"ready"}
+Public isolation passed
+f4e6581f618baab8aafeb0c2fea9f397647c0a2b46bf645f1351967f33aa703e
+Clean shutdown

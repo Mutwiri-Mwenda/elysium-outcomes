@@ -9,14 +9,16 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Mutwiri-Mwenda/elysium-outcomes/internal/markethistory"
 	"github.com/Mutwiri-Mwenda/elysium-outcomes/sdk/hip4"
 )
 
 // One service per application, never one upstream stream per browser.
 type marketStreamService struct {
-	stream marketFeed
-	slots  chan struct{}
-	root   context.Context
+	history *markethistory.Store
+	stream  marketFeed
+	slots   chan struct{}
+	root    context.Context
 }
 
 type marketStreamEvent struct {
@@ -61,9 +63,17 @@ func (a api) serveMarketStream(w http.ResponseWriter, r *http.Request, network h
 		return
 	}
 	service := a.marketStream
+	held := false
+	releaseSlot := func() {
+		if held {
+			<-service.slots
+			held = false
+		}
+	}
 	select {
 	case service.slots <- struct{}{}:
-		defer func() { <-service.slots }()
+		held = true
+		defer releaseSlot()
 	default:
 		jsonError(w, 503, "Market stream capacity reached")
 		return
@@ -89,12 +99,14 @@ func (a api) serveMarketStream(w http.ResponseWriter, r *http.Request, network h
 			jsonError(w, 503, "Market subscription unavailable")
 			return
 		}
-		defer sub.Close()
+		// Subscriber closure is observable; release the finished writer slot first.
+		defer func() { releaseSlot(); sub.Close() }()
 	}
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-cache, no-store, no-transform")
 	w.Header().Set("X-Accel-Buffering", "no")
 	controller := http.NewResponseController(w)
+	var pendingHistory *hip4.MarketObservation
 	send := func() error {
 		if err := controller.SetWriteDeadline(time.Now().Add(5 * time.Second)); err != nil {
 			return err
@@ -106,9 +118,17 @@ func (a api) serveMarketStream(w http.ResponseWriter, r *http.Request, network h
 		if _, err = fmt.Fprintf(w, "event: market\ndata: %s\n\n", data); err != nil {
 			return err
 		}
-		return controller.Flush()
+		err = controller.Flush()
+		// Flush the live observation before touching durable storage. Local
+		// disk latency never delays the freshness state of the sent event.
+		if err == nil && service.history != nil && pendingHistory != nil {
+			_ = service.history.Record(network, encoding, *pendingHistory)
+			pendingHistory = nil
+		}
+		return err
 	}
 	update := func() {
+		pendingHistory = nil
 		status, e := service.stream.Status(network)
 		event.State = "connecting"
 		event.Fresh = false
@@ -127,6 +147,11 @@ func (a api) serveMarketStream(w http.ResponseWriter, r *http.Request, network h
 			event.State = "connected"
 		}
 		if observation, ok := sub.Latest(); ok {
+			if observation.Fresh && status.Connected && observation.Generation == status.ConnectionGeneration {
+				copy := observation
+				pendingHistory = &copy
+			}
+
 			event.Data = bookData(observation.Book)
 			received := observation.ReceivedAt.UTC()
 			event.ReceivedAt = &received

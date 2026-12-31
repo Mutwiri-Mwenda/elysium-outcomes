@@ -1,0 +1,6 @@
+=== RUN   TestTerminalBrowserHarness
+    market_stream_browser_test.go:159: Controlled terminal, historical/live charts, exact order previews, responsive layout and accessibility passed.
+
+--- PASS: TestTerminalBrowserHarness (8.68s)
+PASS
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/cmd/outcomes-api	8.893s

@@ -250,6 +250,11 @@ func TestReconciliationCancellationAndFillRace(t *testing.T) {
 	if e != nil || r.State != execution.PartiallyFilled || r.Filled != "5" {
 		t.Fatal(r, e)
 	}
+	rd.result = status(t, "filled", "0")
+	rd.result.Order.Timestamp--
+	if prior, err := a.Reconcile(context.Background(), rd, r.Intent.Binding.ClientOrderID, clock()); err == nil || prior.Filled != "5" {
+		t.Fatal("accepted stale terminal report")
+	}
 	if rd.owner != intent().Binding.Owner || rd.cloid != intent().Binding.ClientOrderID {
 		t.Fatal("wrong native account query")
 	}

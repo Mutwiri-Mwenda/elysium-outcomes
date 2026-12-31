@@ -1,0 +1,51 @@
+node:internal/modules/run_main:104
+    triggerUncaughtException(
+    ^
+
+ExpectError: expect(locator).toHaveCount(expected) failed
+
+Locator:  getByLabel('Research results')
+Expected: 0
+Received: 1
+Timeout:  5000ms
+
+Call log:
+  - Expect "toHaveCount" getByLabel('Research results') with timeout 5000ms
+  - waiting for getByLabel('Research results')
+    14 × locator resolved to 1 element
+       - unexpected value "1"
+
+    at captureRawStack (/private/tmp/kataret-track-ghi/frontend/node_modules/playwright-core/lib/coreBundle.js:9650:17)
+    at callMatcherAsStep (/private/tmp/kataret-track-ghi/frontend/node_modules/playwright/lib/matchers/expect.js:13346:57)
+    at Object.toHaveCount (/private/tmp/kataret-track-ghi/frontend/node_modules/playwright/lib/matchers/expect.js:13338:23)
+    at verifyResearchInvalidation (/private/tmp/kataret-track-ghi/frontend/research-race.mjs:49:53)
+    at async file:///private/tmp/kataret-track-ghi/frontend/research-race.mjs:76:5 {
+  matcherResult: {
+    actual: 1,
+    expected: 0,
+    message: 'expect(locator).toHaveCount(expected) failed\n' +
+      '\n' +
+      "Locator:  getByLabel('Research results')\n" +
+      'Expected: 0\n' +
+      'Received: 1\n' +
+      'Timeout:  5000ms\n' +
+      '\n' +
+      'Call log:\n' +
+      `  - Expect "toHaveCount" getByLabel('Research results') with timeout 5000ms\n` +
+      "  - waiting for getByLabel('Research results')\n" +
+      '    14 × locator resolved to 1 element\n' +
+      '       - unexpected value "1"\n',
+    name: 'toHaveCount',
+    pass: false,
+    log: [
+      `  - Expect "toHaveCount" getByLabel('Research results') with timeout 5000ms`,
+      "  - waiting for getByLabel('Research results')",
+      '    14 × locator resolved to 1 element',
+      '       - unexpected value "1"'
+    ],
+    timeout: 5000,
+    ariaSnapshot: undefined
+  }
+}
+
+Node.js v23.11.0

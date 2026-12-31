@@ -48,3 +48,7 @@ The same provider brand across two networks does not imply shared identifiers, c
 Choose architecture B as a proposal. Keep the current frontend and direct SDK observations. Use a verified Elysium read where onchain constraints benefit from it. Prefer Elysium writes when the writer is activated and its HIP-4 behavior is verified. Investigate direct H writes in parallel, with an explicit provider disclosure and no Elysium-native execution claim for that path.
 
 The next implementation checkpoint needs approval of this architecture, the precise least-privilege wallet model and reconciliation persistence. The transaction checkpoint additionally needs a named testnet account, spending and fee caps, approved markets, deployment permissions if needed, and revocation/exit procedures. Independent read-side operational safeguards can be implemented after architecture review without registering agents or submitting orders.
+
+## Track J update
+
+See the [19 December operation matrix](../elysium-hip4-compatibility.md) and [pinned RPC/ArbSys observations](../elysium-precompile-verification.md). Generic connectivity and stock Nitro ArbOS 61 are verified; no HIP-4 native approval was added to this research registry. The historical matrix above retains its original observation scope.

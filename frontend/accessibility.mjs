@@ -31,13 +31,16 @@ for (const path of [
   results.push({ path, violations: audit.violations });
 }
 await page.goto(baseURL + "/");
-await page.getByRole("link", { name: "Protocol status", exact: true }).click();
+await page
+  .getByRole("navigation", { name: "Footer" })
+  .getByRole("link", { name: "Protocol", exact: true })
+  .click();
 await page.getByRole("heading", { name: "Protocol status." }).waitFor();
 await page.goto(baseURL + "/");
 await page.setViewportSize({ width: 390, height: 844 });
 await page.getByRole("button", { name: "Open navigation" }).click();
 await page
-  .getByRole("navigation")
+  .getByRole("navigation", { name: "Primary" })
   .getByRole("link", { name: "Portfolio" })
   .click();
 await page.getByRole("heading", { name: "Portfolio." }).waitFor();

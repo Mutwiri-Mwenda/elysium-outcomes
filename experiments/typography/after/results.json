@@ -1,0 +1,766 @@
+[
+  {
+    "name": "landing",
+    "width": 1440,
+    "metrics": {
+      "body": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "16px",
+        "weight": "400",
+        "lineHeight": "24px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "interLoaded": true,
+      "editorial": {
+        "family": "\"Instrument Serif\", Georgia, serif",
+        "size": "110.88px",
+        "weight": "400",
+        "lineHeight": "109.771px",
+        "spacing": "-7.7616px",
+        "numeric": "normal"
+      },
+      "heading": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "110.88px",
+        "weight": "400",
+        "lineHeight": "109.771px",
+        "spacing": "-7.2072px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": null,
+      "outcome": null,
+      "overflow": false,
+      "tiny": []
+    }
+  },
+  {
+    "name": "markets",
+    "width": 1440,
+    "metrics": {
+      "body": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "16px",
+        "weight": "400",
+        "lineHeight": "24px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "interLoaded": true,
+      "editorial": null,
+      "heading": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "32px",
+        "weight": "600",
+        "lineHeight": "40px",
+        "spacing": "-0.8px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": null,
+      "outcome": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "21px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "overflow": false,
+      "tiny": []
+    }
+  },
+  {
+    "name": "table",
+    "width": 1440,
+    "metrics": {
+      "body": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "16px",
+        "weight": "400",
+        "lineHeight": "24px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "interLoaded": true,
+      "editorial": null,
+      "heading": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "32px",
+        "weight": "600",
+        "lineHeight": "40px",
+        "spacing": "-0.8px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "14px",
+        "weight": "400",
+        "lineHeight": "21.7px",
+        "spacing": "normal",
+        "numeric": "tabular-nums"
+      },
+      "outcome": null,
+      "overflow": false,
+      "tiny": []
+    }
+  },
+  {
+    "name": "terminal",
+    "width": 1440,
+    "metrics": {
+      "body": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "16px",
+        "weight": "400",
+        "lineHeight": "24px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "interLoaded": true,
+      "editorial": null,
+      "heading": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "32px",
+        "weight": "400",
+        "lineHeight": "40px",
+        "spacing": "-0.8px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "16px",
+        "weight": "400",
+        "lineHeight": "24px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "table": {
+        "family": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        "size": "13px",
+        "weight": "400",
+        "lineHeight": "20.15px",
+        "spacing": "normal",
+        "numeric": "lining-nums tabular-nums"
+      },
+      "outcome": null,
+      "overflow": false,
+      "tiny": []
+    }
+  },
+  {
+    "name": "signals",
+    "width": 1440,
+    "metrics": {
+      "body": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "16px",
+        "weight": "400",
+        "lineHeight": "24px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "interLoaded": true,
+      "editorial": null,
+      "heading": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "32px",
+        "weight": "600",
+        "lineHeight": "40px",
+        "spacing": "-0.8px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": null,
+      "outcome": null,
+      "overflow": false,
+      "tiny": []
+    }
+  },
+  {
+    "name": "liquidity",
+    "width": 1440,
+    "metrics": {
+      "body": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "16px",
+        "weight": "400",
+        "lineHeight": "24px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "interLoaded": true,
+      "editorial": null,
+      "heading": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "32px",
+        "weight": "600",
+        "lineHeight": "40px",
+        "spacing": "-0.8px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "14px",
+        "weight": "400",
+        "lineHeight": "21.7px",
+        "spacing": "normal",
+        "numeric": "tabular-nums"
+      },
+      "outcome": null,
+      "overflow": false,
+      "tiny": []
+    }
+  },
+  {
+    "name": "portfolio",
+    "width": 1440,
+    "metrics": {
+      "body": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "16px",
+        "weight": "400",
+        "lineHeight": "24px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "interLoaded": true,
+      "editorial": null,
+      "heading": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "32px",
+        "weight": "400",
+        "lineHeight": "40px",
+        "spacing": "-0.8px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": null,
+      "outcome": null,
+      "overflow": false,
+      "tiny": []
+    }
+  },
+  {
+    "name": "testnet",
+    "width": 1440,
+    "metrics": {
+      "body": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "16px",
+        "weight": "400",
+        "lineHeight": "24px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "interLoaded": true,
+      "editorial": null,
+      "heading": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "32px",
+        "weight": "400",
+        "lineHeight": "40px",
+        "spacing": "-0.8px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": null,
+      "outcome": null,
+      "overflow": false,
+      "tiny": []
+    }
+  },
+  {
+    "name": "protocol",
+    "width": 1440,
+    "metrics": {
+      "body": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "16px",
+        "weight": "400",
+        "lineHeight": "24px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "interLoaded": true,
+      "editorial": null,
+      "heading": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "32px",
+        "weight": "400",
+        "lineHeight": "40px",
+        "spacing": "-0.8px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "14px",
+        "weight": "400",
+        "lineHeight": "21.7px",
+        "spacing": "normal",
+        "numeric": "tabular-nums"
+      },
+      "outcome": null,
+      "overflow": false,
+      "tiny": []
+    }
+  },
+  {
+    "name": "landing",
+    "width": 390,
+    "metrics": {
+      "body": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "16px",
+        "weight": "400",
+        "lineHeight": "24px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "interLoaded": true,
+      "editorial": {
+        "family": "\"Instrument Serif\", Georgia, serif",
+        "size": "80px",
+        "weight": "400",
+        "lineHeight": "80px",
+        "spacing": "-5.6px",
+        "numeric": "normal"
+      },
+      "heading": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "80px",
+        "weight": "400",
+        "lineHeight": "80px",
+        "spacing": "-5.2px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": null,
+      "outcome": null,
+      "overflow": false,
+      "tiny": []
+    }
+  },
+  {
+    "name": "markets",
+    "width": 390,
+    "metrics": {
+      "body": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "16px",
+        "weight": "400",
+        "lineHeight": "24px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "interLoaded": true,
+      "editorial": null,
+      "heading": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "28px",
+        "weight": "600",
+        "lineHeight": "35px",
+        "spacing": "-0.7px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": null,
+      "outcome": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "21px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "overflow": false,
+      "tiny": []
+    }
+  },
+  {
+    "name": "table",
+    "width": 390,
+    "metrics": {
+      "body": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "16px",
+        "weight": "400",
+        "lineHeight": "24px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "interLoaded": true,
+      "editorial": null,
+      "heading": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "28px",
+        "weight": "600",
+        "lineHeight": "35px",
+        "spacing": "-0.7px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "14px",
+        "weight": "400",
+        "lineHeight": "21.7px",
+        "spacing": "normal",
+        "numeric": "tabular-nums"
+      },
+      "outcome": null,
+      "overflow": false,
+      "tiny": []
+    }
+  },
+  {
+    "name": "terminal",
+    "width": 390,
+    "metrics": {
+      "body": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "16px",
+        "weight": "400",
+        "lineHeight": "24px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "interLoaded": true,
+      "editorial": null,
+      "heading": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "28px",
+        "weight": "400",
+        "lineHeight": "35px",
+        "spacing": "-0.7px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "16px",
+        "weight": "400",
+        "lineHeight": "24px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "table": {
+        "family": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        "size": "13px",
+        "weight": "400",
+        "lineHeight": "20.15px",
+        "spacing": "normal",
+        "numeric": "lining-nums tabular-nums"
+      },
+      "outcome": null,
+      "overflow": false,
+      "tiny": []
+    }
+  },
+  {
+    "name": "signals",
+    "width": 390,
+    "metrics": {
+      "body": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "16px",
+        "weight": "400",
+        "lineHeight": "24px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "interLoaded": true,
+      "editorial": null,
+      "heading": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "28px",
+        "weight": "600",
+        "lineHeight": "35px",
+        "spacing": "-0.7px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": null,
+      "outcome": null,
+      "overflow": false,
+      "tiny": []
+    }
+  },
+  {
+    "name": "liquidity",
+    "width": 390,
+    "metrics": {
+      "body": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "16px",
+        "weight": "400",
+        "lineHeight": "24px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "interLoaded": true,
+      "editorial": null,
+      "heading": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "28px",
+        "weight": "600",
+        "lineHeight": "35px",
+        "spacing": "-0.7px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "14px",
+        "weight": "400",
+        "lineHeight": "21.7px",
+        "spacing": "normal",
+        "numeric": "tabular-nums"
+      },
+      "outcome": null,
+      "overflow": false,
+      "tiny": []
+    }
+  },
+  {
+    "name": "portfolio",
+    "width": 390,
+    "metrics": {
+      "body": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "16px",
+        "weight": "400",
+        "lineHeight": "24px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "interLoaded": true,
+      "editorial": null,
+      "heading": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "28px",
+        "weight": "400",
+        "lineHeight": "35px",
+        "spacing": "-0.7px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": null,
+      "outcome": null,
+      "overflow": false,
+      "tiny": []
+    }
+  },
+  {
+    "name": "testnet",
+    "width": 390,
+    "metrics": {
+      "body": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "16px",
+        "weight": "400",
+        "lineHeight": "24px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "interLoaded": true,
+      "editorial": null,
+      "heading": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "28px",
+        "weight": "400",
+        "lineHeight": "35px",
+        "spacing": "-0.7px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": null,
+      "outcome": null,
+      "overflow": false,
+      "tiny": []
+    }
+  },
+  {
+    "name": "protocol",
+    "width": 390,
+    "metrics": {
+      "body": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "16px",
+        "weight": "400",
+        "lineHeight": "24px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "interLoaded": true,
+      "editorial": null,
+      "heading": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "28px",
+        "weight": "400",
+        "lineHeight": "35px",
+        "spacing": "-0.7px",
+        "numeric": "normal"
+      },
+      "navigation": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "15px",
+        "weight": "400",
+        "lineHeight": "22.5px",
+        "spacing": "normal",
+        "numeric": "normal"
+      },
+      "input": null,
+      "table": {
+        "family": "Inter, Arial, sans-serif",
+        "size": "14px",
+        "weight": "400",
+        "lineHeight": "21.7px",
+        "spacing": "normal",
+        "numeric": "tabular-nums"
+      },
+      "outcome": null,
+      "overflow": false,
+      "tiny": []
+    }
+  }
+]

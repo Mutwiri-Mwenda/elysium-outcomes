@@ -144,6 +144,7 @@ const (
 )
 
 type Record struct {
+	StatusTime                uint64              `json:"statusTime,string,omitempty"`
 	PreparedCancellation      NativeAuthorization `json:"preparedCancellation,omitzero"`
 	Mode                      string              `json:"mode"`
 	Intent                    Intent              `json:"intent"`
@@ -158,6 +159,7 @@ type Record struct {
 // verification belongs to the dedicated adapter, not this reducer. This module
 // and its offline modes must not be used to attest actual native execution.
 type Event struct {
+	StatusTime           uint64              `json:"statusTime,string,omitempty"`
 	Kind                 string              `json:"kind"`
 	At                   time.Time           `json:"at"`
 	Intent               *Intent             `json:"intent,omitempty"`
@@ -170,6 +172,9 @@ type Event struct {
 }
 
 func reduce(previous *Record, e Event) (Record, error) {
+	if e.StatusTime != 0 && e.Kind != "observe" {
+		return Record{}, ErrInvalid
+	}
 	if e.Native != (NativeAuthorization{}) && e.Kind != "cancel" && e.Kind != "prepare_cancel" {
 		return Record{}, ErrInvalid
 	}
@@ -276,6 +281,10 @@ func reduce(previous *Record, e Event) (Record, error) {
 		}
 		r.State = Expired
 	case "observe":
+		if e.StatusTime < r.StatusTime {
+			return Record{}, ErrInvalid
+		}
+		r.StatusTime = e.StatusTime
 		if r.State != Submitting && r.State != Unknown && r.State != Open && r.State != PartiallyFilled && r.State != CancellationPending {
 			return Record{}, ErrInvalid
 		}

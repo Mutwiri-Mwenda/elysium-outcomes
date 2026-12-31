@@ -1,11 +1,26 @@
 name: HIP-4 Go verification
 on:
   push:
-    branches: [main, track-a/hip4-market-data, track-b/frontend, integration/**, track-c/**, track-d/**]
+    branches: [main, track-a/hip4-market-data, track-b/frontend, integration/**, track-c/**, track-d/**, track-ef/**, track-ghi/**, track-j/**, track-kl/**]
   pull_request:
 permissions:
   contents: read
 jobs:
+  public-container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh scripts/container-kl.sh
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+      - uses: aquasecurity/trivy-action@0.35.0
+        with:
+          image-ref: kataret-kl:check
+          severity: HIGH,CRITICAL
+          exit-code: '1'
   signing-vectors:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -81,11 +96,17 @@ jobs:
           cd frontend
           npm run verify:integration
           npm run verify:capabilities
+          npm run verify:elysium
           npm run verify:native
           npm run verify:wallet
           npm run verify:orders
           npm run verify:testnet
           npm run verify:stream
+          npm run verify:terminal
+          npm run verify:ghi
+          npm run verify:portfolio
+          npm run verify:semantics
+          ARTIFACT_DIR="$GITHUB_WORKSPACE/integration-browser/typography" npm run verify:typography
           npm run verify:interactions
           npm run verify:browser
           npm run verify:accessibility
@@ -133,8 +154,13 @@ jobs:
             sleep 1
           done
           HIP4_SSE_BROWSER=1 ARTIFACT_DIR="$GITHUB_WORKSPACE/realtime-browser" go test ./cmd/outcomes-api -run '^TestMarketSSEBrowserHarness$' -count=1 -timeout 120s -v
+          HIP4_TERMINAL_BROWSER=1 ARTIFACT_DIR="$GITHUB_WORKSPACE/terminal-browser" go test ./cmd/outcomes-api -run '^TestTerminalBrowserHarness$' -count=1 -timeout 120s -v
+          HIP4_INTELLIGENCE_BROWSER=1 ARTIFACT_DIR="$GITHUB_WORKSPACE/ghi-browser" go test ./cmd/outcomes-api -run '^TestIntelligenceBrowserHarness$' -count=1 -timeout 210s -v
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: realtime-browser
-          path: realtime-browser
+          path: |
+            realtime-browser
+            terminal-browser
+            ghi-browser

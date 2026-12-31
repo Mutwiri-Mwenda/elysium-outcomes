@@ -3,6 +3,7 @@ import fsArtifacts from "node:fs/promises";
 const artifactDir = process.env.ARTIFACT_DIR || ".playwright-artifacts";
 await fsArtifacts.mkdir(artifactDir + "/references", { recursive: true });
 import { chromium } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 const root = artifactDir;
 const browser = await chromium.launch({ channel: "chrome" });
 const errors = [];
@@ -48,7 +49,8 @@ for (const width of [375, 390, 768, 1024, 1440, 1920]) {
   }
   await page.close();
 }
-const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+const page = await context.newPage();
 await page.goto(baseURL + "/markets");
 await page.getByLabel("Search markets").fill("zzzznoresult");
 await page.getByText("No markets match your search.").waitFor();
@@ -60,14 +62,26 @@ await page.reload();
 await page.getByText("We couldn’t retrieve this observation.").waitFor();
 await page.screenshot({ path: `${root}/error.png` });
 await page.unroute("**/api/markets?*");
+const markets = Promise.withResolvers();
 await page.route("**/api/markets?*", async (route) => {
-  await new Promise((r) => setTimeout(r, 5000));
+  await markets.promise;
   await route.continue();
 });
 await page.goto(baseURL + "/markets");
-await page.getByLabel("Loading observations").waitFor();
+const loading = page
+  .getByRole("status")
+  .filter({ hasText: "Loading observations" });
+await loading.waitFor();
 await page.screenshot({ path: `${root}/loading.png` });
-await page.close();
+const audit = await new AxeBuilder({ page })
+  .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+  .analyze();
+for (const violation of audit.violations)
+  errors.push(`Loading markets: ${violation.id} ${violation.help}`);
+markets.resolve();
+await loading.waitFor({ state: "detached" });
+await page.getByText("322 market definitions").waitFor();
+await context.close();
 await browser.close();
 await import("node:fs/promises").then((fs) =>
   fs.writeFile(

@@ -1,0 +1,24 @@
+
+> kataret-web@0.1.0 verify:ghi
+> node --experimental-strip-types --test intelligence.test.mjs && node ghi-fixture.mjs
+
+(node:55242) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:55242) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/kataret-track-ghi/frontend/src/lib/intelligence.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/kataret-track-ghi/frontend/package.json.
+✔ missing financial values sort last in both directions; exact large values (3.414167ms)
+✔ search and category/lifecycle filtering preserve unknown states (0.39075ms)
+✔ group only actual question ids, preserve full relationships and labels (0.94775ms)
+✔ outcome links are exact and drafts have no price or size (0.776209ms)
+✔ freshness checks source and receipt, one-sided values never inferred (0.12375ms)
+✔ intelligence API rejects crossed network responses (1.993708ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 140.692042
+Fixture discovery, grouped cards, empty signals, deterministic research, liquidity unknown states, delayed-research invalidation and network isolation passed.

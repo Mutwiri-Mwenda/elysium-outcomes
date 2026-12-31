@@ -122,6 +122,9 @@ try {
   await page.goto(baseURL + "/markets");
   if (!(await page.evaluate(() => window.__streams.every((s) => s.closed))))
     throw Error("navigation leaked EventSource");
+  // The final catalogue navigation starts a mocked metadata fetch. Drain its
+  // route callback before disposing the browser context; preserve all assertions.
+  await page.unrouteAll({ behavior: "wait" });
   console.log(
     "Stream rendering, side cleanup, REST precedence and invalid identity rejection passed.",
   );

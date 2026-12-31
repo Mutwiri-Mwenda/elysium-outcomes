@@ -1,0 +1,1 @@
+Native history rendered: 166 actual candles for #538920; desktop/mobile and source switching passed.

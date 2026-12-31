@@ -1,0 +1,1 @@
+Late research responses ignored after network changes and cancellation.

@@ -1,0 +1,23 @@
+
+> kataret-web@0.1.0 verify:stream
+> node --experimental-strip-types --test market-stream.test.mjs && node realtime.mjs
+
+(node:2782) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2782) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/kataret-track-j/frontend/src/lib/market-stream.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /private/tmp/kataret-track-j/frontend/package.json.
+✔ stream keeps decimal and uint64 text exact (4.708416ms)
+✔ network, side, coin and encoding mismatches are rejected (0.713084ms)
+✔ invalid live attribution and oversized book rejected (1.908ms)
+✔ probability uses exact decimal arithmetic (0.16ms)
+✔ receipt timestamps accept explicit UTC offsets (0.147125ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 125.800417
+Stream rendering, side cleanup, REST precedence and invalid identity rejection passed.

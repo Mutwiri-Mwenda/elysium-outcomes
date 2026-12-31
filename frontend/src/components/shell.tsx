@@ -14,7 +14,7 @@ import {
   QueryClientProvider,
   useQuery,
 } from "@tanstack/react-query";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { Menu, X, Search } from "lucide-react";
 import { read, capabilitySchema } from "@/lib/api";
 import { WalletProvider, WalletConnection } from "./wallet";
 const NetworkContext = createContext({
@@ -93,6 +93,16 @@ export function Header() {
           >
             Markets
           </Link>
+          <Link onClick={() => setOpen(false)} href="/markets?view=signals">
+            Intelligence
+          </Link>
+          <Link
+            onClick={() => setOpen(false)}
+            className={path === "/liquidity" ? "active" : ""}
+            href="/liquidity"
+          >
+            Liquidity
+          </Link>
           <Link
             onClick={() => setOpen(false)}
             className={path === "/portfolio" ? "active" : ""}
@@ -100,14 +110,23 @@ export function Header() {
           >
             Portfolio
           </Link>
-          <Link onClick={() => setOpen(false)} href="/testnet-trading">
-            Testnet trading
-          </Link>
-          <Link onClick={() => setOpen(false)} href="/#how-it-works">
-            How it works <ArrowUpRight size={12} />
+          <Link
+            onClick={() => setOpen(false)}
+            href="/protocol-status"
+            className={path === "/protocol-status" ? "active" : ""}
+          >
+            Protocol
           </Link>
         </nav>
         <div className="header-right">
+          <Link
+            href="/markets#market-search"
+            aria-label="Find markets"
+            className="header-market-search"
+            onClick={() => document.getElementById("market-search")?.focus()}
+          >
+            <Search size={16} />
+          </Link>
           <label className="network">
             <span className="dot" />
             <select
@@ -153,22 +172,25 @@ export function Footer() {
       <Link href="/" className="wordmark small">
         Kataret.
       </Link>
-      <p>A clearer view of what comes next.</p>
-      <Link className="status-trigger" href="/protocol-status">
-        Protocol status
-      </Link>
+      <nav className="market-footer-links" aria-label="Footer">
+        <Link href="/markets">Markets</Link>
+        <Link href="/markets?view=signals">Intelligence</Link>
+        <Link href="/liquidity">Liquidity</Link>
+        <Link href="/portfolio">Portfolio</Link>
+        <Link href="/protocol-status">Protocol</Link>
+        <Link href="/#how-it-works">How it works</Link>
+        <Link href="/testnet-trading">Testnet trading</Link>
+        <a href="https://github.com/Mutwiri-Mwenda/elysium-outcomes">GitHub</a>
+      </nav>
     </footer>
   );
 }
 export function Loading() {
   return (
-    <div
-      aria-busy="true"
-      aria-label="Loading observations"
-      className="skeletons"
-    >
+    <div role="status" className="skeletons">
+      <span className="sr-only">Loading observations</span>
       {[1, 2, 3, 4].map((i) => (
-        <div className="skeleton" key={i} />
+        <div aria-hidden="true" className="skeleton" key={i} />
       ))}
     </div>
   );
@@ -197,11 +219,14 @@ export function Provenance({
     provider: string;
     kind: string;
     sourceTimestamp: string | null;
+    snapshot?: { coreHeight: string; epoch: string };
   };
 }) {
   return (
     <div className="provenance">
       <span className="dot" />
+      {provenance?.provider === "elysium" &&
+        `Elysium · sequencer-attested preview · pin ${provenance.snapshot?.coreHeight} · epoch ${provenance.snapshot?.epoch} · `}
       {provenance?.provider === "hyperliquid" ? "Hyperliquid · " : ""}
       {mode === "fixture"
         ? "Historical capture"
@@ -212,7 +237,7 @@ export function Provenance({
           ? `Retrieved ${observedAt}; may be cached`
           : "Retrieval time unavailable"}
       {provenance?.sourceTimestamp
-        ? ` · Source timestamp ${provenance.sourceTimestamp} ms`
+        ? ` · ${provenance.provider === "elysium" ? "Pin time" : "Source timestamp"} ${provenance.sourceTimestamp} ms`
         : ""}
     </div>
   );

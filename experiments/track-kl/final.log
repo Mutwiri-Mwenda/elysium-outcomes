@@ -1,0 +1,8 @@
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/internal/capabilities	(cached)
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/internal/elysium	(cached)
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/internal/execution	2.674s
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/internal/hyperliquid	5.126s
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/internal/markethistory	(cached)
+?   	github.com/Mutwiri-Mwenda/elysium-outcomes/cmd/elysium-probe	[no test files]
+ok  	github.com/Mutwiri-Mwenda/elysium-outcomes/cmd/outcomes-api	1.990s
+?   	github.com/Mutwiri-Mwenda/elysium-outcomes/cmd/testnet-preflight	[no test files]
