@@ -8,6 +8,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/Mutwiri-Mwenda/elysium-outcomes/internal/elysium"
@@ -27,18 +28,27 @@ var (
 )
 
 func openIndex(dir, stream, token string) (*receiver, error) {
-	if stream == "" || len(stream) > 128 || token == "" {
+	if strings.TrimSpace(stream) == "" || stream != strings.TrimSpace(stream) || len(stream) > 128 || strings.TrimSpace(token) == "" || token != strings.TrimSpace(token) {
 		return nil, errors.New("missing stream configuration")
 	}
 	if e := os.MkdirAll(dir, 0700); e != nil {
 		return nil, e
 	}
-	db, e := bolt.Open(filepath.Join(dir, "index.db"), 0600, &bolt.Options{Timeout: time.Second})
+	path := filepath.Join(dir, "index.db")
+	info, err := os.Lstat(path)
+	fresh := os.IsNotExist(err)
+	if !fresh && (err != nil || !info.Mode().IsRegular() || info.Size() == 0 || info.Mode().Perm()&0077 != 0) {
+		return nil, errConflict
+	}
+	db, e := bolt.Open(path, 0600, &bolt.Options{Timeout: time.Second})
 	if e != nil {
 		return nil, e
 	}
 	e = db.Update(func(tx *bolt.Tx) error {
 		for _, name := range [][]byte{blocks, transactions, nonces, expiry, metadata} {
+			if !fresh && tx.Bucket(name) == nil {
+				return errConflict
+			}
 			if _, e := tx.CreateBucketIfNotExists(name); e != nil {
 				return e
 			}
@@ -46,7 +56,7 @@ func openIndex(dir, stream, token string) (*receiver, error) {
 		meta := tx.Bucket(metadata)
 		source := []byte("quicknode/" + network + "/block/" + stream)
 		key := []byte("source")
-		if old := meta.Get(key); old != nil && !bytes.Equal(old, source) {
+		if old := meta.Get(key); (old != nil || !fresh) && !bytes.Equal(old, source) {
 			return errConflict
 		}
 		return meta.Put(key, source)

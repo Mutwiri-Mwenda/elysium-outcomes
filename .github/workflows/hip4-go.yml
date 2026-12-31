@@ -72,6 +72,8 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci --ignore-scripts
         working-directory: frontend
+      - run: node --experimental-strip-types --test production.test.mjs
+        working-directory: frontend
       - run: npm run typecheck
         working-directory: frontend
       - run: OUTCOMES_API_URL=http://127.0.0.1:8183 npm run build
