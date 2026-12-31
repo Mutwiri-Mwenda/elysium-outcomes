@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  priceAlert,
+  riskSize,
+  outcomeUnits,
   thresholdMove,
   estimateFill,
   midpointWarning,
@@ -174,4 +177,49 @@ test("rollups preserve exact extrema and reject incomplete, open or misaligned g
   assert.deepEqual(combine([a, { ...b, time: 10 }], 5, 10, 20), []);
   assert.deepEqual(combine([b, { ...b, time: 10 }], 5, 10, 20), []);
   assert.throws(() => combine([a, b], 5, 7, 20));
+});
+
+test("whole-share budget, depth impact and alpha unit limits", () => {
+  assert.deepEqual(riskSize("100", "2.5", "0.3"), {
+    budget: "2.5",
+    shares: "8",
+  });
+  assert.equal(riskSize("100", "101", "0.3"), undefined);
+  assert.equal(outcomeUnits("mainnet", "1", "2"), undefined);
+  assert.equal(
+    outcomeUnits("testnet", "1", "184467440737"),
+    "18446744073700000000",
+  );
+  assert.equal(outcomeUnits("testnet", "1", "184467440738"), undefined);
+  assert.equal(outcomeUnits("testnet", "1", "0.5"), undefined);
+  const fill = estimateFill(book, "buy", "4", "0.6");
+  assert.equal(fill.levelsUsed, 2);
+  assert.equal(fill.worstPrice, "0.6");
+  assert.equal(fill.impactCost, "0.1");
+  assert.equal(estimateFill(book, "sell", "4", "0.3").impactCost, "0.2");
+});
+test("local threshold requires a fresh consistent live two-sided book", () => {
+  const b = {
+    ...book,
+    bookState: "two-sided",
+    bestBid: "0.4",
+    bestAsk: "0.5",
+    midpoint: "0.45",
+  };
+  const now = Number(b.time);
+  assert.equal(priceAlert(b, "0.45", true, true, now), "Threshold reached");
+  assert.equal(
+    priceAlert(b, "0.449999999999999999", false, true, now),
+    "Monitoring",
+  );
+  assert.equal(priceAlert(b, "0.45", true, false, now), "Alert paused");
+  for (const offset of [-1, 15001])
+    assert.equal(
+      priceAlert(b, "0.45", true, true, now + offset),
+      "Alert paused",
+    );
+  assert.equal(
+    priceAlert({ ...b, midpoint: "0.6" }, "0.45", true, true, now),
+    "Alert paused",
+  );
 });

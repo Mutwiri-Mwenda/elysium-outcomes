@@ -125,6 +125,35 @@ export function quantityFromQuote(
     return null;
   }
 }
+// A full loss at the buy limit consumes at most the chosen budget, before fees.
+export function riskSize(capital: string, percent: string, price: string) {
+  try {
+    const funds = parse(capital),
+      risk = parse(percent);
+    if (funds.n <= 0n || risk.n <= 0n || compare(risk, parse("100")) > 0)
+      return;
+    const budget = exact(div(mul(funds, risk), parse("100")));
+    const shares = quantityFromQuote(budget, price)?.split(".")[0];
+    if (shares && shares !== "0" && shares.length <= 128)
+      return { budget, shares };
+  } catch {
+    return;
+  }
+}
+
+// EL1Write alpha action 17. Only the amount and identifiers are previewed.
+export function outcomeUnits(network: string, id: string, quantity: string) {
+  if (
+    network !== "testnet" ||
+    !/^[1-9]\d{0,9}$/.test(id) ||
+    BigInt(id) > 4294967295n ||
+    !/^[1-9]\d{0,11}$/.test(quantity)
+  )
+    return;
+  const units = BigInt(quantity) * 100000000n;
+  if (units <= 18446744073709551615n) return units.toString();
+}
+
 export function basisPoints(relative?: string): string | undefined {
   try {
     return relative === undefined
@@ -197,7 +226,16 @@ export function estimateFill(
     if (compare(requested, zero) <= 0 || !["buy", "sell"].includes(direction))
       return null;
     const analytics = bookAnalytics(book);
-    if (analytics.crossed) return null;
+    if (
+      analytics.crossed ||
+      book.bookState === "crossed" ||
+      [...analytics.asks, ...analytics.bids].some(
+        (level) =>
+          decimalCompare(level.price, "1") > 0 ||
+          decimalCompare(level.quantity, "0") <= 0,
+      )
+    )
+      return null;
     const levels = direction === "buy" ? analytics.asks : analytics.bids;
     const maximum = limit ? parse(limit) : undefined;
     if (
@@ -208,6 +246,8 @@ export function estimateFill(
     let remaining = requested,
       filled = zero,
       notional = zero;
+    let worstPrice: string | undefined;
+    let levelsUsed = 0;
     for (const level of levels) {
       const p = parse(level.price);
       if (
@@ -217,6 +257,8 @@ export function estimateFill(
           : compare(p, maximum) < 0)
       )
         continue;
+      worstPrice = level.price;
+      levelsUsed++;
       const taken = min(parse(level.quantity), remaining);
       filled = add(filled, taken);
       notional = add(notional, mul(taken, p));
@@ -251,6 +293,16 @@ export function estimateFill(
           )
         : undefined;
     return {
+      levelsUsed,
+      worstPrice,
+      impactCost:
+        best && filled.n
+          ? exact(
+              direction === "buy"
+                ? sub(notional, mul(filled, best))
+                : sub(mul(filled, best), notional),
+            )
+          : undefined,
       requested: exact(requested),
       filled: exact(filled),
       unfilled: exact(remaining),
@@ -292,4 +344,40 @@ export function thresholdMove(spot: string, target: string) {
 // Display only. Keep raw amounts for all comparisons and totals.
 export function percentOf(part: string, total: string) {
   return rounded(mul(div(parse(part), parse(total)), parse("100")), 2);
+}
+
+export function priceAlert(
+  book: Book | undefined,
+  threshold: string,
+  above: boolean,
+  live: boolean,
+  now: number,
+) {
+  if (!threshold) return "Alert off";
+  if (!/^(0(\.\d{1,32})?|1(\.0{1,32})?)$/.test(threshold))
+    return "Enter a price from 0 to 1";
+  try {
+    if (
+      !live ||
+      !book?.midpoint ||
+      book.bookState !== "two-sided" ||
+      !book.bestBid ||
+      !book.bestAsk ||
+      !/^\d{1,16}$/.test(book.time) ||
+      BigInt(book.time) > BigInt(now) ||
+      BigInt(now) - BigInt(book.time) > 15000n ||
+      decimalCompare(book.bestBid, "0") < 0 ||
+      decimalCompare(book.bestAsk, "1") > 0 ||
+      decimalCompare(book.bestBid, book.bestAsk) >= 0 ||
+      decimalCompare(
+        decimalProduct(book.midpoint, "2"),
+        decimalAdd(book.bestBid, book.bestAsk),
+      ) !== 0
+    )
+      return "Alert paused";
+    const cmp = decimalCompare(book.midpoint, threshold);
+    return (above ? cmp >= 0 : cmp <= 0) ? "Threshold reached" : "Monitoring";
+  } catch {
+    return "Alert paused";
+  }
 }

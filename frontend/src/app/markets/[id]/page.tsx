@@ -29,6 +29,7 @@ import {
 } from "@/components/shell";
 import { Help } from "@/components/ui";
 import { useWallet } from "@/components/wallet";
+import { Watchlist } from "@/components/watchlist";
 import { OrderDraft } from "@/components/order-draft";
 import {
   read,
@@ -193,6 +194,7 @@ export default function Detail() {
             </span>
           </div>
           <div className="terminal-statusline">
+            <Watchlist markets={[market]} selection={{id, side}} live={upstream} />
             <span>{network}</span>
             <span>
               Market status:{" "}
@@ -708,6 +710,7 @@ export default function Detail() {
                 outcome={id}
                 side={side}
                 label={displaySide(market, market.sides[side])}
+                settled={settled}
                 quoteAsset={market.quote || undefined}
                 book={b as Book | undefined}
                 freshness={bookLabel}
