@@ -106,6 +106,8 @@ type NativeFill struct {
 	StartPosition Optional[Decimal] `json:"startPosition,omitzero"`
 	// ClosedPnL retains the optional venue-reported gross realized amount.
 	ClosedPnL Optional[Decimal] `json:"closedPnl,omitzero"`
+	// Crossed reports taker participation when supplied.
+	Crossed Optional[bool] `json:"crossed,omitzero"`
 	// BuilderFee contains the optional reported builder fee.
 	BuilderFee Optional[Decimal] `json:"builderFee,omitzero"`
 }
@@ -113,7 +115,7 @@ type NativeFill struct {
 // UnmarshalJSON validates required native fill fields.
 func (f *NativeFill) UnmarshalJSON(b []byte) error {
 	var n NativeFill
-	if err := decodeDomainObject(b, requiredField("coin", &n.Coin), requiredField("side", &n.Side), requiredField("px", &n.Price), requiredField("sz", &n.Quantity), requiredField("oid", &n.OrderID), requiredField("tid", &n.TradeID), requiredField("time", &n.Time), requiredField("fee", &n.Fee), requiredField("feeToken", &n.FeeToken), optionalField("builderFee", &n.BuilderFee),
+	if err := decodeDomainObject(b, requiredField("coin", &n.Coin), requiredField("side", &n.Side), requiredField("px", &n.Price), requiredField("sz", &n.Quantity), requiredField("oid", &n.OrderID), requiredField("tid", &n.TradeID), requiredField("time", &n.Time), requiredField("fee", &n.Fee), requiredField("feeToken", &n.FeeToken), optionalField("crossed", &n.Crossed), optionalField("builderFee", &n.BuilderFee),
 		optionalField("startPosition", &n.StartPosition), optionalField("closedPnl", &n.ClosedPnL)); err != nil {
 		return err
 	}
@@ -181,6 +183,19 @@ func (c *Client) NativeOpenOrders(ctx context.Context, owner Address) ([]NativeO
 // Use one explicitly rebalanced shared limiter for ALL clients sharing egress
 // (e.g. sustained 1000/minute + burst 200), not an independent fills budget.
 func (c *Client) NativeUserFills(ctx context.Context, owner Address) ([]NativeFill, error) {
+	return c.fillPage(ctx, owner, OperationUserFills, 0, 0)
+}
+
+// NativeUserFillsByTime reads one inclusive millisecond range, subject to
+// the same 121-unit admission and 2,000-row cap as NativeUserFills.
+func (c *Client) NativeUserFillsByTime(ctx context.Context, owner Address, start, end uint64) ([]NativeFill, error) {
+	if start > end || end == 0 {
+		return nil, modelError("fills", "invalid time range")
+	}
+	return c.fillPage(ctx, owner, OperationUserFillsByTime, start, end)
+}
+
+func (c *Client) fillPage(ctx context.Context, owner Address, op string, start, end uint64) ([]NativeFill, error) {
 	if c == nil || c.transport == nil || ctx == nil {
 		return nil, fmt.Errorf("uninitialized fills reader")
 	}
@@ -190,18 +205,24 @@ func (c *Client) NativeUserFills(ctx context.Context, owner Address) ([]NativeFi
 	if err := c.rateLimiter.validate(); err != nil {
 		return nil, err
 	}
+	var from *uint64
+	if op == OperationUserFillsByTime {
+		from = &start
+	}
 	payload, err := prepareReadPayload(struct {
 		Type      string  `json:"type"`
 		User      Address `json:"user"`
 		Aggregate bool    `json:"aggregateByTime"`
-	}{OperationUserFills, owner, false})
+		Start     *uint64 `json:"startTime,omitempty"`
+		End       uint64  `json:"endTime,omitempty"`
+	}{op, owner, false, from, end})
 	if err != nil {
 		return nil, err
 	}
 	if err := c.rateLimiter.Config().ValidateWeight(121); err != nil {
 		return nil, err
 	}
-	request := &preparedReadRequest{operation: OperationUserFills, payload: payload, weight: 121}
+	request := &preparedReadRequest{operation: op, payload: payload, weight: 121}
 	first := true
 	rows, err := executeWithRetry(ctx, c.retryPolicy, c.retryBudget, func(attempt context.Context) (*[]NativeFill, error) {
 		reserve := time.Duration(0)
@@ -215,7 +236,7 @@ func (c *Client) NativeUserFills(ctx context.Context, owner Address) ([]NativeFi
 		return nil, err
 	}
 	if len(*rows) > 2000 {
-		return nil, &DecodeError{Operation: OperationUserFills, Cause: modelError("fills", "documented 2000-row cap exceeded")}
+		return nil, &DecodeError{Operation: op, Cause: modelError("fills", "documented 2000-row cap exceeded")}
 	}
 	return *rows, nil
 }

@@ -2,6 +2,7 @@ package elysium
 
 import (
 	"context"
+	"encoding/binary"
 	"encoding/hex"
 	"math/big"
 
@@ -180,4 +181,42 @@ func (c *Client) OpenOrders(ctx context.Context, user h.Address, enc h.OutcomeEn
 		})
 	}
 	return p, s, nil
+}
+
+// RegistryLink identifies an emitter's requested account, never its authority.
+type RegistryLink struct {
+	Emitter  h.Address `json:"emitter"`
+	Core     h.Address `json:"core"`
+	Epoch    uint32    `json:"keyEpoch"`
+	Rotation uint32    `json:"rotation"`
+}
+
+// AccountLink reads the testnet registry alongside the usual chain and
+// EL1Read health checks. Registry key epoch is independent of the data pin.
+func (c *Client) AccountLink(ctx context.Context, emitter h.Address) (RegistryLink, Snapshot, error) {
+	q, err := account(0x3335, emitter)
+	if err != nil || emitter == zeroAddress {
+		return RegistryLink{}, Snapshot{}, ErrMalformed
+	}
+	q.data = "0x529a5e26" + q.data[2:]
+	snap, out, err := c.latest(ctx, q)
+	if err != nil {
+		return RegistryLink{}, Snapshot{}, err
+	}
+	link, err := decodeLink(emitter, out[0])
+	return link, snap, err
+}
+
+const zeroAddress = "0x0000000000000000000000000000000000000000"
+
+func decodeLink(emitter h.Address, w words) (RegistryLink, error) {
+	if len(w) != 32 || binary.BigEndian.Uint32(w) != 0 {
+		return RegistryLink{}, ErrMalformed
+	}
+	core := h.Address("0x" + hex.EncodeToString(w[12:]))
+	epoch, rotation := binary.BigEndian.Uint32(w[4:]), binary.BigEndian.Uint32(w[8:])
+	if core == zeroAddress && (epoch != 0 || rotation != 0) {
+		return RegistryLink{}, ErrMalformed
+	}
+	return RegistryLink{emitter, core, epoch, rotation}, nil
 }

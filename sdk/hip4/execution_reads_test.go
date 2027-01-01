@@ -26,6 +26,12 @@ func TestNativeReadAdmissionAndRetry(t *testing.T) {
 		}},
 		{OperationOpenOrders, 20, `[]`, func(ctx context.Context, c *Client) error { _, e := c.NativeOpenOrders(ctx, owner); return e }},
 		{OperationUserRole, 60, `{"role":"user"}`, func(ctx context.Context, c *Client) error { _, e := c.NativeAccountRole(ctx, owner); return e }},
+		{OperationUserFillsByTime, 121, `[]`, func(ctx context.Context, c *Client) error {
+			_, e := c.NativeUserFillsByTime(ctx, owner, 0, 123)
+			return e
+		}},
+		{OperationUserFees, 20, `{"userSpotAddRate":"-0.00001","userSpotCrossRate":"0.0005","activeReferralDiscount":"0.04"}`, func(ctx context.Context, c *Client) error { _, e := c.NativeFees(ctx, owner); return e }},
+		{OperationReferral, 20, `{"referredBy":null,"unclaimedRewards":"0","builderRewards":"0"}`, func(ctx context.Context, c *Client) error { _, e := c.NativeReferral(ctx, owner); return e }},
 		{OperationUserFills, 121, `[]`, func(ctx context.Context, c *Client) error { _, e := c.NativeUserFills(ctx, owner); return e }},
 	} {
 		t.Run(tc.operation, func(t *testing.T) {
@@ -34,6 +40,9 @@ func TestNativeReadAdmissionAndRetry(t *testing.T) {
 				var payload map[string]json.RawMessage
 				if json.NewDecoder(r.Body).Decode(&payload) != nil || string(payload["user"]) != `"`+string(owner)+`"` || string(payload["type"]) != `"`+tc.operation+`"` {
 					t.Error("wrong owner/type")
+				}
+				if tc.operation == OperationUserFillsByTime && (string(payload["startTime"]) != "0" || string(payload["endTime"]) != "123" || string(payload["aggregateByTime"]) != "false") {
+					t.Error("history scope")
 				}
 				if tc.operation == OperationOrderStatus && string(payload["oid"]) != "9007199254740993" {
 					t.Error("identifier lost precision")
@@ -164,5 +173,16 @@ func TestNativeRoleAndAbstractionReadContracts(t *testing.T) {
 		}() {
 			t.Fatal(op, weight, e)
 		}
+	}
+}
+
+func TestRejectAmbiguousTerms(t *testing.T) {
+	var fees FeeRates
+	if json.Unmarshal([]byte(`{"userSpotAddRate":"1","userSpotAddRate":"0","userSpotCrossRate":"0.2","activeReferralDiscount":"0.03"}`), &fees) == nil {
+		t.Fatal("duplicate rate")
+	}
+	var ref Referral
+	if json.Unmarshal([]byte(`{"referredBy":{},"builderRewards":"1","unclaimedRewards":"0"}`), &ref) == nil {
+		t.Fatal("incomplete referral")
 	}
 }
