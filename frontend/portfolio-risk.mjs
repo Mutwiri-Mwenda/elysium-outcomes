@@ -57,6 +57,23 @@ try {
   const page = await browser.newPage();
   const owner = "0x" + "1".repeat(40);
   let settled = false;
+  const emitter = "0x" + "2".repeat(40);
+  let reported = owner;
+  let role = "user";
+  await page.addInitScript((owner) => {
+    window.calls = [];
+    window.ethereum = {
+      request: async ({ method }) => {
+        window.calls.push(method);
+        if (method !== "eth_requestAccounts") throw Error(method);
+        return [owner];
+      },
+      on: (key, fn) => {
+        if (key === "accountsChanged") window.change = fn;
+      },
+      removeListener: () => {},
+    };
+  }, owner);
   const account = "/api/balances/" + owner;
   const market = "/api/markets/1475";
   const holding = {
@@ -119,6 +136,74 @@ try {
           bids: [{ price: "0.4", quantity: "3", orders: "1" }],
           asks: [{ price: "0.6", quantity: "4", orders: "1" }],
         };
+    } else if (path === account + "/profile") {
+      json.owner = owner;
+      json.data = { owner, kind: "profile", role, abstraction: "default" };
+    } else if (path === account + "/terms") {
+      json.owner = owner;
+      json.data = {
+        owner,
+        kind: "terms",
+        fees: {
+          userSpotAddRate: "-0.00001",
+          userSpotCrossRate: "0.0004",
+          activeReferralDiscount: "0.04",
+        },
+        referral: {
+          referredBy: { referrer: emitter },
+          builderRewards: "0",
+          unclaimedRewards: "0.1",
+        },
+      };
+    } else if (path === account + "/link") {
+      json.owner = owner;
+      json.provenance = {
+        provider: "elysium",
+        kind: "sequencer_attested",
+        sourceTimestamp: time,
+        snapshot: {
+          coreTimeMs: time,
+          ageMs: "0",
+          epoch: "1",
+          coreHeight: "456",
+        },
+      };
+      json.data = {
+        owner,
+        kind: "link",
+        registry: { emitter, core: reported, keyEpoch: 2, rotation: 3 },
+        status: "match",
+      };
+    } else if (path === account + "/history") {
+      const follow = new URL(route.request().url()).searchParams.get("start");
+      json.owner = owner;
+      json.data = {
+        owner,
+        kind: "history",
+        sourceCount: 1,
+        start: follow ?? "0",
+        end: "100",
+        next: follow ? undefined : "42",
+        rows: follow
+          ? [
+              {
+                coin: "#14750",
+                time: "42",
+                side: "B",
+                orderId: "1",
+                tradeId: "9007199254740997",
+                quantity: "10",
+                price: "0.3",
+                start: "0",
+                closed: "0",
+                fee: "-0.01",
+                feeToken: "USDC",
+                crossed: false,
+                builderFee: "0",
+              },
+            ]
+          : [],
+      };
     } else if (path === account + "/fills") {
       json.owner = owner;
       json.data = {
@@ -170,6 +255,29 @@ try {
   await page.getByRole("button", { name: "View balances" }).click();
   const risk = page.getByRole("region", { name: "Portfolio intelligence" });
   await expect(risk.getByText("Elysium · pin 123")).toBeVisible();
+  const dash = risk.getByRole("region", { name: "Account dashboard" });
+  await expect(
+    dash.getByText("Native Hyperliquid account", { exact: true }),
+  ).toBeVisible();
+  await dash.getByText("Check fees and attribution").click();
+  await expect(dash.getByText(/Spot maker rebate rate -0.001%/)).toBeVisible();
+  await dash.getByText("Hypothetical builder fee").click();
+  await dash.getByLabel("Hypothetical USDC notional").fill("9007199254740993");
+  await dash.getByLabel("Tenths of a basis point").fill("1");
+  await expect(
+    dash.getByText("90071992547.40993 USDC before rounding"),
+  ).toBeVisible();
+  await dash.getByText(/Elysium linkage/).click();
+  await dash.getByLabel("Elysium emitter address").fill(emitter);
+  await dash.getByText("Check registry").click();
+  await expect(dash.getByText(/Elysium-linked account/)).toBeVisible();
+  reported = emitter;
+  await dash.getByText("Check registry").click();
+  await expect(dash.getByText(/Registry unavailable/)).toBeVisible();
+  await risk.getByText("Import history", { exact: true }).click();
+  await expect(risk.getByText(/Net 2.01 USDC/)).toBeVisible();
+  await expect(risk.getByText("Maker rebate", { exact: true })).toBeVisible();
+  await expect(risk.getByText("9007199254740997")).toBeVisible();
   await risk.getByRole("button", { name: "Recent fills" }).click();
   await expect(
     risk.getByRole("cell", { name: "1.99", exact: true }),
@@ -183,6 +291,19 @@ try {
   await expect(
     risk.getByRole("cell", { name: "1.99", exact: true }),
   ).toHaveCount(0);
+  role = "agent";
+  await dash.getByText("Check role").click();
+  await expect(dash.getByText(/Unsupported account type/)).toBeVisible();
+  await expect(dash.getByText(/Spot maker/)).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Connect wallet", exact: true })
+    .click();
+  await page.getByText("Use connected wallet").click();
+  await page.evaluate(() => window.change([]));
+  await expect(dash).toHaveCount(0);
+  expect(await page.evaluate(() => window.calls)).toEqual([
+    "eth_requestAccounts",
+  ]);
   console.log("Controlled provider, payout, P&L and owner checks passed");
 } finally {
   await browser.close();

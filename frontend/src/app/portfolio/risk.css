@@ -222,3 +222,25 @@
     flex-wrap: wrap;
   }
 }
+.continuity {
+  margin: 20px 0;
+}
+.continuity strong {
+  color: var(--accent);
+}
+.continuity .risk-actions,
+.continuity details {
+  margin: 14px 0 0;
+}
+.continuity summary {
+  cursor: pointer;
+}
+.continuity input {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: 10px;
+  max-width: 100%;
+  min-width: 0;
+  flex: 1 1 320px;
+}
