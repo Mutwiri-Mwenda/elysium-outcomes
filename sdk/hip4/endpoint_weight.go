@@ -47,6 +47,12 @@ const (
 	OperationOpenOrders = "openOrders"
 	// OperationUserFills names the bounded recent fills read with response-dependent admission.
 	OperationUserFills = "userFills"
+	// OperationUserFillsByTime reads a bounded historical fill page.
+	OperationUserFillsByTime = "userFillsByTime"
+	// OperationUserFees reads owner-specific fee rates.
+	OperationUserFees = "userFees"
+	// OperationReferral reads reported referral attribution.
+	OperationReferral = "referral"
 )
 
 // EndpointWeight describes the known cost model
@@ -79,7 +85,7 @@ func LookupEndpointWeight(
 
 	case OperationUserRole:
 		return EndpointWeight{BaseWeight: 60, Source: WeightSourceDocumented}, nil
-	case OperationUserAbstraction, OperationOpenOrders, OperationOutcomeMeta,
+	case OperationUserFees, OperationReferral, OperationUserAbstraction, OperationOpenOrders, OperationOutcomeMeta,
 		OperationSettledOutcome,
 		OperationSpotMetaAndAssetCtxs,
 		OperationOutcomeTemplates,
@@ -90,7 +96,7 @@ func LookupEndpointWeight(
 			Source:     WeightSourceGeneralRule,
 		}, nil
 
-	case OperationCandleSnapshot, OperationUserFills, OperationRecentTrades:
+	case OperationCandleSnapshot, OperationUserFills, OperationUserFillsByTime, OperationRecentTrades:
 
 		return EndpointWeight{
 			BaseWeight:        20,

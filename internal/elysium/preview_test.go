@@ -203,3 +203,32 @@ func TestAccountPagesAndQuotes(t *testing.T) {
 		t.Fatal(q, e)
 	}
 }
+
+func TestRegistryRead(t *testing.T) {
+	const emitter = h.Address("0x1111111111111111111111111111111111111111")
+	c := fixture(t, func(w http.ResponseWriter, r *http.Request) {
+		var req []struct {
+			Method string
+			Params []json.RawMessage
+		}
+		if json.NewDecoder(r.Body).Decode(&req) != nil || len(req) != 3 || req[2].Method != "eth_call" {
+			t.Error("bad batch")
+			return
+		}
+		var q map[string]string
+		json.Unmarshal(req[2].Params[0], &q)
+		if q["to"] != "0x0000000000000000000000000000000000003335" || q["data"] != "0x529a5e26"+strings.Repeat("0", 24)+string(emitter)[2:] {
+			t.Error(q)
+		}
+		fmt.Fprintf(w, `[{"jsonrpc":"2.0","id":1,"result":"0x185d9"},{"jsonrpc":"2.0","id":2,"result":"%s"},{"jsonrpc":"2.0","id":3,"result":"0x000000000000000300000007%s"}]`, input(0, 0, 0, 0, 123, uint64(time.Now().UnixMilli()), 0, 10, 42).data, strings.Repeat("a", 40))
+	})
+	link, snap, e := c.AccountLink(context.Background(), emitter)
+	if e != nil || link.Emitter != emitter || link.Core != "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" || link.Epoch != 3 || link.Rotation != 7 || snap.Epoch != 42 {
+		t.Fatal(link, snap, e)
+	}
+	for _, bad := range []words{nil, make(words, 33), append(words{1}, make(words, 31)...), append(words{0, 0, 0, 0, 1}, make(words, 27)...)} {
+		if _, e := decodeLink(emitter, bad); e == nil {
+			t.Fatal("invalid link")
+		}
+	}
+}

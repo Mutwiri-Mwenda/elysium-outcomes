@@ -27,7 +27,18 @@ export default function Portfolio() {
   const { network } = useNetwork();
   const wallet = useWallet();
   const [address, setAddress] = useState("");
-  const [submitted, setSubmitted] = useState("");
+  const [lookup, setLookup] = useState("");
+  const [walletRevision, setWalletRevision] = useState<number>();
+  const submitted =
+    walletRevision === undefined
+      ? lookup
+      : walletRevision === wallet.revision
+        ? (wallet.owner ?? "")
+        : "";
+  const setSubmitted = (address: string) => {
+    setWalletRevision(undefined);
+    setLookup(address);
+  };
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("All assets");
   const query = useQuery({
@@ -80,7 +91,7 @@ export default function Portfolio() {
             className="button secondary"
             onClick={() => {
               setAddress(wallet.owner!);
-              setSubmitted(wallet.owner!);
+              setWalletRevision(wallet.revision);
               setError("");
             }}
           >
@@ -90,6 +101,11 @@ export default function Portfolio() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            if (
+              walletRevision !== undefined &&
+              walletRevision !== wallet.revision
+            )
+              return;
             if (!/^0x[a-fA-F0-9]{40}$/.test(address)) {
               setError("Enter a 20-byte address starting with 0x.");
               return;
@@ -103,8 +119,20 @@ export default function Portfolio() {
             <Search size={18} />
             <input
               id="address"
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
+              value={
+                walletRevision !== undefined &&
+                walletRevision !== wallet.revision
+                  ? ""
+                  : address
+              }
+              onChange={(e) => {
+                if (
+                  walletRevision !== undefined &&
+                  walletRevision !== wallet.revision
+                )
+                  setSubmitted("");
+                setAddress(e.target.value);
+              }}
               placeholder="0x…"
               spellCheck={false}
               aria-invalid={!!error}
@@ -131,7 +159,8 @@ export default function Portfolio() {
           Explore captured account <ArrowUpRight size={14} />
         </button>
         <p className="small-note">
-          Public lookup · Native Hyperliquid balances
+          Use your existing Hyperliquid address. No new account, deposit or
+          transfer required.
         </p>
       </section>
       <SessionOrders

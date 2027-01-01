@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
+import { AccountDashboard, useAccountProfile } from "./account-dashboard";
 import { Provenance } from "./shell";
 import {
   read,
@@ -20,6 +21,8 @@ import {
 } from "@/lib/terminal-math";
 import {
   activitySchema,
+  accountPerformance,
+  historyImport,
   available,
   fresh,
   groups,
@@ -140,7 +143,7 @@ async function observeAll(
 function useActivity(
   owner: string,
   network: string,
-  kind: "fills" | "orders",
+  kind: "fills" | "orders" | "history",
   enabled: boolean,
 ) {
   return useQuery({
@@ -149,20 +152,45 @@ function useActivity(
     retry: false,
     gcTime: 0,
     staleTime: 0,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
     queryFn: async ({ signal }) => {
-      const r = await read(
-        `/api/balances/${owner}/${kind}?network=${network}`,
-        activitySchema,
-        signal,
-      );
-      if (
-        r.mode !== "upstream" ||
-        r.data.owner !== owner ||
-        r.data.kind !== kind ||
-        r.provenance?.provider !== "hyperliquid"
-      )
-        throw Error("Activity mismatch");
-      return r;
+      const history = historyImport();
+      let cursor = "";
+      const times: string[] = [];
+      for (let page = 0; page < 10; page++) {
+        const r = await read(
+          "/api/balances/" +
+            owner +
+            "/" +
+            kind +
+            "?network=" +
+            network +
+            cursor,
+          activitySchema,
+          signal,
+        );
+        if (
+          r.mode !== "upstream" ||
+          r.data.owner !== owner ||
+          r.data.kind !== kind ||
+          r.provenance?.provider !== "hyperliquid" ||
+          r.provenance.kind !== "http_observation" ||
+          !r.observedAt
+        )
+          throw Error("Activity mismatch");
+        times.push(r.observedAt);
+        if (kind !== "history") return { ...r, times };
+        cursor = history.append(r.data);
+        if (!cursor)
+          return {
+            ...r,
+            times,
+            observedAt: times[0],
+            data: { ...r.data, rows: history.rows, sourceCount: history.count },
+          };
+      }
+      throw Error("History page budget exceeded");
     },
   });
 }
@@ -187,7 +215,13 @@ function Activity({ rows, fills }: { rows: EventRow[]; fills: boolean }) {
               <th>Direction</th>
               <th>{fills ? "Filled" : "Remaining"}</th>
               <th>Price</th>
-              {fills && <th>Fee</th>}
+              {fills && (
+                <>
+                  <th>Fee</th>
+                  <th>Liquidity</th>
+                  <th>Builder component</th>
+                </>
+              )}
               <th>Order ID</th>
               {fills && <th>Trade ID</th>}
             </tr>
@@ -204,6 +238,24 @@ function Activity({ rows, fills }: { rows: EventRow[]; fills: boolean }) {
                   <td>
                     {x.fee} {x.feeToken}
                   </td>
+                )}
+                {fills && (
+                  <>
+                    <td>
+                      {x.crossed === undefined
+                        ? "Unknown"
+                        : x.crossed
+                          ? "Taker"
+                          : x.fee && cmp(x.fee, "0") < 0
+                            ? "Maker rebate"
+                            : "Maker"}
+                    </td>
+                    <td>
+                      {x.builderFee === undefined
+                        ? "Unreported"
+                        : x.builderFee + " " + x.feeToken}
+                    </td>
+                  </>
                 )}
                 <td>{x.orderId}</td>
                 {fills && <td>{x.tradeId}</td>}
@@ -453,6 +505,7 @@ export function PortfolioRisk({
   refresh,
   busy,
 }: Props) {
+  const queryClient = useQueryClient();
   const [settled, setSettled] = useState(new Set<string>());
   const onSettled = useCallback((id: string) => {
     setSettled((previous) =>
@@ -461,12 +514,15 @@ export function PortfolioRisk({
   }, []);
   const [mode, setMode] = useState("Market");
   const [metric, setMetric] = useState("Shares");
-  const [activity, setActivity] = useState<"orders" | "fills" | null>(null);
+  const [activity, setActivity] = useState<
+    "orders" | "fills" | "history" | null
+  >(null);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, []);
+  const profile = useAccountProfile({ owner, network, now }, fixture);
   const positions = holdings.filter(
     (b) =>
       b.outcome !== undefined &&
@@ -488,7 +544,32 @@ export function PortfolioRisk({
     "fills",
     !fixture && activity === "fills",
   );
-  const log = activity === "fills" ? fills : orders;
+  const history = useActivity(
+    owner,
+    network,
+    "history",
+    !fixture && activity === "history",
+  );
+  const log =
+    activity === "history" ? history : activity === "fills" ? fills : orders;
+  const basis = activity === "history" ? history : fills;
+  const events =
+    !basis.isFetching &&
+    !basis.isError &&
+    basis.data?.times.every((at) => fresh(at, now)) &&
+    !basis.data?.data.limited
+      ? basis.data?.data.rows
+      : undefined;
+  const status = (q: typeof orders) =>
+    q.isFetching
+      ? "syncing"
+      : q.isError
+        ? "unavailable"
+        : !q.data
+          ? "not loaded"
+          : fresh(q.data.observedAt, now)
+            ? "current"
+            : "stale";
   const books = useQuery({
     queryKey: ["portfolio-prices", network, owner, observedAt],
     enabled: !fixture && items.length > 0,
@@ -513,18 +594,24 @@ export function PortfolioRisk({
           ? obs
           : undefined;
       const pnl =
-        current &&
-        m?.quote === "USDC" &&
-        !fills.isError &&
-        fresh(fills.data?.observedAt, now) &&
-        fills.data
-          ? verifiedPnL(b, fills.data.data.rows, v?.mark)
+        current && m?.quote === "USDC" && events
+          ? verifiedPnL(b, events, v?.mark)
           : undefined;
       return { b, m, v, pnl, obs };
     })
     .filter(
       ({ b, pnl }) => cmp(b.total, "0") > 0 || pnl?.realized !== undefined,
     );
+  const performance =
+    events &&
+    profile.supported &&
+    profile.current &&
+    !profile.query.isFetching &&
+    !busy &&
+    !books.isError &&
+    !books.isFetching
+      ? accountPerformance(holdings, rows, events)
+      : undefined;
   const marked = rows.filter((r) => r.v?.mark !== undefined);
   const total = marked.length ? sum(marked.map((x) => x.v!.mark!)) : undefined;
   const priced = metric === "Value" && !!total && cmp(total, "0") > 0;
@@ -562,12 +649,33 @@ export function PortfolioRisk({
           disabled={busy || books.isFetching}
           onClick={() => {
             refresh();
+            if (!fixture)
+              queryClient.refetchQueries({
+                queryKey: ["account", network, owner, "profile"],
+                exact: true,
+              });
             if (activity) log.refetch();
           }}
         >
           Refresh
         </button>
       </div>
+      <AccountDashboard
+        profileState={profile}
+        scope={{ owner, network, now }}
+        fixture={fixture}
+        balances={
+          fixture
+            ? "captured"
+            : busy
+              ? "syncing"
+              : current
+                ? "current"
+                : "stale"
+        }
+        orders={status(orders)}
+        fills={status(basis)}
+      />
       <div className="risk-metrics">
         <div>
           Unheld USDC<strong>{amount(cash)}</strong>
@@ -736,26 +844,49 @@ export function PortfolioRisk({
           </p>
         </>
       )}
+      <h2>Account-wide HIP-4 performance</h2>
+      {performance ? (
+        <p>
+          Net {performance.net} USDC · Realized {performance.realized} ·
+          Unrealized {performance.unrealized} ·{" "}
+          {activity === "history" ? "Imported" : "Recent"} fills only
+        </p>
+      ) : (
+        <p>
+          Requires a current native account and all outcome balances and fills
+          reconciled with fresh USDC marks.
+        </p>
+      )}
       <h2>Orders and execution history</h2>
       <p>
         {fixture
           ? "Orders and fills were not captured."
           : "Direct Hyperliquid account reads. Load fills to check cost basis. Refresh to update the snapshot."}{" "}
         P&amp;L covers reconciled fills in this window, net of reported USDC
-        fees.
+        fees. Reported builder components are included in fees.
       </p>
       <div className="risk-actions">
-        {(["orders", "fills"] as const).map((k) => (
+        {(["orders", "fills", "history"] as const).map((k) => (
           <button
             key={k}
             disabled={fixture}
             aria-pressed={activity === k}
             onClick={() => setActivity(k)}
           >
-            {k === "orders" ? "Open orders" : "Recent fills"}
+            {k === "orders"
+              ? "Open orders"
+              : k === "history"
+                ? "Import history"
+                : "Recent fills"}
           </button>
         ))}
       </div>
+      {activity === "history" && (
+        <p>
+          Up to 10,000 recent fills across all assets · 2,000 per request. This
+          may take a minute. Earlier activity may be missing.
+        </p>
+      )}
       {activity &&
         (log.isFetching ? (
           <p role="status">Reading activity…</p>
@@ -769,13 +900,22 @@ export function PortfolioRisk({
                 {!fresh(log.data.observedAt, now) && "Stale snapshot · "}
                 {activity === "fills"
                   ? "Recent window of up to 2,000 fills across all assets. Earlier executions may be absent."
-                  : "Reported resting orders at retrieval."}{" "}
+                  : activity === "history"
+                    ? log.data.data.sourceCount +
+                      " source fills · " +
+                      log.data.times.length +
+                      " page(s) · " +
+                      log.data.times[0] +
+                      " to " +
+                      log.data.times.at(-1) +
+                      (log.data.data.limited ? " · Import limit reached" : "")
+                    : "Reported resting orders at retrieval."}{" "}
                 Showing outcomes only.
               </p>
               <Activity
                 key={activity}
                 rows={log.data.data.rows}
-                fills={activity === "fills"}
+                fills={activity !== "orders"}
               />
             </>
           )

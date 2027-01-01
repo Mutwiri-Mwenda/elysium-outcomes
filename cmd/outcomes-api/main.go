@@ -267,8 +267,8 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 		slog.Error("source_read_failed", "error_type", fmt.Sprintf("%T", err), "provider", "hyperliquid", "network", network, "request_id", r.Context().Value(requestIDKey{}))
 	}
 	parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
-	if len(parts) == 4 && parts[1] == "balances" && (parts[3] == "orders" || parts[3] == "fills") {
-		a.accountActivity(ctx, w, client, network, hip4.Address(parts[2]), parts[3])
+	if len(parts) == 4 && parts[1] == "balances" {
+		a.accountActivity(ctx, w, client, network, hip4.Address(parts[2]), parts[3], r.URL.Query())
 		return
 	}
 	var selectedRead *capabilities.ReadSelection
