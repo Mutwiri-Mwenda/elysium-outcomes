@@ -12,9 +12,12 @@ import {
   decimalProduct,
   decimalSubtract,
   estimateFill,
+  riskSize,
+  outcomeUnits,
   quantityFromQuote,
   type Book,
 } from "@/lib/terminal-math";
+import { scenario, available as unheld } from "@/lib/portfolio";
 import { useWallet } from "./wallet";
 import { notional, nativeAsset, nativeOrderJSON } from "@/lib/native-order";
 export function OrderDraft({
@@ -28,6 +31,7 @@ export function OrderDraft({
   freshness,
   settlementFraction,
   quoteAsset,
+  settled,
 }: {
   network: string;
   outcome: string;
@@ -39,6 +43,7 @@ export function OrderDraft({
   freshness?: string;
   settlementFraction?: string;
   quoteAsset?: string;
+  settled: boolean;
 }) {
   const [direction, setDirection] = useState("buy");
   const [price, setPrice] = useState("");
@@ -49,6 +54,16 @@ export function OrderDraft({
     entryMode === "quote"
       ? quantityFromQuote(amount, price) || ""
       : rawQuantity;
+  const [capital, setCapital] = useState("");
+  const [percent, setPercent] = useState("");
+  const [fraction, setFraction] = useState("0.5");
+  const size = riskSize(capital, percent, price);
+  const payout = scenario(
+    side === 0 ? quantity : "0",
+    side === 1 ? quantity : "0",
+    fraction,
+  );
+  const units = outcomeUnits(network, outcome, quantity);
   const [tif, setTif] = useState("Alo");
   const wallet = useWallet();
   const balances = useQuery({
@@ -83,11 +98,20 @@ export function OrderDraft({
         reportedProfit = decimalSubtract(reportedPayout, estimate);
     }
   } catch {}
-  const crossing = book ? estimateFill(book, direction, quantity, price) : null;
+  const crossing =
+    book &&
+    estimate &&
+    nativeAsset(outcome, side) !== null &&
+    book.coin === "#" + (BigInt(outcome) * 10n + BigInt(side))
+      ? estimateFill(book, direction, quantity, price)
+      : null;
   const fill =
     tif === "Alo" && crossing
       ? {
           ...crossing,
+          worstPrice: undefined,
+          impactCost: undefined,
+          levelsUsed: 0,
           filled: "0",
           unfilled: quantity,
           notional: "0",
@@ -106,8 +130,8 @@ export function OrderDraft({
         : `+${BigInt(outcome) * 10n + BigInt(side)}`;
     const balance = balances.data?.data.find((b) => b.coin === coin);
     if (balance) {
-      const value = decimalSubtract(balance.total, balance.hold);
-      if (!value.startsWith("-")) {
+      const value = unheld(balance);
+      if (value !== undefined) {
         available = value;
         insufficientBalance =
           !!estimate &&
@@ -214,6 +238,89 @@ export function OrderDraft({
         }}
         autoComplete="off"
       />
+      <details className="trade-tools">
+        <summary>Size & settlement scenarios</summary>
+        {direction === "buy" && (
+          <>
+            <label>
+              Capital ({quoteAsset || "quote units"})
+              <input
+                inputMode="decimal"
+                maxLength={36}
+                value={capital}
+                onChange={(e) => setCapital(e.target.value)}
+              />
+            </label>
+            <label>
+              Risk budget (%)
+              <input
+                inputMode="decimal"
+                maxLength={12}
+                value={percent}
+                onChange={(e) => setPercent(e.target.value)}
+              />
+            </label>
+            <button
+              type="button"
+              className="text-link"
+              disabled={!size}
+              onClick={() => {
+                if (size) {
+                  setEntryMode("shares");
+                  update(setQuantity, size.shares);
+                  setAmount("");
+                }
+              }}
+            >
+              {size
+                ? "Use " + size.shares + " whole shares"
+                : "Enter a limit and budget for at least one share"}
+            </button>
+            <p>
+              Maximum loss budget before fees · {size?.budget ?? "Unavailable"}
+            </p>
+          </>
+        )}
+        <label>
+          Side 0 payout fraction
+          <input
+            inputMode="decimal"
+            maxLength={34}
+            value={fraction}
+            onChange={(e) => setFraction(e.target.value)}
+          />
+        </label>
+        <p>
+          Hypothetical settlement for the full quantity ·{" "}
+          {payout ?? "Enter a positive quantity and a fraction from 0 to 1"}
+        </p>
+        {payout && estimate && (
+          <p>
+            {direction === "buy"
+              ? "Payout less limit cost"
+              : "Limit proceeds less forgone payout"}{" "}
+            ·{" "}
+            {direction === "buy"
+              ? decimalSubtract(payout, estimate)
+              : decimalSubtract(estimate, payout)}{" "}
+            {quoteAsset || "quote units"} before fees
+          </p>
+        )}
+        {network === "testnet" && !settled && (
+          <p>
+            EL1Write alpha · offline split / merge preview.{" "}
+            {units
+              ? "Outcome " +
+                outcome +
+                " · split creates " +
+                quantity +
+                " shares per side, merge consumes the same pair. Action 17 amount " +
+                units +
+                " (10⁸ units per share). Eligibility and collateral unverified."
+              : "Enter whole shares within the uint64 scaled range."}
+          </p>
+        )}
+      </details>
       <label htmlFor="order-tif">Time in force</label>
       <select
         id="order-tif"
@@ -236,6 +343,9 @@ export function OrderDraft({
           ["Estimated filled shares", fill?.filled],
           ["Estimated unfilled shares", fill?.unfilled],
           ["Estimated VWAP", fill?.vwap],
+          ["Levels consumed", fill?.levelsUsed],
+          ["Worst touched price", fill?.worstPrice],
+          ["Depth impact vs best quote", fill?.impactCost],
           [
             "Spread cost vs midpoint",
             fill?.spreadCost === undefined
@@ -293,6 +403,19 @@ export function OrderDraft({
             : ""}
         </p>
       )}
+      {settled && (
+        <p role="alert">
+          Settlement observed. This market is closed for drafts.
+        </p>
+      )}
+      {price && quantity && !estimate && (
+        <p role="alert">
+          Use positive plain decimals and a limit strictly between zero and one.
+        </p>
+      )}
+      {tif === "Ioc" && fill?.partial && (
+        <p>IOC cancels the unmatched remainder.</p>
+      )}
       {insufficientBalance && (
         <p role="alert" className="small-note">
           Draft exceeds the reported available balance. Fees are excluded.
@@ -313,12 +436,14 @@ export function OrderDraft({
       <p className="small-note">Draft only. Trading unavailable.</p>
       <button
         className="button secondary"
-        disabled={estimate === null || asset === null || insufficientBalance}
+        disabled={
+          estimate === null || asset === null || insufficientBalance || settled
+        }
         onClick={preview}
       >
         Preview authorization
       </button>
-      {review && estimate !== null && (
+      {review && estimate !== null && !settled && !insufficientBalance && (
         <div aria-label="Authorization preview" className="small-note">
           <p>Order review · no signature or order will be sent</p>
           <dl>

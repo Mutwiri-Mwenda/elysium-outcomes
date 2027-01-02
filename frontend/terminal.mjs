@@ -34,6 +34,10 @@ try {
   await page.getByLabel("Time in force").selectOption("Gtc");
   const draft = page.getByLabel("Offline order preparation");
   await expect(draft).toContainText("Unknown · excluded");
+  await draft.getByText("Size & settlement scenarios").click();
+  await draft.getByLabel("Side 0 payout fraction").fill("0.25");
+  await expect(draft).toContainText("full quantity · 2.5");
+  await draft.getByText("Size & settlement scenarios").click();
   await page
     .getByRole("button", { name: "Preview authorization", exact: true })
     .click();
@@ -56,6 +60,15 @@ try {
   await expect(page.getByLabel("Limit price", { exact: true })).toHaveValue("");
   await page.getByRole("button", { name: /Yes.*Side 0/ }).click();
   await expect(page.getByLabel("Limit price", { exact: true })).toHaveValue("");
+  await page.getByRole("button", { name: "Watch side", exact: true }).click();
+  await page.getByRole("link", { name: "Compare watchlist" }).click();
+  const list = page.getByRole("region", { name: "Watchlist" });
+  await list.getByLabel("Price threshold").fill("0.5");
+  await expect(list.getByRole("status")).toHaveText("Alert paused");
+  await page.reload();
+  await expect(list.getByLabel("Price threshold")).toHaveValue("0.5");
+  await list.getByRole("button", { name: "Remove side" }).click();
+  await expect(list).toHaveCount(0);
   if (errors.length || writes.length)
     throw Error(JSON.stringify({ errors, writes }));
   console.log(

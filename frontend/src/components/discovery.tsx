@@ -8,6 +8,7 @@ import {
   marketQuestion,
 } from "./market-preview";
 import { useActivity } from "./executions";
+import { Watchlist } from "./watchlist";
 import { compact } from "@/lib/pulse";
 import { Underlyings } from "./underlyings";
 import { Movement } from "./movement";
@@ -549,6 +550,7 @@ export function Discovery() {
         </div>
         {overview && <Underlyings compact />}
       </div>
+      {overview && <Watchlist markets={all} live={query.data?.mode === "upstream"} />}
       {!overview && (
         <>
           <DiscoveryNav active={view} network={network} />
